@@ -52,7 +52,11 @@ Preserve existing saved timestamps and IDs across upgrades. Unknown dates remain
 
 ### Chat and recent searches
 
-The general conversation uses the thread ID `chat|general`. The same composer, study picker, folding and persistence support word and lesson threads. The source preference lives in `ChatSettings`. A personal OpenRouter key goes into Keychain with device-only unlocked access. Only explicit sends enter `ChatAPI`. Filter the history before building a request because language changes may embed earlier turns inside the prompt. Untagged turns and offline answers stay local. Model failures return to the device path, with a one-minute pause after quota errors. Test the switch and recovery using the simulator fixtures in `Chat24` and `Quota24`. These use sample responses and never read live credentials.
+The general conversation uses the thread ID `chat|general`. A model change does not change thread IDs. `PracticePlan.transcript` selects up to 12 complete exchanges within a character budget. It includes local, folded and previous-provider replies. If the language or mode changes, or the learner asks about a previous message, replay the notes once inside the current prompt. Keep instructions for explicit translation requests separate from ordinary follow-ups. The device and cloud paths share the plan. Topic, word and lesson boundaries remain independent.
+
+`ChatModel.swift` defines the five choices, Auto and the per-model usage ledger. `ModelPicker.swift` manages default and next-reply choices. One-off overrides live on the conversation and reset after an answer. `ChatSettings.swift` stores each secret under a separate Keychain account. Key activation explicitly covers shared history. Never auto-activate the old OpenRouter credential. `ChatAPI.swift` binds model IDs to provider endpoints and validates typed replies. Only a deliberate Send can call a cloud provider. A failed cloud request falls back to local AI, never to another cloud endpoint.
+
+Use `usage.total_tokens` or the sum of input and completion tokens. Groq's remaining-token header refers to one minute. Keep its day-request snapshot separate. Estimates use device-local days and published free-plan limits. Recheck the values and model IDs against [Groq](https://console.groq.com/docs/rate-limits) and [OpenRouter](https://openrouter.ai/pricing) before release. Missing usage must disable token estimates. Removing or replacing a key clears the corresponding provider's ledger. The simulator isolates credentials and never calls a live cloud endpoint during tests. Run `bash Scripts/test-ui.sh Models25 APISettings24 Quota24 Chat24` for the model picker, key management, fallback and chat flow.
 
 At launch, foregrounding, significant time changes and new lookups, `Library.refreshHistory` prunes the SQLite log to 30 local calendar days and 100 distinct entries, then recalculates visit counts. Saved words and chat remain independent. The defaults list preserves original capitalization. Unknown old search dates cannot establish recency and drop out of search history. Undated bookmarks stay in the Journal.
 
@@ -77,6 +81,23 @@ Run the offline checks on a Mac with Xcode and Python 3. The script expands the 
 bash Scripts/check.sh
 xcrun simctl list devices available
 ```
+
+### Optional model check
+
+On an iPhone with Apple Intelligence ready, set the build condition `QUATTRO_AI_CHECK` for a test build only, then launch it with `--test-tutor --test-model-context` in Xcode. A fixed conversation mimics a folded Groq exchange about Toledo. The local model has to recall the city in Spanish and include a Chinese explanation. Look for `TUTOR_STATUS passed` in the console. No key is required. Remove the test condition and launch arguments for distribution.
+
+On an Apple silicon Mac with macOS 26, run the same check from the project directory after the offline checks.
+
+```sh
+xcrun swiftc -D QUATTRO_AI_CHECK -target arm64-apple-macos26.0 \
+  -module-cache-path .build/checks/modules Quattro/Dictionary/Lexicon.swift \
+  Quattro/Verbs/VerbData.swift Quattro/Journal/Journal.swift \
+  Quattro/Practice/Practice.swift Quattro/Practice/Tutor.swift Quattro/Daily/Lesson.swift \
+  Quattro/App/Localization.swift Tests/DeviceContext.swift -o .build/checks/DeviceContext
+.build/checks/DeviceContext --test-tutor --test-model-context
+```
+
+### Interface and release checks
 
 For the focused UI tests, choose an installed simulator name. The suite below covers reading, deletion, saving, the calendar, three verb languages and ambiguous lemmas.
 

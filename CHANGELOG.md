@@ -1,5 +1,12 @@
 # Release notes
 
+## 2.5 · Build 16
+
+- Auto, three Groq models, OpenRouter Free and Apple on-device AI. Pick a default in Settings or override just the next answer from any composer.
+- Each thread retains recent context when switching models. Cloud sends now include recent local replies and folded messages. Existing 2.4 keys require confirmation. Direct questions about past messages use a separate prompt from translation requests.
+- The model sheet shows daily usage, free-plan estimates, reported Groq request balances and rate-limit cooldowns. Credentials and usage records stay separate by provider.
+- Upgrading directly from 2.3 also applies the 2.4 search history retention limit below.
+
 ## 2.4 · Build 15
 
 - Chat sits next to Search. Pick a study language, ask in your own language, select part of a reply or save a whole sentence.

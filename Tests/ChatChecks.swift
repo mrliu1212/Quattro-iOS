@@ -7,29 +7,100 @@ struct ChatChecks {
                                   questionCode: "zh", freeChat: true)
         let local = DialogueTurn(question: "local question", answer: "local answer", focus: focus)
         let previous = DialogueTurn(question: "cloud question", answer: "cloud answer", focus: focus,
-                                    collapsed: true, provider: ChatAPI.provider)
+                                    collapsed: true, provider: "OpenRouter")
         let store = ActivityLog(path: ":memory:")
         precondition(store.save(local, in: "chat|general") && store.save(previous, in: "chat|general"))
         let history = store.turns(in: "chat|general")
-        precondition(history.last?.provider == ChatAPI.provider && history.first?.provider == nil)
+        precondition(history.last?.provider == "OpenRouter" && history.first?.provider == nil)
         let plan = PracticePlan(focus: focus, context: "", history: history, question: "今天天气怎么样怎么说？")
         precondition(plan.asksForTranslation && plan.prompt.contains("Translate") && plan.prompt.contains("Español"))
-        let req = try ChatAPI.request(for: plan, key: "fake-key")
+        let routerKey = "sk-or-ignored-test-key"
+        let groqKey = "gsk_ignored-test-key"
+        let req = try ChatAPI.request(for: plan, model: .router, key: routerKey)
         precondition(req.url?.absoluteString == "https://openrouter.ai/api/v1/chat/completions")
-        precondition(req.value(forHTTPHeaderField: "Authorization") == "Bearer fake-key")
+        precondition(req.value(forHTTPHeaderField: "Authorization") == "Bearer " + routerKey)
         let data = req.httpBody!
         let json = try JSONSerialization.jsonObject(with: data) as! [String:Any]
         precondition(json["model"] as? String == "openrouter/free")
         let body = String(decoding: data, as: UTF8.self)
-        precondition(!body.contains("local answer") && !body.contains("local question") && !body.contains("fake-key"))
+        precondition(body.contains("local answer") && body.contains("local question") && !body.contains(routerKey))
         precondition(body.contains("cloud question") && body.contains("cloud answer"))
+        for q in ["我刚才说要去哪座城市？","What did I say earlier?", "¿Qué te dije?", "Ti ricordi?"] {
+            let recall = PracticePlan(focus: focus, context: "", history: history, question: q)
+            precondition(recall.recallingHistory && recall.embedHistory)
+            precondition(recall.prompt.contains("cloud answer") && recall.prompt.contains("local answer"))
+            let call = try ChatAPI.request(for: recall, model: .oss20, key: groqKey)
+            let json = try JSONSerialization.jsonObject(with: call.httpBody!) as! [String:Any]
+            precondition((json["messages"] as! [[String:String]]).count == 2)
+        }
+        let explicit = PracticePlan(focus: focus, context: "", history: history, question: "请翻译：我刚才说了什么？")
+        precondition(explicit.asksForTranslation && !explicit.recallingHistory)
         var other = focus
         other.study = .it
         let switched = PracticePlan(focus: other, context: "", history: history, question: "那明天呢？")
-        let switchedRequest = try ChatAPI.request(for: switched, key: "demo")
+        let switchedRequest = try ChatAPI.request(for: switched, model: .oss120, key: groqKey)
         let switchedBody = String(decoding: switchedRequest.httpBody!, as: UTF8.self)
-        precondition(switchedBody.contains("cloud answer") && !switchedBody.contains("local answer"))
+        precondition(switchedBody.contains("cloud answer") && switchedBody.contains("local answer"))
         precondition(switched.prompt.contains("local answer") && switched.prompt.contains("Italiano"))
+        let all: Set<ChatProvider> = [.groq, .router]
+        precondition(ChatModel.auto.resolve(using: []) == .device)
+        precondition(ChatModel.auto.resolve(using: [.router]) == .router)
+        precondition(ChatModel.auto.resolve(using: all) == .oss120)
+        precondition(ChatModel.device.resolve(using: all) == .device)
+        precondition(ChatModel.oss20.resolve(using: [.router]) == .device)
+        precondition(ChatModel.qwen.resolve(using: all) == .qwen)
+        for model in [ChatModel.oss120, .qwen, .oss20] {
+            let request = try ChatAPI.request(for: plan, model: model, key: groqKey)
+            precondition(request.url == ChatProvider.groq.endpoint)
+            let json = try JSONSerialization.jsonObject(with: request.httpBody!) as! [String:Any]
+            precondition(json["model"] as? String == model.modelID && json["provider"] == nil)
+            let messages = json["messages"] as! [[String:String]]
+            precondition(messages.count == 6 && messages[2]["content"] == "local answer")
+            precondition(messages[4]["content"] == "cloud answer")
+            precondition((try? ChatAPI.request(for: plan, model: model, key: routerKey)) == nil)
+        }
+        let groqTurn = DialogueTurn(question: "Groq question", answer: "Groq answer", focus: focus,
+                                    provider: "Groq", modelName: ChatModel.oss120.title)
+        precondition(store.save(groqTurn, in: "chat|general") && store.save(local, in: "chat|general"))
+        let old = store.turns(in: "chat|general")
+        precondition(old.last?.modelName == "GPT-OSS 120B")
+        let followUp = PracticePlan(focus: focus, context: "", history: old, question: "再举个例子")
+        precondition(followUp.transcript().map { $0.1 } == ["local answer","cloud answer","Groq answer"])
+        let back = try ChatAPI.request(for: followUp, model: .router, key: routerKey)
+        precondition(String(decoding: back.httpBody!, as: UTF8.self).contains("Groq answer"))
+        precondition((try? ChatAPI.request(for: plan, model: .device, key: groqKey)) == nil)
+        precondition((try? ChatAPI.request(for: plan, model: .router, key: groqKey)) == nil)
+        precondition((try? ChatAPI.request(for: plan, model: .auto, key: groqKey)) == nil)
+        print("PASS cross-model history, language changes, collapsed turns, route priority and key isolation")
+        func meter(_ code: Int, _ data: String, _ headers: [String:String] = [:]) -> ChatResponse {
+            let http = HTTPURLResponse(url: ChatProvider.groq.endpoint, statusCode: code,
+                                       httpVersion: nil, headerFields: headers)!
+            return ChatResponse(data: Data(data.utf8), http: http)
+        }
+        let now = Date(timeIntervalSince1970: 1756380800)
+        let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: now)!
+        var ledger = UsageLedger()
+        let first = meter(200, #"{"usage":{"total_tokens":453}}"#,
+                          ["X-RateLimit-Remaining-Tokens":"330","X-RateLimit-Remaining-Requests":"92"])
+        ledger.record(first, for: .oss120, at: now)
+        ledger.record(meter(200, #"{"usage":{"prompt_tokens":42,"completion_tokens":5}}"#), for: .oss120, at: now)
+        ledger.record(first, for: .router, at: now)
+        let throttle = meter(429, "{}", ["retry-after":"80"])
+        ledger.record(throttle, for: .qwen, at: now)
+        ledger.record(meter(200, "{}"), for: .oss20, at: now)
+        let restored = try JSONDecoder().decode(UsageLedger.self, from: JSONEncoder().encode(ledger))
+        let snapshot = restored.current(.oss120, at: now)
+        precondition(snapshot.tokens == 500 && snapshot.estimatedTokens(for: .oss120) == 199500)
+        precondition(snapshot.reportedRequests == 92 && !snapshot.paused(at: now))
+        precondition(restored.current(.oss20, at: now).estimatedTokens(for: .oss20) == nil)
+        precondition(restored.current(.qwen, at: now).paused(at: now.addingTimeInterval(79)))
+        precondition(!restored.current(.qwen, at: now).paused(at: now.addingTimeInterval(81)))
+        precondition(restored.current(.router, at: now).estimatedRequests == 49)
+        precondition(restored.current(.router, at: now).estimatedTokens(for: .router) == nil)
+        precondition(restored.current(.oss120, at: tomorrow).tokens == 0)
+        ledger.clear(.groq)
+        precondition(ledger.current(.oss120, at: now).tokens == 0 && ledger.current(.router, at: now).tokens == 453)
+        print("PASS per-model accounting, unknown token counts, provider requests, cooldown and day rollover")
         func sample(_ line: String, _ meaning: String) throws -> Data {
             let pair = try JSONEncoder().encode(["studyReply":line,"explanation":meaning])
             return try JSONSerialization.data(withJSONObject:["choices":[["message":["content":String(decoding:pair,as:UTF8.self)]]]])
@@ -54,6 +125,6 @@ struct ChatChecks {
         reject(try sample("只有中文", "只有中文"), 200, .invalid)
         reject(try sample(line, ""), 200, .invalid)
         reject(Data(), 200, .invalid)
-        print("PASS free model, private local history, language switch, weather prompt, sentence boundaries and API errors")
+        print("PASS weather prompt, sentence boundaries and API errors")
     }
 }

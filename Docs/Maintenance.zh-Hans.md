@@ -17,7 +17,7 @@
 | 收藏弹窗、文件夹和时间轴 | `Quattro/Journal/` 和 `Quattro/App/Library.swift` |
 | 新闻源、摘要与点词 | `Quattro/Daily/NewsFeed.swift`、`ReadingMaterial.swift`、`ShortRead.swift` 和 `ReadingText.swift` |
 | AI 提示词、对话记忆 | `Quattro/Practice/` 和 `Quattro/Journal/Journal.swift` |
-| 免费模型请求、限流、密钥 | `Quattro/Practice/ChatAPI.swift` 和 `ChatSettings.swift`。只用模拟凭据跑自动测试。 |
+| 模型切换、每日用量、密钥 | `Quattro/Practice/ChatAPI.swift`、`ChatModel.swift`、`ModelPicker.swift` 和 `ChatSettings.swift`。只用模拟凭据跑自动测试。 |
 | 四语界面文案 | `Quattro/Interface.json`，中文为键，值依次是英、意、西三种语言 |
 | 离线数据更新 | [数据重建指南](../Data/README.md)，普通功能迭代无需重建 |
 

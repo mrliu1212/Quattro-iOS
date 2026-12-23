@@ -87,33 +87,113 @@ final class QuattroUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["OpenRouter"].exists)
     }
 
+    private func tab(_ name: String) {
+        let control = app.tabBars.buttons[name]
+        XCTAssertTrue(control.wait(for: \.isHittable, toEqual: true, timeout: 15))
+        control.tap()
+        if !control.wait(for: \.isSelected, toEqual: true, timeout: 4) { control.tap() }
+    }
+
+    private func openModels(_ name: String = "choose-model") {
+        let button = app.buttons[name].firstMatch
+        if name == "default-model", !button.isHittable { app.swipeUp() }
+        XCTAssertTrue(button.wait(for: \.isHittable, toEqual: true, timeout: 8))
+        button.tap()
+        let auto = app.buttons["model-auto"]
+        if !auto.waitForExistence(timeout: 3), button.isHittable { button.tap() }
+        XCTAssertTrue(auto.wait(for: \.isHittable, toEqual: true, timeout: 8))
+    }
+
+    private func pick(_ id: String) {
+        let option = app.buttons["model-" + id]
+        if !option.isHittable { app.swipeUp() }
+        XCTAssertTrue(option.wait(for: \.isHittable, toEqual: true, timeout: 6))
+        option.tap()
+        if !option.waitForNonExistence(timeout: 3), option.isHittable { option.tap() }
+        XCTAssertTrue(option.waitForNonExistence(timeout: 5))
+    }
+
+    func testModels25() {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting", "-resetTestDefaults", "-testChatAPI", "-testModels"]
+        app.launch()
+        tab("聊天")
+        let current = app.buttons["choose-model"]
+        XCTAssertTrue(current.waitForExistence(timeout: 7))
+        XCTAssertTrue(current.label.contains("Auto"))
+        let route = app.staticTexts["next-destination"]
+        XCTAssertTrue(route.label.contains("120B"))
+        openModels()
+        XCTAssertTrue(app.buttons["model-auto"].isSelected)
+        XCTAssertTrue(app.buttons["model-oss120"].label.contains("tokens"))
+        capture("ModelPicker")
+        pick("qwen")
+        XCTAssertTrue(current.label.contains("Qwen"))
+        let starter = app.buttons["starter-weather"]
+        XCTAssertTrue(starter.wait(for: \.isHittable, toEqual: true, timeout: 6))
+        starter.tap()
+        let send = app.buttons["send"]
+        if !send.wait(for: \.isEnabled, toEqual: true, timeout: 3) { starter.tap() }
+        _ = app.keyboards.firstMatch.waitForExistence(timeout: 4)
+        send.tap()
+        let origin = app.staticTexts["answer-model-1"]
+        if !origin.waitForExistence(timeout: 4), send.isEnabled, send.label == "发送" { send.tap() }
+        XCTAssertTrue(origin.waitForExistence(timeout: 6))
+        XCTAssertTrue(origin.label.contains("Qwen"))
+        XCTAssertTrue(current.label.contains("Auto") && route.label.contains("120B"))
+        capture("ModelReply")
+        openModels()
+        XCTAssertTrue(app.buttons["model-qwen"].label.contains("97"))
+        capture("DailyUsage")
+        pick("device")
+        XCTAssertTrue(route.label.contains("仅在本机"))
+        app.terminate()
+        app.launchArguments = ["-uiTesting", "-testChatAPI", "-testModels"]
+        app.launch()
+        tab("设置")
+        openModels("default-model")
+        XCTAssertTrue(app.buttons["model-qwen"].label.contains("97"))
+        pick("oss20")
+        tab("聊天")
+        XCTAssertTrue(current.waitForExistence(timeout: 7))
+        XCTAssertTrue(current.label.contains("20B") && !current.label.contains("120B"))
+        XCTAssertTrue(origin.label.contains("Qwen"))
+        app.terminate()
+        app.launch()
+        tab("聊天")
+        XCTAssertTrue(current.waitForExistence(timeout: 7))
+        XCTAssertTrue(current.label.contains("20B") && !current.label.contains("120B"))
+    }
+
     func testAPISettings24() {
         continueAfterFailure = false
         app.launchArguments = ["-uiTesting", "-resetTestDefaults"]
         app.launch()
-        let tab = app.tabBars.buttons["聊天"]
-        XCTAssertTrue(tab.wait(for: \.isHittable, toEqual: true, timeout: 12))
-        tab.tap()
-        if !tab.wait(for: \.isSelected, toEqual: true, timeout: 4) { tab.tap() }
-        let api = app.segmentedControls.buttons["API"].firstMatch
-        XCTAssertTrue(api.wait(for: \.isHittable, toEqual: true, timeout: 6))
-        api.tap()
-        XCTAssertTrue(app.secureTextFields.firstMatch.waitForExistence(timeout: 5))
-        capture("ConfigureAPI")
+        tab("聊天")
+        openModels()
+        let router = app.buttons["model-router"]
+        XCTAssertTrue(router.wait(for: \.isHittable, toEqual: true, timeout: 6))
+        router.tap()
         let key = app.secureTextFields.firstMatch
+        XCTAssertTrue(key.waitForExistence(timeout: 7))
+        capture("ConfigureAPI")
         key.tap()
         key.typeText("sk-or-simulator-test-value")
-        app.buttons["保存并优先使用 API"].tap()
-        XCTAssertTrue(app.staticTexts["免费 API 优先"].waitForExistence(timeout: 5))
+        let save = app.buttons["save-provider-key"]
+        XCTAssertTrue(save.wait(for: \.isEnabled, toEqual: true, timeout: 6))
+        XCTAssertTrue(save.wait(for: \.isHittable, toEqual: true, timeout: 6))
+        save.tap()
+        if !key.waitForNonExistence(timeout: 3), save.isHittable { save.tap() }
+        XCTAssertTrue(key.waitForNonExistence(timeout: 6))
+        XCTAssertTrue(app.buttons["model-auto"].waitForNonExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["next-destination"].label.contains("OpenRouter"))
         app.terminate()
         app.launchArguments = ["-uiTesting"]
         app.launch()
-        let settings = app.tabBars.buttons["设置"]
-        XCTAssertTrue(settings.wait(for: \.isHittable, toEqual: true, timeout: 12))
-        settings.tap()
-        let configure = app.buttons["configure-api"]
+        tab("设置")
+        let configure = app.buttons["configure-OpenRouter"]
         if !configure.isHittable { app.swipeUp() }
-        XCTAssertTrue(configure.wait(for: \.isHittable, toEqual: true, timeout: 5))
+        XCTAssertTrue(configure.wait(for: \.isHittable, toEqual: true, timeout: 6))
         configure.tap()
         XCTAssertTrue(app.buttons["移除密钥"].waitForExistence(timeout: 5))
         app.buttons["移除密钥"].tap()
@@ -122,8 +202,9 @@ final class QuattroUITests: XCTestCase {
         else { app.buttons["移除密钥"].firstMatch.tap() }
         XCTAssertTrue(app.secureTextFields.firstMatch.waitForNonExistence(timeout: 5))
         XCTAssertTrue(configure.waitForExistence(timeout: 5))
-        tab.tap()
-        XCTAssertTrue(app.staticTexts["仅在本机回答"].waitForExistence(timeout: 5))
+        tab("聊天")
+        XCTAssertTrue(app.staticTexts["next-destination"].waitForExistence(timeout: 6))
+        XCTAssertTrue(app.staticTexts["next-destination"].label.contains("仅在本机"))
     }
 
     func testHistory24() {
@@ -166,11 +247,14 @@ final class QuattroUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["API 额度已用完或请求受限。"].waitForExistence(timeout: 6))
         XCTAssertTrue(app.staticTexts["离线词典讲解"].exists)
         capture("Quota")
-        app.segmentedControls.buttons["本机"].firstMatch.tap()
+        openModels()
+        pick("device")
+        XCTAssertTrue(app.buttons["choose-model"].label.contains("本机 AI"))
         closePractice()
         app.navigationBars.buttons.firstMatch.tap()
-        app.tabBars.buttons["聊天"].tap()
-        XCTAssertTrue(app.staticTexts["仅在本机回答"].waitForExistence(timeout: 6))
+        tab("聊天")
+        XCTAssertTrue(app.buttons["choose-model"].waitForExistence(timeout: 6))
+        XCTAssertTrue(app.buttons["choose-model"].label.contains("Auto"))
     }
 
     func testAppointment() {

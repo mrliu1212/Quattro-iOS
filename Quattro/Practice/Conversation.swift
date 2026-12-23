@@ -44,6 +44,9 @@ struct Conversation: View {
     }
     @State private var lookup: ChatLookup?
     @State private var contactingAPI = false
+    @State private var nextModel: ChatModel?
+    private var choice: ChatModel { nextModel ?? library.chat.preferred }
+    private var destination: ChatModel { library.chat.resolved(choice) }
     let thread: String
     let tense: String?
     let initialExample: Example?
@@ -560,6 +563,10 @@ struct Conversation: View {
                             Text(study.native).foregroundStyle(study.tint)
                         }
                     }.font(.caption.bold())
+                    if let name = turn.modelName {
+                        Text(name).font(.caption2.weight(.medium)).foregroundStyle(Color.soft)
+                            .accessibilityIdentifier("answer-model-\(number)")
+                    }
                     if let reason = turn.fallbackReason {
                         Text(ui.t(reason)).font(.caption).foregroundStyle(Color.clay)
                     }
@@ -625,11 +632,14 @@ struct Conversation: View {
                 }.padding(.horizontal, 17)
             }
             HStack(spacing: 8) {
-                ChatEnginePicker().disabled(running != nil)
+                ChatEnginePicker(next: $nextModel).disabled(running != nil)
                 if freeChat {
-                    Spacer()
-                    Text(ui.t(library.chat.preferAPI ? "免费 API 优先" : "仅在本机回答"))
+                    Spacer(minLength: 0)
+                    let label = destination == .device ? ui.t("仅在本机回答") :
+                        (choice == .auto ? destination.title : destination.provider?.id ?? "")
+                    Text((nextModel == nil ? "" : ui.t("仅本次") + " · ") + label)
                         .font(.caption.weight(.medium)).foregroundStyle(Color.soft)
+                        .lineLimit(1).minimumScaleFactor(0.75).accessibilityIdentifier("next-destination")
                 } else { suggestions }
             }.padding(.horizontal, 16)
             input
@@ -687,20 +697,21 @@ struct Conversation: View {
         activeID = message.id
         draft = ""
         error = nil
-        let useAPI = library.chat.preferAPI
+        let model = destination
+        let useAPI = model.provider != nil
         contactingAPI = useAPI
         running = Task { @MainActor in
             if useAPI {
                 do {
-                    let result = try await library.chat.reply(to: plan)
+                    let result = try await library.chat.reply(to: plan, model: model)
                     guard activeID == message.id, !Task.isCancelled else { return }
-                    turns[turns.count-1].provider = ChatAPI.provider
-                    complete(result)
+                    turns[turns.count-1].provider = model.provider?.id
+                    turns[turns.count-1].modelName = result.label
+                    complete(result.pair)
                     return
                 } catch {
                     guard activeID == message.id, !Task.isCancelled else { return }
                     let failure = error as? ChatFailure ?? .unavailable
-                    if failure == .quota { library.chat.pauseForQuota() }
                     turns[turns.count-1].fallbackReason = failure.notice
                     contactingAPI = false
                 }
@@ -736,6 +747,7 @@ struct Conversation: View {
             turns[turns.count-1].spoken = Example(sentence: last.answer, translation: "")
         }
         if let completed = turns.last { save(completed) }
+        nextModel = nil
         activeID = nil
         timeout?.cancel()
         running = nil
@@ -805,6 +817,7 @@ struct Conversation: View {
                 let reference = DialogueTurn(question: last.question, answer: opener.text,
                                              isReference: true, focus: focus, spoken: opener, fallbackReason: last.fallbackReason)
                 turns.append(reference)
+                nextModel = nil
                 save(reference)
                 return
             }
@@ -814,11 +827,13 @@ struct Conversation: View {
                 let reference = DialogueTurn(question: last.question, answer: pair.text, isReference: true,
                                              focus: focus, spoken: pair, fallbackReason: last.fallbackReason)
                 turns.append(reference)
+                nextModel = nil
                 save(reference)
                 return
             }
             if draft.isEmpty { draft = last.question }
         } else {
+            nextModel = nil
             save(last)
         }
         error = [last.fallbackReason, reason].compactMap { $0.map(ui.t) }.joined(separator: " ")
@@ -843,7 +858,7 @@ private extension Conversation {
             }.padding(.top, 5)
             Label(ui.t("点回答里的单词查词，长按选择短语，或点书签收藏整句。"), systemImage: "hand.tap")
                 .font(.footnote).foregroundStyle(Color.soft).fixedSize(horizontal: false, vertical: true)
-            if let issue = Tutor.issue, !library.chat.preferAPI {
+            if let issue = Tutor.issue, destination == .device {
                 Text(ui.t(issue)).font(.footnote).foregroundStyle(Color.clay)
             }
         }.padding(.top, 18)

@@ -1819,11 +1819,6 @@
     "Cerca nella cronologia",
     "Buscar en el historial"
   ],
-  "回答方式": [
-    "AI source",
-    "Modello",
-    "Modelo"
-  ],
   "本机": [
     "Local",
     "Locale",
@@ -1839,30 +1834,10 @@
     "Chiave salvata",
     "Clave guardada"
   ],
-  "配置免费 API": [
-    "Set up free API",
-    "Configura API gratuita",
-    "Configurar API gratuita"
-  ],
-  "只用免费模型。额度用完、连接失败或服务不可用时，自动尝试本机 AI。": [
-    "Only free models are used. If a limit is reached or the service is unreachable, Quattro tries on-device AI.",
-    "Solo modelli gratuiti. Se raggiungi un limite o il servizio non risponde, Quattro prova l’IA sul dispositivo.",
-    "Solo modelos gratuitos. Si llegas al límite o el servicio no responde, Quattro prueba la IA del dispositivo."
-  ],
-  "在 OpenRouter 创建密钥": [
-    "Create a key on OpenRouter",
-    "Crea una chiave su OpenRouter",
-    "Crear una clave en OpenRouter"
-  ],
   "替换密钥": [
     "Replace key",
     "Sostituisci chiave",
     "Reemplazar clave"
-  ],
-  "保存并优先使用 API": [
-    "Save and use API first",
-    "Salva e usa prima l’API",
-    "Guardar y dar prioridad a la API"
   ],
   "移除密钥": [
     "Remove key",
@@ -1873,11 +1848,6 @@
     "Personal API key",
     "Chiave API personale",
     "Clave de API personal"
-  ],
-  "密钥只保存在本机钥匙串。选择 API 后，发送的问题、当前学习材料和本对话最近的 API 问答会交给 OpenRouter 及模型提供方处理。不会发送本机问答或查询历史。": [
-    "Your key stays in this device’s Keychain. In API mode, OpenRouter and its model provider receive your question, current study material and recent API exchanges in this conversation. Local replies and search history stay on this device.",
-    "La chiave resta nel portachiavi del dispositivo. In modalità API, OpenRouter e il fornitore del modello ricevono la domanda, il materiale corrente e gli ultimi scambi API della conversazione. Gli scambi locali e la cronologia restano sul dispositivo.",
-    "La clave se guarda en el llavero del dispositivo. En modo API, OpenRouter y el proveedor reciben la pregunta, el material de estudio actual y los últimos mensajes de API de esta conversación. Las conversaciones locales y el historial de búsquedas se quedan en el dispositivo."
   ],
   "密钥操作失败，请检查后再试。": [
     "Check your key and try again.",
@@ -1919,11 +1889,6 @@
     "IA locale",
     "IA local"
   ],
-  "免费 API 优先": [
-    "Free API first",
-    "Prima l’API gratuita",
-    "Primero la API gratuita"
-  ],
   "仅在本机回答": [
     "On this device only",
     "Solo sul dispositivo",
@@ -1963,5 +1928,170 @@
     "Look up sentence",
     "Cerca frase",
     "Buscar frase"
+  ],
+  "本次模型": [
+    "Next reply",
+    "Prossima risposta",
+    "Próxima respuesta"
+  ],
+  "默认模型": [
+    "Default model",
+    "Modello predefinito",
+    "Modelo predeterminado"
+  ],
+  "仅本次": [
+    "Once",
+    "Solo ora",
+    "Solo esta vez"
+  ],
+  "只用于下一条消息，之后恢复默认。": [
+    "Applies to your next message only.",
+    "Vale solo per il prossimo messaggio.",
+    "Solo se aplica al siguiente mensaje."
+  ],
+  "今日用量": [
+    "Today’s usage",
+    "Utilizzo di oggi",
+    "Uso de hoy"
+  ],
+  "按本机自然日统计。Groq 按免费计划每个模型每天 20 万 tokens 估算，OpenRouter 按每天 50 次估算。其他设备用量和服务商重置时间可能不同。": [
+    "Estimates use this device’s calendar day and free plan limits of 200,000 tokens per Groq model or 50 OpenRouter requests. Other devices and provider reset times can affect your balance.",
+    "Le stime usano il giorno locale e i limiti gratuiti di 200.000 token per modello Groq o 50 richieste OpenRouter. Altri dispositivi e orari di azzeramento possono influire sul saldo.",
+    "Estimaciones según el día local y los límites gratuitos de 200.000 tokens por modelo de Groq o 50 solicitudes de OpenRouter. Otros dispositivos y horarios de reinicio pueden afectar al saldo."
+  ],
+  "用云端模型时，当前问题、学习材料和本对话的近期问答（包括本机和折叠记录）会发送给对应服务商。选择本机时不会上传。": [
+    "Cloud models receive your question, current study material and recent turns from this chat, including on-device and folded replies. On-device mode sends nothing to a provider.",
+    "I modelli online ricevono domanda, materiale attuale e ultimi scambi di questa chat, inclusi quelli locali e compressi. Il modello locale non invia nulla.",
+    "Los modelos en la nube reciben la pregunta, el material actual y los últimos mensajes de este chat, incluidos los locales y contraídos. El modo local no envía nada."
+  ],
+  "云端限流、断网或回答不可用时，自动尝试本机 AI。": [
+    "On rate limits, connection errors or unusable replies, Quattro tries on-device AI.",
+    "In caso di limiti, problemi di rete o risposte non valide, Quattro prova l’IA locale.",
+    "Si se alcanza un límite, falla la red o la respuesta no es válida, Quattro prueba la IA local."
+  ],
+  "管理密钥": [
+    "Manage key",
+    "Gestisci chiave",
+    "Gestionar clave"
+  ],
+  "确认启用": [
+    "Review & enable",
+    "Conferma e attiva",
+    "Revisar y activar"
+  ],
+  "配置密钥": [
+    "Add key",
+    "Aggiungi chiave",
+    "Añadir clave"
+  ],
+  "推荐": [
+    "Recommended",
+    "Consigliato",
+    "Recomendado"
+  ],
+  "预览": [
+    "Preview",
+    "Anteprima",
+    "Vista previa"
+  ],
+  "当前": [
+    "Now",
+    "Ora",
+    "Ahora"
+  ],
+  "离线可用，无云端日额度": [
+    "Offline, no daily cloud quota",
+    "Offline, senza quota cloud",
+    "Sin conexión ni cuota de nube"
+  ],
+  "确认共享上下文后启用": [
+    "Confirm shared chat to enable",
+    "Conferma la condivisione",
+    "Confirma el contexto compartido"
+  ],
+  "添加密钥后可用": [
+    "Add a key to enable",
+    "Aggiungi una chiave",
+    "Añade una clave para activar"
+  ],
+  "免费路由": [
+    "Free router",
+    "Modelli gratuiti",
+    "Modelos gratuitos"
+  ],
+  "预计剩余": [
+    "Est. left",
+    "Stima residua",
+    "Restan aprox."
+  ],
+  "次请求": [
+    "requests",
+    "richieste",
+    "solicitudes"
+  ],
+  "今日已用": [
+    "Used today",
+    "Usati oggi",
+    "Usados hoy"
+  ],
+  "上次剩余": [
+    "Last reported",
+    "Ultimo saldo",
+    "Último saldo"
+  ],
+  "部分请求未返回用量": [
+    "Usage missing for some replies",
+    "Dati mancanti per alcune risposte",
+    "Faltan datos de algunas respuestas"
+  ],
+  "限流至": [
+    "Limited until",
+    "Limite fino alle",
+    "Límite hasta"
+  ],
+  "请使用 Groq 免费计划的个人密钥。付费账号可能计费，App 无法核实你的套餐。": [
+    "Use a personal Groq Free key. Paid plans may incur charges. Quattro cannot check your plan.",
+    "Usa una chiave personale Groq Free. Un piano a pagamento può comportare costi. Quattro non può verificare il piano.",
+    "Usa una clave personal de Groq Free. Los planes de pago pueden generar cargos. Quattro no puede comprobar el plan."
+  ],
+  "使用 OpenRouter 免费路由，实际回答的模型可能变化。": [
+    "The OpenRouter free route may use a different model for each reply.",
+    "Il servizio gratuito OpenRouter può cambiare modello a ogni risposta.",
+    "El servicio gratuito de OpenRouter puede cambiar de modelo en cada respuesta."
+  ],
+  "创建个人密钥": [
+    "Create a personal key",
+    "Crea una chiave personale",
+    "Crear una clave personal"
+  ],
+  "查看服务商额度": [
+    "Check provider limits",
+    "Vedi limiti del servizio",
+    "Ver límites del proveedor"
+  ],
+  "OpenRouter 会将请求转交给实际运行模型的服务商。": [
+    "OpenRouter forwards requests to the model provider.",
+    "OpenRouter inoltra la richiesta al fornitore del modello.",
+    "OpenRouter envía la solicitud al proveedor del modelo."
+  ],
+  "同意并启用已保存的密钥": [
+    "Agree and enable saved key",
+    "Accetta e attiva la chiave salvata",
+    "Aceptar y activar la clave guardada"
+  ],
+  "保存并启用共享上下文": [
+    "Save and enable shared context",
+    "Salva e attiva il contesto condiviso",
+    "Guardar y activar el contexto compartido"
+  ],
+  "密钥只保存在本机钥匙串。": [
+    "Your key is stored only in this device’s Keychain.",
+    "La chiave resta solo nel portachiavi del dispositivo.",
+    "La clave solo se guarda en el llavero del dispositivo."
+  ],
+  "选择默认模型可查看今日用量。每次发送前也可以临时切换。": [
+    "Open Default model for today’s usage. You can override it for one message before sending.",
+    "Apri Modello predefinito per i consumi odierni. Puoi cambiare modello anche per un solo messaggio.",
+    "Abre Modelo predeterminado para ver el uso de hoy. Puedes cambiarlo para un solo mensaje."
   ]
 }

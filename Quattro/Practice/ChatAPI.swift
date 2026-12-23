@@ -14,15 +14,53 @@ enum ChatFailure: Error, Equatable {
 
     static func status(_ code: Int) -> ChatFailure {
         switch code {
-        case 401: .key
+        case 401, 403: .key
         case 402, 429: .quota
         default: .unavailable
         }
     }
 }
 
+/// Keep provider metadata even when an answer fails language validation.
+struct ChatResponse {
+    let data: Data
+    let status: Int
+    let remainingRequests: Int?
+    let retryAfter: TimeInterval?
+    let totalTokens: Int?
+    let modelID: String?
+    let quotaExceeded: Bool
+
+    private struct Metadata: Decodable {
+        struct Meter: Decodable {
+            let total_tokens: Int?
+            let prompt_tokens: Int?
+            let completion_tokens: Int?
+        }
+        let usage: Meter?
+        let model: String?
+    }
+
+    init(data: Data, http: HTTPURLResponse) {
+        self.data = data
+        let status = http.statusCode
+        self.status = status
+        remainingRequests = http.value(forHTTPHeaderField: "x-ratelimit-remaining-requests").flatMap(Int.init)
+        retryAfter = http.value(forHTTPHeaderField: "retry-after").flatMap(TimeInterval.init)
+        // Groq's x-ratelimit-remaining-tokens represents a minute, never a day.
+        let info = try? JSONDecoder().decode(Metadata.self, from: data)
+        modelID = info?.model
+        if let total = info?.usage?.total_tokens { totalTokens = total }
+        else if let input = info?.usage?.prompt_tokens, let output = info?.usage?.completion_tokens,
+                (0...10_000_000).contains(input), (0...10_000_000).contains(output) {
+            totalTokens = input + output
+        } else { totalTokens = nil }
+        let code = (200...299).contains(status) ? ChatAPI.errorCode(data) ?? status : status
+        quotaExceeded = ChatFailure.status(code) == .quota
+    }
+}
+
 struct ChatAPI {
-    static let provider = "OpenRouter"
     private struct Envelope: Decodable {
         struct Choice: Decodable {
             struct Message: Decodable { let content: String? }
@@ -38,37 +76,48 @@ struct ChatAPI {
         let explanation: String
     }
 
-    static func request(for plan: PracticePlan, key: String) throws -> URLRequest {
-        // Never send previously local exchanges. Rebuild the plan too, as
-        // changes of language can include history in its prompt.
-        let safe = PracticePlan(focus: plan.focus, context: plan.context,
-            history: plan.history.filter { $0.provider == provider }, question: plan.question,
-            verbGuide: plan.verbGuide)
-        let help = safe.focus.needsExplanation ? "Use \(safe.focus.explanationName) for explanation." : "Use an empty string for explanation."
-        var messages = [["role": "system", "content": safe.instructions + """
+    static func errorCode(_ data: Data) -> Int? {
+        (try? JSONDecoder().decode(Envelope.self, from: data))?.error?.code
+    }
+
+    static func request(for plan: PracticePlan, model: ChatModel, key: String) throws -> URLRequest {
+        guard let provider = model.provider, let modelID = model.modelID, provider.accepts(key) else {
+            throw ChatFailure.key
+        }
+        let help = plan.focus.needsExplanation ? "Use \(plan.focus.explanationName) for explanation." : "Use an empty string for explanation."
+        var messages = [["role": "system", "content": plan.instructions + """
 
             Return a JSON object with two string fields, studyReply and explanation.
-            Put only the natural \(safe.focus.spokenLanguage.native) answer in studyReply. \(help)
+            Put only the natural \(plan.focus.spokenLanguage.native) answer in studyReply. \(help)
             """]]
-        if !safe.changesMode {
-            for (question, answer) in safe.transcript() {
+        // The same bounded transcript feeds Apple and every cloud model.
+        // On a mode switch or recall question the prompt already embeds that history.
+        if !plan.embedHistory {
+            for (question, answer) in plan.transcript() {
                 messages.append(["role":"user", "content":question])
                 messages.append(["role":"assistant", "content":answer])
             }
         }
-        messages.append(["role":"user", "content":safe.prompt])
+        messages.append(["role":"user", "content":plan.prompt])
         let schema: [String:Any] = [
             "type":"object", "additionalProperties":false,
             "properties":["studyReply":["type":"string"],"explanation":["type":"string"]],
             "required":["studyReply","explanation"]
         ]
-        let body: [String:Any] = [
-            "model":"openrouter/free", "messages":messages, "max_tokens":1200,
-            "provider":["require_parameters":true],
+        var body: [String:Any] = [
+            "model": modelID, "messages": messages,
             "response_format":["type":"json_schema","json_schema":["name":"language_reply","strict":true,"schema":schema]]
         ]
-        var request = URLRequest(url: URL(string:"https://openrouter.ai/api/v1/chat/completions")!,
-                                 cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 25)
+        switch provider {
+        case .router:
+            body["provider"] = ["require_parameters": true]
+            body["max_tokens"] = 1200
+        case .groq:
+            body["max_completion_tokens"] = 1500
+            body["reasoning_effort"] = model == .qwen ? "none" : "low"
+            body["include_reasoning"] = false
+        }
+        var request = URLRequest(url: provider.endpoint, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 25)
         request.httpMethod = "POST"
         request.setValue("application/json",forHTTPHeaderField:"Content-Type")
         request.setValue("Bearer " + key,forHTTPHeaderField:"Authorization")
@@ -89,14 +138,14 @@ struct ChatAPI {
         return pair
     }
 
-    static func reply(to plan: PracticePlan, key: String) async throws -> Example {
-        let request = try request(for: plan, key: key)
+    static func send(_ request: URLRequest) async throws -> ChatResponse {
+        try Task.checkCancellation()
         let session = URLSession(configuration: .ephemeral, delegate: NoRedirect(), delegateQueue: nil)
         defer { session.invalidateAndCancel() }
         do {
             let (data, response) = try await session.data(for: request)
             guard let http = response as? HTTPURLResponse else { throw ChatFailure.network }
-            return try parse(data, status: http.statusCode, plan: plan)
+            return ChatResponse(data: data, http: http)
         } catch is URLError { throw ChatFailure.network }
     }
 

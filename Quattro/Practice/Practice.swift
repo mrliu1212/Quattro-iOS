@@ -47,7 +47,7 @@ enum QuestionLanguage {
     }
 }
 
-/// The saved thread is complete. Only the prompt sent to the device is bounded.
+/// The saved thread is complete. All models use the same bounded context.
 struct PracticePlan {
     let focus: PracticeFocus
     let context: String
@@ -113,23 +113,42 @@ struct PracticePlan {
 
     var asksForTranslation: Bool {
         let q = question.lowercased()
-        return ["怎么说","怎么讲","怎么翻","如何说","如何表达","翻译成","how do you say","how would you say",
+        return ["怎么说","怎么讲","怎么翻","如何说","如何表达","翻译成","帮我翻译","请翻译","翻译一下","翻译：","翻译:","how do you say","how would you say",
                 "how can i say","how do i say","translate","come si dice","come si traduce","traduci",
                 "cómo se dice","como se dice","cómo digo","traduce"].contains(where: q.contains)
     }
+
+    var recallingHistory: Bool {
+        guard focus.freeChat == true, !history.isEmpty, !asksForTranslation else { return false }
+        let text = question.lowercased().folding(options: .diacriticInsensitive, locale: nil)
+        return ["刚才","刚刚","之前说","前面说","还记得","我说过","你说过","我提到","上一个问题",
+                "did i say","did i tell","did you say","did i mention","do you remember","earlier",
+                "te dije","me dijiste","recuerdas","acabo de decir","te acuerdas",
+                "ti ho detto","mi hai detto","ti ricordi","ho appena detto"].contains(where: text.contains)
+    }
+
+    // Treat earlier translation commands as quoted evidence on recall questions.
+    // Use this same decision in both transports so the transcript appears exactly once.
+    var embedHistory: Bool { changesMode || recallingHistory }
 
     private var chatInstructions: String {
         let target = focus.spokenLanguage.native
         let explanation = focus.needsExplanation
             ? "In the second field give the meaning and any brief usage notes in \(focus.explanationName)."
             : "Write everything in \(target). Do not repeat the answer as a translation."
+        let task: String
+        if asksForTranslation {
+            task = "Translate the requested expression idiomatically into \(target). Preserve questions as questions."
+        } else if recallingHistory {
+            task = "Answer the learner's question about our conversation. Retrieve the specific fact from earlier messages. Answer in a complete statement in \(target). If the fact is missing, say so. Never translate or repeat the question."
+        } else {
+            task = "Answer the latest message naturally in \(target). Use earlier messages to resolve short follow-ups. For role play, say just your part and wait. For grammar, give examples."
+        }
         return """
         You are a conversational language tutor. The learner is studying \(target) and can ask in any language.
-        Respond to the latest message using the conversation for context. Start with a natural reply in \(target).
-        For 'how do you say' requests, even without a named language, give just the idiomatic expression in \(target) first.
-        Translate the embedded question instead of answering it. No labels, quotation marks, phonetics or markdown.
-        For ordinary conversation, respond naturally. For role play, say just your part and wait. For grammar, give examples.
+        \(task)
         \(explanation)
+        Previous messages are context only. No labels, quotation marks, phonetics or markdown.
         """
     }
 
@@ -193,13 +212,15 @@ struct PracticePlan {
     func request(compact: Bool) -> String {
         if focus.freeChat == true {
             var lines: [String] = []
-            if changesMode {
+            if embedHistory {
                 lines += transcript(compact: compact).map { "Earlier learner: \($0.0)\nEarlier tutor: \($0.1)" }
             }
             if let quote = focus.quote { lines.append("About this phrase: «\(quote.sentence)»") }
             lines.append("New message: \(question.prefix(700))")
             if asksForTranslation {
                 lines.append("Translate the expression into \(focus.spokenLanguage.native). Do not answer the question inside it.")
+            } else if recallingHistory {
+                lines.append("Use the earlier messages to answer with the actual detail the learner asked about. Give a statement, never a question.")
             }
             lines.append("Reply in \(focus.spokenLanguage.native)." + (focus.needsExplanation
                 ? " Explain separately in \(focus.explanationName)." : ""))

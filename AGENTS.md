@@ -8,7 +8,7 @@ The app is a native iPhone project. Start with [the README](README.md), [the arc
 - Search starts in `Quattro/App/QuattroApp.swift`. Shared state and migrations are in `App/Library.swift`. Feature folders under `Quattro/` are Dictionary, Verbs, Journal, Practice, Daily and Device.
 - App strings use Chinese keys and a three-element array ordered English, Italian, Spanish in `Quattro/Interface.json`. Keep the four localizations aligned.
 - Read [the data guide](Data/README.md) before touching dictionaries. A normal build unpacks `Data/*.sqlite.gz*` and verifies checksums. Direct edits to local `Quattro/*.sqlite` do not change a release. Preserve data notices.
-- The default is Apple’s local model. Explicit chat sends can opt into OpenRouter using a personal Keychain credential. UI fixtures use a separate Keychain service. News uses public RSS and must remain optional. Test both offline fallback and same-day filtering.
+- Auto prefers an enabled Groq account, uses OpenRouter if only that provider is enabled, and otherwise uses Apple’s local model. Cloud sends share recent turns from the same thread, including device replies. Keep provider credentials separate in Keychain. UI fixtures use a separate Keychain service. News uses public RSS and must remain optional. Test both offline fallback and same-day filtering.
 
 ## Maintain user data
 

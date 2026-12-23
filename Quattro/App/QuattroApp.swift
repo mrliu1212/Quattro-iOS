@@ -242,6 +242,7 @@ struct Settings: View {
     @State private var showCredits = false
     @State private var showOffline = false
     @State private var configureChat = false
+    @State private var keyProvider: ChatProvider?
     @State private var interests = false
     private func languageMenu(_ title: String, _ symbol: String, id: String, value: Lang?,
                               automatic: Bool = false, change: @escaping (Lang?) -> Void) -> some View {
@@ -327,16 +328,33 @@ struct Settings: View {
                         }
                 }
                 Section(ui.t("聊天与问 AI")) {
-                    HStack {
-                        Text(ui.t("回答方式"))
-                        Spacer()
-                        ChatEnginePicker()
-                    }
                     Button { configureChat = true } label: {
-                        Label(library.chat.hasKey ? ui.t("已保存密钥") : ui.t("配置免费 API"), systemImage: "key")
-                    }.accessibilityIdentifier("configure-api")
-                        .sheet(isPresented: $configureChat) { ChatConfiguration() }
-                }
+                        HStack {
+                            Label(ui.t("默认模型"), systemImage: "sparkles")
+                            Spacer()
+                            Text(ui.t(library.chat.preferred.title)).foregroundStyle(Color.soft)
+                            Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(Color.soft)
+                        }
+                    }.accessibilityIdentifier("default-model")
+                        .sheet(isPresented: $configureChat) {
+                            ModelPicker(selection: library.chat.preferred, choosingDefault: true) {
+                                library.chat.preferred = $0
+                            }
+                        }
+                    ForEach(ChatProvider.allCases) { provider in
+                        Button { keyProvider = provider } label: {
+                            HStack {
+                                Label(provider.id, systemImage: "key")
+                                Spacer()
+                                Text(ui.t(library.chat.enabled.contains(provider) ? "管理密钥" :
+                                        (library.chat.stored.contains(provider) ? "确认启用" : "配置密钥")))
+                                    .font(.subheadline).foregroundStyle(Color.soft)
+                            }
+                        }.accessibilityIdentifier("configure-" + provider.id)
+                    }
+                    Text(ui.t("选择默认模型可查看今日用量。每次发送前也可以临时切换。"))
+                        .font(.footnote).foregroundStyle(Color.soft)
+                }.sheet(item: $keyProvider) { ChatConfiguration(provider: $0) }
                 Section(ui.t("端侧 AI")) {
                     Label(ui.t("Apple 智能"), systemImage: "sparkles")
                         .badge(Text(ui.t(issue == nil ? "可用" : "未就绪")).foregroundStyle(Color.soft))

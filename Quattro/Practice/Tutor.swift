@@ -267,7 +267,7 @@ enum Tutor {
     static func session(_ plan: PracticePlan, compact: Bool) -> LanguageModelSession {
         func text(_ content: String) -> [Transcript.Segment] { [.text(.init(content: content))] }
         var entries: [Transcript.Entry] = [.instructions(.init(segments: text(plan.instructions), toolDefinitions: []))]
-        if plan.changesMode { return LanguageModelSession(instructions: plan.instructions) }
+        if plan.embedHistory { return LanguageModelSession(instructions: plan.instructions) }
         for (request, answer) in plan.transcript(compact: compact) {
             entries.append(.prompt(.init(segments: text(request))))
             entries.append(.response(.init(assetIDs: [], segments: text(answer))))
@@ -366,6 +366,31 @@ extension Tutor {
         guard ProcessInfo.processInfo.arguments.contains("--test-tutor") else { return }
         guard issue == nil, #available(iOS 26.0, *) else {
             print("TUTOR_STATUS \(issue ?? "unavailable")")
+            return
+        }
+        if ProcessInfo.processInfo.arguments.contains("--test-model-context") {
+            #if os(iOS)
+            for _ in 0..<120 where UIApplication.shared.applicationState != .active {
+                try? await Task.sleep(for: .milliseconds(100))
+            }
+            guard UIApplication.shared.applicationState == .active else {
+                print("TUTOR_STATUS inactive"); return
+            }
+            #endif
+            // Synthetic history only. No library reads, writes or provider calls.
+            let focus = PracticeFocus(entry: Entry(word: "", source: .es), language: .zh, study: .es,
+                                      questionCode: "zh", freeChat: true)
+            let previous = DialogueTurn(question: "帮我翻译：我明天要去托莱多。", answer: "Mañana voy a Toledo.\n我明天去托莱多。",
+                                        focus: focus, collapsed: true, provider: "Groq", modelName: "GPT-OSS 120B")
+            let plan = PracticePlan(focus: focus, context: "", history: [previous], question: "我刚才说要去哪座城市？请用完整的句子回答。")
+            do {
+                let reply = try await converse(plan) { _ in }
+                let passed = reply.map { $0.sentence.localizedCaseInsensitiveContains("Toledo") && plan.valid($0) } ?? false
+                print("TUTOR_REPLY \((reply?.text ?? "(empty reply)").replacingOccurrences(of: "\n", with: " "))")
+                print("TUTOR_STATUS \(passed ? "passed" : "review answers")")
+            } catch {
+                print("TUTOR_STATUS error \(error)")
+            }
             return
         }
         #if os(macOS)

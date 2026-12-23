@@ -141,6 +141,7 @@ struct DialogueTurn: Identifiable, Codable {
     var collapsed: Bool?
     var spoken: Example?
     var provider: String?
+    var modelName: String?
     var fallbackReason: String?
 }
 

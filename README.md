@@ -48,11 +48,11 @@ open Quattro.xcodeproj
 |:---:|:---:|:---:|
 | <img src="Docs/Images/Verb.png" width="245" alt="Conjugation table and a bilingual example"> | <img src="Docs/Images/NewFolder.png" width="245" alt="Suggested topics and a personal folder"> | <img src="Docs/Images/GuidedPractice.png" width="245" alt="A prepared offline Spanish dialogue with Italian help"> |
 
-| Ask a question | Collect an expression | Review recent searches |
+| Check today’s usage | Collect an expression | Review recent searches |
 |:---:|:---:|:---:|
-| <img src="Docs/Images/StartChat.png" width="245" alt="Spanish study language and suggested questions"> | <img src="Docs/Images/ChatAnswer.png" width="245" alt="Simulated Spanish weather reply and a Chinese explanation"> | <img src="Docs/Images/RecentSearch.png" width="245" alt="A sample history with dates and search counts"> |
+| <img src="Docs/Images/DailyUsage.png" width="245" alt="Model menu with simulated daily tokens and remaining requests"> | <img src="Docs/Images/ChatAnswer.png" width="245" alt="Simulated Spanish weather reply and a Chinese explanation"> | <img src="Docs/Images/RecentSearch.png" width="245" alt="A sample history with dates and search counts"> |
 
-Simulator previews use sample bookmarks, mock API replies, a demo news item and a prepared offline practice turn. The app does not ship a user history.
+Simulator previews use sample bookmarks, simulated replies and usage, a demo news item and a prepared offline practice turn. The app does not ship a user history.
 </details>
 
 ## How it works
@@ -64,9 +64,13 @@ Simulator previews use sample bookmarks, mock API replies, a demo news item and 
 
 ### Optional online chat
 
-Chat and Ask AI share a Local / API switch. Local uses Apple’s on-device model. For API access, open **Settings → Chat & Ask AI → Set up free API**, create a personal [OpenRouter key](https://openrouter.ai/settings/keys) and save it on your phone. The app requests [openrouter/free](https://openrouter.ai/openrouter/free) and tries the local model on connection failures, unusable responses or rate limits. The selected free model can vary. The key stays in the device Keychain and can be removed in Settings.
+**Auto** uses Groq GPT-OSS 120B when enabled, then OpenRouter Free when only that service is enabled, and otherwise Apple’s on-device model. Select the model button above the keyboard for a single reply, or open **Settings → Chat & Ask AI → Default model** to change the default and see usage. You can also pick Groq Qwen 3.8 27B (preview) or GPT-OSS 20B. If the chosen service fails or runs out of quota, Quattro tries the on-device model.
 
-When you press Send in API mode, OpenRouter and its provider receive the question, current study material and a limited number of recent API exchanges in that conversation. Local turns, the Journal and the search log are excluded. Automatic dictionary enrichment stays on-device.
+For cloud access, open the provider in Settings and save your own [Groq Free key](https://console.groq.com/keys) or [OpenRouter key](https://openrouter.ai/settings/keys). Paid Groq accounts may incur charges. Quattro cannot check the billing plan. The two credentials stay separate in this device’s Keychain. Existing 2.4 keys require confirmation of the new sharing behavior.
+
+**Shared history** stays within each conversation. Cloud sends include the current question, study material and a bounded selection of recent exchanges, including on-device, other-provider and folded turns. OpenRouter forwards the request to its selected provider. Local answers, automatic dictionary enrichment and the Journal do not initiate cloud AI requests.
+
+The meter counts reported token usage on this device. Remaining amounts are estimates against [Groq free-plan limits](https://console.groq.com/docs/rate-limits) or [OpenRouter’s free request cap](https://openrouter.ai/pricing). Provider reset times and use elsewhere may differ. Apple’s local model has no cloud token balance.
 
 Fresh news requires a network connection. When enabled, the app requests public RSS feeds for the selected interest and filters by the local day. Disable news in settings for offline exercises. Quattro has no hosted AI backend, advertising SDK or app account. [Architecture, storage and testing](Docs/Development.md)
 

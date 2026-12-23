@@ -38,7 +38,7 @@ struct TopicEditor: View {
                 VStack(alignment:.leading,spacing:15) {
                     HStack(spacing:10) {
                         Badge(lang:item.entry.source)
-                        Text(item.entry.word).font(.system(size:23,weight:.bold,design:.serif)).lineLimit(2)
+                        Text(item.displayText).font(.system(size:23,weight:.bold,design:.serif)).lineLimit(2)
                         Spacer(minLength:4)
                         if !selected.isEmpty {
                             Text("\(selected.count)").monospacedDigit().font(.subheadline.bold()).foregroundStyle(WordTopic.pine)

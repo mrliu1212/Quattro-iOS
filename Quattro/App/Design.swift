@@ -69,13 +69,20 @@ struct Bookmark: View {
     let entry: Entry
     var sense: Sense? = nil
     var beforeSave: (() -> Void)? = nil
+    var chatExample: Example?
     @State private var draft: JournalWord?
 
     var body: some View {
         let on = library.saved(entry)
         Button {
-            draft = library.favorites.first { $0.id == entry.id }
-                ?? JournalWord(entry,dictionary:library.dictionary,sense:sense,savedAt:nil)
+            if let saved = library.favorites.first(where: { $0.id == entry.id }) {
+                draft = saved
+            } else {
+                var item = JournalWord(entry,dictionary:library.dictionary,sense:sense,savedAt:nil)
+                item.savedSentence = chatExample?.sentence
+                if let note = chatExample?.translation, !note.isEmpty { item.chatNote = note }
+                draft = item
+            }
         } label: {
             Image(systemName: on ? "bookmark.fill" : "bookmark")
                 .font(.system(size: 19, weight: .medium))
@@ -110,6 +117,7 @@ struct WordRow: View {
     @Environment(Library.self) private var library
     let entry: Entry
     var showStats = false
+    var days = 30
     let action: () -> Void
     var summary: String {
         let sense = library.dictionary.lookup(entry.word, from: entry.source).senses[0]
@@ -122,7 +130,7 @@ struct WordRow: View {
         let ui = library.ui
         if let stats = library.visits[entry.id] {
             VStack(alignment: .trailing, spacing: 5) {
-                Label(ui.t("查询") + " × " + String(stats.count), systemImage: "magnifyingglass")
+                Label(ui.t("查询") + " × " + String(stats.count(in: days)), systemImage: "magnifyingglass")
                     .font(.caption.bold()).foregroundStyle(entry.source.tint)
                 Text(stats.last, format: .dateTime.month(.abbreviated).day().hour().minute())
                     .font(.caption2.monospacedDigit()).foregroundStyle(Color.soft)

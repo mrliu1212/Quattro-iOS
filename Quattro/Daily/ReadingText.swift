@@ -7,6 +7,8 @@ struct ReadingText: UIViewRepresentable {
     let text: String
     let language: Lang
     let actionTitle: String
+    let saveTitle: String?
+    let save: (String) -> Void
     let open: (String) -> Void
     @Binding var selected: String
     var identifier = "daily-reading"
@@ -115,7 +117,13 @@ struct ReadingText: UIViewRepresentable {
             let action = UIAction(title:parent.actionTitle,image:UIImage(systemName:"character.book.closed")) { [weak self] _ in
                 self?.parent.open(text)
             }
-            return UIMenu(children:[action] + suggestedActions)
+            var actions: [UIMenuElement] = [action]
+            if let title = parent.saveTitle {
+                actions.append(UIAction(title: title, image: UIImage(systemName: "bookmark")) { [weak self] _ in
+                    self?.parent.save(text)
+                })
+            }
+            return UIMenu(children: actions + suggestedActions)
         }
     }
 }
@@ -128,14 +136,23 @@ struct LookupText: View {
     let language: Lang
     var identifier = "daily-reading"
     var heading = false
+    var allowSave = false
     let open: (String) -> Void
     @State private var selected = ""
+    @State private var draft: JournalWord?
     @State private var reset = 0
 
     private func clear() {
         selected = ""
         reset += 1
     }
+    private func save(_ word: String) {
+        let entry = Entry(word: word, source: language)
+        clear()
+        draft = library.favorites.first { $0.id == entry.id }
+            ?? JournalWord(entry, dictionary: library.dictionary, savedAt: nil)
+    }
+
     private func lookup(_ word:String) {
         clear()
         open(word)
@@ -143,7 +160,8 @@ struct LookupText: View {
 
     var body: some View {
         VStack(alignment:.leading,spacing:6) {
-            ReadingText(text:text,language:language,actionTitle:library.ui.t("查词"),open:lookup,
+            ReadingText(text:text,language:language,actionTitle:library.ui.t("查词"),
+                        saveTitle:allowSave ? library.ui.t("收藏") : nil,save:save,open:lookup,
                         selected:$selected,identifier:identifier,heading:heading,reset:reset)
                 .fixedSize(horizontal:false,vertical:true)
             if !selected.isEmpty {
@@ -154,6 +172,11 @@ struct LookupText: View {
                             .padding(.horizontal,12).padding(.vertical,7).frame(minHeight:36)
                             .background(language.tint.opacity(0.10),in:Capsule())
                     }.accessibilityIdentifier("lookup-selection")
+                    if allowSave {
+                        Button { save(selected) } label: {
+                            Image(systemName: "bookmark").frame(width: 44, height: 44).contentShape(Rectangle())
+                        }.accessibilityLabel(library.ui.t("收藏")).accessibilityIdentifier("save-selection")
+                    }
                     Button(action:clear) {
                         Image(systemName:"xmark").font(.system(size:12,weight:.bold))
                             .frame(width:28,height:28).background(language.tint.opacity(0.13),in:Circle())
@@ -164,5 +187,8 @@ struct LookupText: View {
             }
         }
         .onChange(of:text) { clear() }
+        .sheet(item: $draft) { item in
+            TopicEditor(item: item, creating: !library.saved(item.entry))
+        }
     }
 }

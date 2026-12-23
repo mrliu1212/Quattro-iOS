@@ -17,6 +17,7 @@
 | 收藏弹窗、文件夹和时间轴 | `Quattro/Journal/` 和 `Quattro/App/Library.swift` |
 | 新闻源、摘要与点词 | `Quattro/Daily/NewsFeed.swift`、`ReadingMaterial.swift`、`ShortRead.swift` 和 `ReadingText.swift` |
 | AI 提示词、对话记忆 | `Quattro/Practice/` 和 `Quattro/Journal/Journal.swift` |
+| 免费模型请求、限流、密钥 | `Quattro/Practice/ChatAPI.swift` 和 `ChatSettings.swift`。只用模拟凭据跑自动测试。 |
 | 四语界面文案 | `Quattro/Interface.json`，中文为键，值依次是英、意、西三种语言 |
 | 离线数据更新 | [数据重建指南](../Data/README.md)，普通功能迭代无需重建 |
 
@@ -39,7 +40,7 @@ xcrun simctl list devices available
 SIMULATOR="iPhone 17" bash Scripts/test-ui.sh Verb VerbAmbiguity VerbLanguages EnglishVerb
 ```
 
-去掉最后四个测试名可以运行整组重点界面检查。要在真机上验证，直接选择已经配对的 iPhone 并按 **⌘R**。确认旧收藏、查询记录和对话仍在。模型对话、语音和离线翻译包需要真机单独检查。
+去掉最后四个测试名可以运行整组重点界面检查。要在真机上验证，直接选择已经配对的 iPhone 并按 **⌘R**。确认旧收藏、保留期内的查询记录和对话仍在。模型对话、语音和离线翻译包需要真机单独检查。
 
 ## 把修改传回 GitHub
 

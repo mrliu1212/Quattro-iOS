@@ -111,7 +111,30 @@ struct PracticePlan {
         return entries.reversed()
     }
 
+    var asksForTranslation: Bool {
+        let q = question.lowercased()
+        return ["怎么说","怎么讲","怎么翻","如何说","如何表达","翻译成","how do you say","how would you say",
+                "how can i say","how do i say","translate","come si dice","come si traduce","traduci",
+                "cómo se dice","como se dice","cómo digo","traduce"].contains(where: q.contains)
+    }
+
+    private var chatInstructions: String {
+        let target = focus.spokenLanguage.native
+        let explanation = focus.needsExplanation
+            ? "In the second field give the meaning and any brief usage notes in \(focus.explanationName)."
+            : "Write everything in \(target). Do not repeat the answer as a translation."
+        return """
+        You are a conversational language tutor. The learner is studying \(target) and can ask in any language.
+        Respond to the latest message using the conversation for context. Start with a natural reply in \(target).
+        For 'how do you say' requests, even without a named language, give just the idiomatic expression in \(target) first.
+        Translate the embedded question instead of answering it. No labels, quotation marks, phonetics or markdown.
+        For ordinary conversation, respond naturally. For role play, say just your part and wait. For grammar, give examples.
+        \(explanation)
+        """
+    }
+
     var instructions: String {
+        if focus.freeChat == true { return chatInstructions }
         let original = focus.entry.source.native
         let target = focus.language.native
         let task: String
@@ -168,6 +191,20 @@ struct PracticePlan {
     var prompt: String { request(compact: false) }
 
     func request(compact: Bool) -> String {
+        if focus.freeChat == true {
+            var lines: [String] = []
+            if changesMode {
+                lines += transcript(compact: compact).map { "Earlier learner: \($0.0)\nEarlier tutor: \($0.1)" }
+            }
+            if let quote = focus.quote { lines.append("About this phrase: «\(quote.sentence)»") }
+            lines.append("New message: \(question.prefix(700))")
+            if asksForTranslation {
+                lines.append("Translate the expression into \(focus.spokenLanguage.native). Do not answer the question inside it.")
+            }
+            lines.append("Reply in \(focus.spokenLanguage.native)." + (focus.needsExplanation
+                ? " Explain separately in \(focus.explanationName)." : ""))
+            return lines.joined(separator: "\n")
+        }
         var lines = ["Current topic: \(focus.entry.word) (\(focus.entry.source.native))."]
         if let study = focus.study {
             if let term = focus.term {
@@ -386,5 +423,17 @@ enum PracticePassage: Equatable {
         }
         flush()
         return result.isEmpty ? [.text(reply)] : result
+    }
+}
+
+extension PracticePlan {
+    static func sentences(_ reply: String, language: Lang) -> [String] {
+        let tokenizer = NLTokenizer(unit: .sentence)
+        tokenizer.setLanguage(language == .zh ? .simplifiedChinese : NLLanguage(rawValue: language.rawValue))
+        tokenizer.string = reply
+        let parts = tokenizer.tokens(for: reply.startIndex..<reply.endIndex).flatMap {
+            reply[$0].split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+        }.filter { !$0.cleaned.isEmpty }
+        return parts.isEmpty ? [reply] : parts
     }
 }

@@ -5,6 +5,7 @@ import AVFoundation
 @MainActor @Observable
 final class Library {
     let dailyPlan: DailyPlan
+    let chat: ChatSettings
     let dictionary: Lexicon
     let log: ActivityLog
     private(set) var visits: [String:VisitStats]
@@ -32,7 +33,7 @@ final class Library {
     private(set) var favorites: [JournalWord] {
         didSet { defaults.set(try? JSONEncoder().encode(favorites), forKey: "journal") }
     }
-    var history: [Entry] {
+    private(set) var history: [Entry] {
         didSet { defaults.set(try? JSONEncoder().encode(history), forKey: "history") }
     }
     private var cache: [String:String]
@@ -95,6 +96,7 @@ final class Library {
         #endif
         let log = ActivityLog(path: folder.appending(path: prefix + "activity.sqlite").path)
         self.log = log
+        chat = ChatSettings(defaults: defaults, testing: !prefix.isEmpty)
         if !log.mergePracticeHistory(dictionary: dictionary) { storageIssue = true }
         #if DEBUG
         if !prefix.isEmpty && ProcessInfo.processInfo.arguments.contains("-resetTestDefaults") {
@@ -102,7 +104,7 @@ final class Library {
             log.run("DELETE FROM chat")
         }
         #endif
-        visits = log.stats(since: Date().addingTimeInterval(-14 * 86400))
+        visits = [:]
         file = folder.appending(path: prefix + "local-cache.json")
         cache = (try? JSONDecoder().decode([String:String].self, from: Data(contentsOf: file))) ?? [:]
         #if DEBUG && targetEnvironment(simulator)
@@ -122,6 +124,7 @@ final class Library {
                 let day = calendar.date(byAdding: .day, value: -pair.2, to: today)!
                 let saved = day.addingTimeInterval(Double(16-i%6) * 3600)
                 sample.append(JournalWord(entry, dictionary: dictionary, savedAt: saved))
+                history.append(entry)
                 for n in 0..<(5-i%5) {
                     _ = log.record(entry, at: saved.addingTimeInterval(-Double(n * 13600)))
                 }
@@ -129,9 +132,9 @@ final class Library {
             sample.append(JournalWord(.init(word: "apple", source: .en), dictionary: dictionary, savedAt: nil))
             favorites = sample
             defaults.set(try? JSONEncoder().encode(sample), forKey: "journal")
-            visits = log.stats(since: today.addingTimeInterval(-14 * 86400))
         }
         #endif
+        refreshHistory()
     }
 
     func saveWord(_ item:JournalWord, labels:[String]?, adding newFolders:[JournalFolder]) {
@@ -169,12 +172,33 @@ final class Library {
     func removeSaved(_ entry:Entry) { favorites.removeAll { $0.id == entry.id } }
     func visit(_ entry: Entry) {
         let now = Date()
-        if log.record(entry, at: now) {
-            let previous = visits[entry.id]
-            visits[entry.id] = VisitStats(count: (previous?.count ?? 0) + 1, last: now, recent: (previous?.recent ?? 0) + 1)
-        } else { storageIssue = true }
-        history = [entry] + history.filter { $0.id != entry.id }.prefix(99)
+        guard log.record(entry, at: now) else { storageIssue = true; return }
+        refreshHistory(now: now, latest: entry)
     }
+
+    func refreshHistory(now: Date = Date(), latest: Entry? = nil) {
+        guard log.pruneVisits(at: now) else { storageIssue = true; return }
+        let stats = log.stats(since: now.addingTimeInterval(-14 * 86400), now: now)
+        visits = stats
+        // Preserve the original spelling from older versions. Recover any
+        // timestamps that lack a corresponding defaults record from SQLite.
+        var byID = [String:Entry]()
+        for item in history { byID[item.id] = item }
+        if let latest { byID[latest.id] = latest }
+        history = stats.sorted { $0.value.last > $1.value.last }.compactMap { id, _ in
+            if let item = byID[id] { return item }
+            let parts = id.split(separator: ":", maxSplits: 1)
+            guard parts.count == 2, let lang = Lang(rawValue: String(parts[0])) else { return nil }
+            return Entry(word: String(parts[1]), source: lang)
+        }
+    }
+
+    func removeHistory(_ entry: Entry) {
+        guard log.deleteVisits(for: entry) else { storageIssue = true; return }
+        history.removeAll { $0.id == entry.id }
+        visits.removeValue(forKey: entry.id)
+    }
+
     func clearHistory() {
         guard log.clearVisits() else { storageIssue = true; return }
         visits = [:]

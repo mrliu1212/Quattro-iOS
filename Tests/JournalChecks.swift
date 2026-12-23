@@ -51,6 +51,12 @@ struct JournalChecks {
         let encoded = try JSONEncoder().encode([parkBench])
         let decoded = try JSONDecoder().decode([JournalWord].self, from: encoded)
         precondition(decoded == [parkBench])
+        var savedLine = JournalWord(Entry(word: "Qué tiempo hace hoy", source: .es), dictionary: dictionary, savedAt: nil)
+        savedLine.savedSentence = "¿Qué tiempo hace hoy?"
+        savedLine.chatNote = "今天天气怎么样？"
+        let roundTrip = try JSONDecoder().decode(JournalWord.self, from: JSONEncoder().encode(savedLine))
+        precondition(roundTrip.matches("天气") && roundTrip.id == "es:qué tiempo hace hoy")
+        precondition(roundTrip.displayText == "¿Qué tiempo hace hoy?")
         var calendar = Calendar(identifier: .gregorian)
         calendar.firstWeekday = 2
         calendar.timeZone = TimeZone(identifier:"Europe/Rome")!
@@ -83,6 +89,24 @@ struct JournalChecks {
         let next = JournalMonth(at: month.shifted(1), items:items, calendar:calendar)
         precondition(next.days.count == 31 && next.groups.count == 1 && next.groups[next.days[0]]?.count == 1)
         precondition(next.shifted(-1) == month.first)
+        do {
+            let recent = ActivityLog(path: ":memory:")
+            for day in [0, 0, -2, -3, -6, -7, -29, -30] {
+                precondition(recent.record(bread, at: calendar.date(byAdding: .day, value: day, to: march)!))
+            }
+            precondition(recent.pruneVisits(at: march, calendar: calendar))
+            let counts = recent.stats(since: feb, now: march, calendar: calendar)[bread.id]!
+            precondition(counts.count(in: 3) == 3 && counts.count(in: 7) == 5 && counts.count(in: 30) == 7)
+            for i in 1...100 {
+                precondition(recent.record(Entry(word: "term \(i)", source: .en), at: march.addingTimeInterval(Double(i))))
+            }
+            precondition(recent.pruneVisits(at: march, calendar: calendar))
+            precondition(recent.dates(for: bread).isEmpty && recent.stats(since: feb).count == 100)
+            let item = Entry(word: "term 2", source: .en)
+            precondition(recent.record(item, at: march) && recent.deleteVisits(for: item))
+            precondition(recent.dates(for: item).isEmpty && recent.stats(since: feb).count == 99)
+            print("PASS calendar cutoffs, repeat counts, maximum history size and single entry deletion")
+        }
         let first = DialogueTurn(question: "How do I say bread?", answer: "pan")
         let second = DialogueTurn(question: "And the plural?", answer: "panes")
         do {

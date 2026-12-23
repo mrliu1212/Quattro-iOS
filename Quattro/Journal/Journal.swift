@@ -39,6 +39,10 @@ struct JournalWord: Identifiable, Codable, Hashable {
         chosenTopics = valid
     }
     let equivalents: [String: String]
+    // Keep chat punctuation and the original note separate from dictionary glosses.
+    var savedSentence: String?
+    var chatNote: String?
+    var displayText: String { savedSentence ?? entry.word }
     var id: String { entry.id }
 
     init(_ entry: Entry, dictionary: Lexicon, sense: Sense? = nil, savedAt: Date?) {
@@ -76,7 +80,8 @@ struct JournalWord: Identifiable, Codable, Hashable {
     }
 
     func matches(_ text: String) -> Bool {
-        text.isEmpty || entry.word.localizedCaseInsensitiveContains(text)
+        text.isEmpty || displayText.localizedCaseInsensitiveContains(text)
+            || chatNote?.localizedCaseInsensitiveContains(text) == true
             || equivalents.values.contains { $0.localizedCaseInsensitiveContains(text) }
     }
 }
@@ -95,6 +100,7 @@ struct PracticeFocus: Codable, Equatable {
     // The question may be in a language other than the dictionary tab.
     // Nil keeps older, single-language turns readable without migrating the log.
     var questionCode: String?
+    var freeChat: Bool?
 
     var explanationCode: String { questionCode ?? (study ?? language).rawValue }
     var explanationName: String {
@@ -105,7 +111,7 @@ struct PracticeFocus: Codable, Equatable {
     var needsExplanation: Bool { spokenLanguage.rawValue != explanationCode }
 
     var spokenLanguage: Lang { study ?? entry.source }
-    var term: String? { spokenLanguage == entry.source ? entry.word : equivalent }
+    var term: String? { freeChat == true ? nil : (spokenLanguage == entry.source ? entry.word : equivalent) }
     var selectedLine: String? {
         guard let quote else { return nil }
         if spokenLanguage == (quoteLanguage ?? entry.source) { return quote.sentence }
@@ -115,7 +121,7 @@ struct PracticeFocus: Codable, Equatable {
     }
 
     var description: String {
-        var label = entry.id
+        var label = freeChat == true ? "chat" : entry.id
         if let study { label += " / study \(study.rawValue) " + (term ?? "") }
         if let questionCode { label += " / explain " + questionCode }
         if let tense { label += " / " + tense }
@@ -134,12 +140,24 @@ struct DialogueTurn: Identifiable, Codable {
     var focus: PracticeFocus?
     var collapsed: Bool?
     var spoken: Example?
+    var provider: String?
+    var fallbackReason: String?
 }
 
 struct VisitStats {
     var count: Int
     var last: Date
     var recent: Int
+    var threeDays = 0
+    var week = 0
+
+    func count(in days: Int) -> Int {
+        switch days {
+        case 3: return threeDays
+        case 7: return week
+        default: return count
+        }
+    }
 }
 
 // The activity log is deliberately separate from both the replaceable bundled lexicon
@@ -177,14 +195,36 @@ final class ActivityLog {
         return status == SQLITE_DONE
     }
 
-    func stats(since: Date) -> [String: VisitStats] {
+    // Calendar days include today. Keep all timestamps for the 100 most
+    // recently visited distinct entries so repeat counts stay accurate.
+    func pruneVisits(at date: Date, calendar: Calendar = .current) -> Bool {
+        guard let start = calendar.date(byAdding: .day, value: -29, to: calendar.startOfDay(for: date)) else { return false }
+        return run("""
+            DELETE FROM visits WHERE stamp < ? OR entry NOT IN (
+                SELECT entry FROM visits GROUP BY entry ORDER BY max(stamp) DESC, max(rowid) DESC LIMIT 100
+            )
+            """, [String(start.timeIntervalSince1970)])
+    }
+
+    func deleteVisits(for entry: Entry) -> Bool {
+        run("DELETE FROM visits WHERE entry = ?", [entry.id])
+    }
+
+    func stats(since: Date, now: Date = Date(), calendar: Calendar = .current) -> [String: VisitStats] {
         var all = [String: VisitStats]()
-        run("SELECT entry, count(*), max(stamp), sum(stamp >= ?) FROM visits GROUP BY entry",
-            [String(since.timeIntervalSince1970)]) { statement in
+        let today = calendar.startOfDay(for: now)
+        let cutoffs = [since, calendar.date(byAdding: .day, value: -2, to: today)!,
+                       calendar.date(byAdding: .day, value: -6, to: today)!]
+        run("""
+            SELECT entry, count(*), max(stamp), sum(stamp >= ?), sum(stamp >= ?), sum(stamp >= ?)
+            FROM visits GROUP BY entry
+            """, cutoffs.map { String($0.timeIntervalSince1970) }) { statement in
             let key = String(cString: sqlite3_column_text(statement, 0))
             all[key] = VisitStats(count: Int(sqlite3_column_int(statement, 1)),
                                   last: Date(timeIntervalSince1970: sqlite3_column_double(statement, 2)),
-                                  recent: Int(sqlite3_column_int(statement, 3)))
+                                  recent: Int(sqlite3_column_int(statement, 3)),
+                                  threeDays: Int(sqlite3_column_int(statement, 4)),
+                                  week: Int(sqlite3_column_int(statement, 5)))
         }
         return all
     }

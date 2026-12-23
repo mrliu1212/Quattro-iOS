@@ -1,5 +1,11 @@
 # Release notes
 
+## 2.4 · Build 15
+
+- Chat sits next to Search. Pick a study language, ask in your own language, select part of a reply or save a whole sentence.
+- Chat and Ask AI share an optional OpenRouter free-model switch with on-device fallback. Earlier local messages stay local.
+- Search history keeps up to 100 distinct entries over 30 calendar days. Counts follow the 3, 7 or 30 day filter. Swipe to remove an entry without losing bookmarks or chats. Upgrading removes older visit timestamps.
+
 ## 2.3 · Build 14
 
 - **Bilingual reading** — Show and hide translation now replace the layout in one transaction. Repeated toggles no longer cross-fade a full paragraph over its selectable sentence views.

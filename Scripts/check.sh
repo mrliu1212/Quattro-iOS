@@ -22,4 +22,5 @@ run_check Offline
 run_check Daily Quattro/Daily/Lesson.swift Quattro/App/Localization.swift
 run_check Interest Quattro/Daily/{Lesson,Interests,NewsFeed}.swift Quattro/App/Localization.swift
 run_check Practice Quattro/Journal/Journal.swift Quattro/Practice/Practice.swift
+run_check Chat Quattro/Journal/Journal.swift Quattro/Practice/{Practice,ChatAPI}.swift
 python3 -B Tests/check_verbs.py "$work/Quattro/Verbs.sqlite"

@@ -1783,5 +1783,185 @@
     "3rd person plural",
     "3ª persona plurale",
     "3.ª persona del plural"
+  ],
+  "聊天": [
+    "Chat",
+    "Chat",
+    "Chat"
+  ],
+  "时间范围": [
+    "Time range",
+    "Intervallo",
+    "Periodo"
+  ],
+  "近 3 天": [
+    "3 days",
+    "3 giorni",
+    "3 días"
+  ],
+  "近 7 天": [
+    "7 days",
+    "7 giorni",
+    "7 días"
+  ],
+  "近 30 天": [
+    "30 days",
+    "30 giorni",
+    "30 días"
+  ],
+  "保留近 30 天最近查询的 100 个词条，次数按所选时段统计。": [
+    "Up to 100 recent entries from the last 30 days. Counts reflect the selected period.",
+    "Fino a 100 voci degli ultimi 30 giorni. I conteggi seguono il periodo selezionato.",
+    "Hasta 100 entradas de los últimos 30 días. Los recuentos corresponden al periodo elegido."
+  ],
+  "搜索记录": [
+    "Search history",
+    "Cerca nella cronologia",
+    "Buscar en el historial"
+  ],
+  "回答方式": [
+    "AI source",
+    "Modello",
+    "Modelo"
+  ],
+  "本机": [
+    "Local",
+    "Locale",
+    "Local"
+  ],
+  "聊天与问 AI": [
+    "Chat & Ask AI",
+    "Chat e Chiedi all’IA",
+    "Chat y Preguntar a la IA"
+  ],
+  "已保存密钥": [
+    "Key saved",
+    "Chiave salvata",
+    "Clave guardada"
+  ],
+  "配置免费 API": [
+    "Set up free API",
+    "Configura API gratuita",
+    "Configurar API gratuita"
+  ],
+  "只用免费模型。额度用完、连接失败或服务不可用时，自动尝试本机 AI。": [
+    "Only free models are used. If a limit is reached or the service is unreachable, Quattro tries on-device AI.",
+    "Solo modelli gratuiti. Se raggiungi un limite o il servizio non risponde, Quattro prova l’IA sul dispositivo.",
+    "Solo modelos gratuitos. Si llegas al límite o el servicio no responde, Quattro prueba la IA del dispositivo."
+  ],
+  "在 OpenRouter 创建密钥": [
+    "Create a key on OpenRouter",
+    "Crea una chiave su OpenRouter",
+    "Crear una clave en OpenRouter"
+  ],
+  "替换密钥": [
+    "Replace key",
+    "Sostituisci chiave",
+    "Reemplazar clave"
+  ],
+  "保存并优先使用 API": [
+    "Save and use API first",
+    "Salva e usa prima l’API",
+    "Guardar y dar prioridad a la API"
+  ],
+  "移除密钥": [
+    "Remove key",
+    "Rimuovi chiave",
+    "Eliminar clave"
+  ],
+  "个人 API 密钥": [
+    "Personal API key",
+    "Chiave API personale",
+    "Clave de API personal"
+  ],
+  "密钥只保存在本机钥匙串。选择 API 后，发送的问题、当前学习材料和本对话最近的 API 问答会交给 OpenRouter 及模型提供方处理。不会发送本机问答或查询历史。": [
+    "Your key stays in this device’s Keychain. In API mode, OpenRouter and its model provider receive your question, current study material and recent API exchanges in this conversation. Local replies and search history stay on this device.",
+    "La chiave resta nel portachiavi del dispositivo. In modalità API, OpenRouter e il fornitore del modello ricevono la domanda, il materiale corrente e gli ultimi scambi API della conversazione. Gli scambi locali e la cronologia restano sul dispositivo.",
+    "La clave se guarda en el llavero del dispositivo. En modo API, OpenRouter y el proveedor reciben la pregunta, el material de estudio actual y los últimos mensajes de API de esta conversación. Las conversaciones locales y el historial de búsquedas se quedan en el dispositivo."
+  ],
+  "密钥操作失败，请检查后再试。": [
+    "Check your key and try again.",
+    "Controlla la chiave e riprova.",
+    "Comprueba la clave e inténtalo de nuevo."
+  ],
+  "请检查 API 密钥。": [
+    "Check your API key.",
+    "Controlla la chiave API.",
+    "Comprueba la clave de API."
+  ],
+  "API 额度已用完或请求受限。": [
+    "API usage limit reached.",
+    "Limite API raggiunto.",
+    "Se alcanzó el límite de la API."
+  ],
+  "无法连接 API。": [
+    "Couldn’t reach the API.",
+    "Connessione all’API non riuscita.",
+    "No se pudo conectar con la API."
+  ],
+  "API 没有返回可用的双语内容。": [
+    "The API reply failed language checks.",
+    "La risposta API non ha superato i controlli linguistici.",
+    "La respuesta de la API no pasó el control de idioma."
+  ],
+  "API 暂时不可用。": [
+    "API unavailable.",
+    "API non disponibile.",
+    "API no disponible."
+  ],
+  "API 正在回答…": [
+    "Waiting for the API…",
+    "Attendo l’API…",
+    "Esperando la API…"
+  ],
+  "本机 AI": [
+    "On-device AI",
+    "IA locale",
+    "IA local"
+  ],
+  "免费 API 优先": [
+    "Free API first",
+    "Prima l’API gratuita",
+    "Primero la API gratuita"
+  ],
+  "仅在本机回答": [
+    "On this device only",
+    "Solo sul dispositivo",
+    "Solo en el dispositivo"
+  ],
+  "想学什么，直接问…": [
+    "Ask anything…",
+    "Chiedi quello che vuoi…",
+    "Pregunta lo que quieras…"
+  ],
+  "今天想聊什么？": [
+    "What’s on your mind?",
+    "Di cosa parliamo?",
+    "¿De qué hablamos?"
+  ],
+  "今天天气怎么样怎么说？": [
+    "How do you say “What’s the weather like today?”",
+    "Come si dice «Che tempo fa oggi?»",
+    "¿Cómo se dice «Qué tiempo hace hoy»?"
+  ],
+  "模拟在咖啡店点单，你先说。": [
+    "Let’s order at a café. You start.",
+    "Simula un dialogo al bar. Inizia tu.",
+    "Simula un diálogo en una cafetería. Empieza tú."
+  ],
+  "教我三种自然的打招呼方式。": [
+    "Teach me three ways to say hello.",
+    "Insegnami tre modi per salutare.",
+    "Enséñame tres formas de saludar."
+  ],
+  "点回答里的单词查词，长按选择短语，或点书签收藏整句。": [
+    "Tap a word to look it up, hold to select a phrase, or bookmark a full sentence.",
+    "Tocca una parola per cercarla, tieni premuto per selezionare un’espressione o salva la frase con il segnalibro.",
+    "Toca una palabra para buscarla, mantén pulsado para seleccionar o guarda la frase con el marcador."
+  ],
+  "查整句": [
+    "Look up sentence",
+    "Cerca frase",
+    "Buscar frase"
   ]
 }

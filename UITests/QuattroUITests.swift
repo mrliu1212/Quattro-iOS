@@ -25,6 +25,151 @@ final class QuattroUITests: XCTestCase {
         attachment.lifetime = .keepAlways
         add(attachment)
     }
+    func testChat24() {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting", "-resetTestDefaults", "-testChatAPI"]
+        app.launch()
+        let tab = app.tabBars.buttons["聊天"]
+        XCTAssertTrue(tab.wait(for: \.isHittable, toEqual: true, timeout: 12))
+        tab.tap()
+        if !tab.wait(for: \.isSelected, toEqual: true, timeout: 4) { tab.tap() }
+        let starter = app.buttons["starter-weather"]
+        XCTAssertTrue(starter.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["study-language"].label.contains("Español"))
+        capture("StartChat")
+        starter.tap()
+        let send = app.buttons["send"]
+        XCTAssertTrue(send.wait(for: \.isEnabled, toEqual: true, timeout: 8))
+        _ = app.keyboards.firstMatch.waitForExistence(timeout: 4)
+        XCTAssertTrue(send.wait(for: \.isHittable, toEqual: true, timeout: 6))
+        send.tap()
+        let answer = app.descendants(matching: .any)["chat-answer-0"].firstMatch
+        if !answer.waitForExistence(timeout: 4), send.isEnabled, send.label == "发送" { send.tap() }
+        XCTAssertTrue(answer.waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["OpenRouter"].exists)
+        capture("ChatAnswer")
+        let word = answer.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5))
+        word.press(forDuration: 1.0)
+        XCTAssertTrue(app.buttons["lookup-selection"].waitForExistence(timeout: 5))
+        capture("ChatSelection")
+        XCTAssertTrue(app.buttons["save-selection"].exists)
+        app.buttons["clear-selection"].tap()
+        XCTAssertTrue(app.buttons["lookup-selection"].waitForNonExistence(timeout: 5))
+        word.tap()
+        XCTAssertTrue(app.buttons["ask-word"].waitForExistence(timeout: 6))
+        let close = app.buttons["return-chat"]
+        XCTAssertTrue(close.wait(for: \.isHittable, toEqual: true, timeout: 5))
+        close.tap()
+        if !close.waitForNonExistence(timeout: 3), close.isHittable { close.tap() }
+        XCTAssertTrue(close.waitForNonExistence(timeout: 5))
+        capture("BackToChat")
+        XCTAssertTrue(app.buttons["chat-save-0"].wait(for: \.isHittable, toEqual: true, timeout: 6))
+        app.buttons["chat-save-0"].tap()
+        XCTAssertTrue(app.buttons["save-topics"].waitForExistence(timeout: 6))
+        let save = app.buttons["save-topics"]
+        XCTAssertTrue(save.wait(for: \.isHittable, toEqual: true, timeout: 8))
+        save.tap()
+        if !save.waitForNonExistence(timeout: 4), save.isHittable { save.tap() }
+        XCTAssertTrue(app.buttons["chat-lookup-0"].wait(for: \.isHittable, toEqual: true, timeout: 6))
+        app.buttons["chat-lookup-0"].tap()
+        XCTAssertTrue(app.buttons["编辑收藏"].waitForExistence(timeout: 5))
+        capture("ChatSaved")
+        app.terminate()
+        app.launchArguments = ["-uiTesting"]
+        app.launch()
+        XCTAssertTrue(tab.wait(for: \.isHittable, toEqual: true, timeout: 12))
+        tab.tap()
+        if !tab.wait(for: \.isSelected, toEqual: true, timeout: 4) { tab.tap() }
+        XCTAssertTrue(answer.waitForExistence(timeout: 6))
+        XCTAssertTrue(app.staticTexts["OpenRouter"].exists)
+    }
+
+    func testAPISettings24() {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting", "-resetTestDefaults"]
+        app.launch()
+        let tab = app.tabBars.buttons["聊天"]
+        XCTAssertTrue(tab.wait(for: \.isHittable, toEqual: true, timeout: 12))
+        tab.tap()
+        if !tab.wait(for: \.isSelected, toEqual: true, timeout: 4) { tab.tap() }
+        let api = app.segmentedControls.buttons["API"].firstMatch
+        XCTAssertTrue(api.wait(for: \.isHittable, toEqual: true, timeout: 6))
+        api.tap()
+        XCTAssertTrue(app.secureTextFields.firstMatch.waitForExistence(timeout: 5))
+        capture("ConfigureAPI")
+        let key = app.secureTextFields.firstMatch
+        key.tap()
+        key.typeText("sk-or-simulator-test-value")
+        app.buttons["保存并优先使用 API"].tap()
+        XCTAssertTrue(app.staticTexts["免费 API 优先"].waitForExistence(timeout: 5))
+        app.terminate()
+        app.launchArguments = ["-uiTesting"]
+        app.launch()
+        let settings = app.tabBars.buttons["设置"]
+        XCTAssertTrue(settings.wait(for: \.isHittable, toEqual: true, timeout: 12))
+        settings.tap()
+        let configure = app.buttons["configure-api"]
+        if !configure.isHittable { app.swipeUp() }
+        XCTAssertTrue(configure.wait(for: \.isHittable, toEqual: true, timeout: 5))
+        configure.tap()
+        XCTAssertTrue(app.buttons["移除密钥"].waitForExistence(timeout: 5))
+        app.buttons["移除密钥"].tap()
+        let remove = app.buttons["confirm-remove-key"].firstMatch
+        if remove.waitForExistence(timeout: 2) { remove.tap() }
+        else { app.buttons["移除密钥"].firstMatch.tap() }
+        XCTAssertTrue(app.secureTextFields.firstMatch.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(configure.waitForExistence(timeout: 5))
+        tab.tap()
+        XCTAssertTrue(app.staticTexts["仅在本机回答"].waitForExistence(timeout: 5))
+    }
+
+    func testHistory24() {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting", "-resetTestDefaults", "-journalSample"]
+        app.launch()
+        let history = app.buttons["查询历史"]
+        XCTAssertTrue(history.wait(for: \.isHittable, toEqual: true, timeout: 12))
+        history.tap()
+        let three = app.segmentedControls.buttons["近 3 天"]
+        if !three.waitForExistence(timeout: 4), history.isHittable { history.tap() }
+        XCTAssertTrue(three.waitForExistence(timeout: 8))
+        capture("RecentSearch")
+        three.tap()
+        let row = app.buttons["history-es:pan"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertTrue(row.label.contains("× 5"))
+        XCTAssertFalse(app.buttons["history-es:cita"].firstMatch.exists)
+        app.segmentedControls.buttons["近 7 天"].tap()
+        XCTAssertTrue(app.buttons["history-es:cita"].firstMatch.waitForExistence(timeout: 5))
+        row.swipeLeft()
+        if app.buttons["delete-history"].firstMatch.waitForExistence(timeout: 1) {
+            app.buttons["delete-history"].firstMatch.tap()
+        }
+        XCTAssertTrue(row.waitForNonExistence(timeout: 5))
+        app.buttons["关闭"].tap()
+        openJournal()
+        XCTAssertTrue(app.buttons["timeline-es:pan"].waitForExistence(timeout: 6))
+        XCTAssertTrue(app.buttons["timeline-es:pan"].label.contains("× 0"))
+    }
+
+    func testQuota24() {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting", "-resetTestDefaults", "-testChatAPI", "-testQuota"]
+        app.launch()
+        search("basura")
+        app.buttons["ask-word"].tap()
+        XCTAssertTrue(app.buttons["send"].waitForExistence(timeout: 5))
+        app.buttons["send"].tap()
+        XCTAssertTrue(app.staticTexts["API 额度已用完或请求受限。"].waitForExistence(timeout: 6))
+        XCTAssertTrue(app.staticTexts["离线词典讲解"].exists)
+        capture("Quota")
+        app.segmentedControls.buttons["本机"].firstMatch.tap()
+        closePractice()
+        app.navigationBars.buttons.firstMatch.tap()
+        app.tabBars.buttons["聊天"].tap()
+        XCTAssertTrue(app.staticTexts["仅在本机回答"].waitForExistence(timeout: 6))
+    }
+
     func testAppointment() {
         continueAfterFailure = false
         app.launchArguments = ["-uiTesting", "-resetTestDefaults"]

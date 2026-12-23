@@ -2,6 +2,7 @@ import SwiftUI
 
 @main
 struct QuattroApp: App {
+    @Environment(\.scenePhase) private var phase
     @State private var library: Library
     @State private var preparingOffline = ProcessInfo.processInfo.arguments.contains("--prepare-offline")
     init() {
@@ -33,8 +34,13 @@ struct QuattroApp: App {
         WindowGroup {
             TabView {
                 Tab(ui.t("查词"), systemImage: "magnifyingglass") { SearchHome() }
+                Tab(ui.t("聊天"), systemImage: "bubble.left.and.bubble.right") { Conversation(chatLanguage: ui) }
                 Tab(ui.t("词迹"), systemImage: "book.closed") { SavedWords() }
                 Tab(ui.t("设置"), systemImage: "slider.horizontal.3") { Settings() }
+            }
+            .onChange(of: phase) { if phase == .active { library.refreshHistory() } }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+                library.refreshHistory()
             }
             #if QUATTRO_DAILY_CHECK
             .task { await verifyDailyNews() }
@@ -140,7 +146,7 @@ struct SearchHome: View {
                     }.padding(.horizontal, 6).padding(.bottom, 10)
                     if typing && !library.history.isEmpty {
                         heading("最近查询", action: "全部记录", symbol: "clock") { history = true }
-                        WordList(entries: Array(library.history.prefix(5)), open: open)
+                        WordList(entries: Array(library.history.prefix(5)), showStats: true, open: open)
                     } else {
                         DailyCard { lesson = $0 }
                         heading("精选词汇", action: "换一组", symbol: "arrow.triangle.2.circlepath") {
@@ -177,16 +183,43 @@ struct History: View {
     var ui: Lang { library.ui }
     @Environment(\.dismiss) private var dismiss
     @State private var confirm = false
+    @State private var days = 30
+    @State private var filter = ""
     let open: (Entry) -> Void
+    private var results: [Entry] {
+        library.history.filter {
+            (library.visits[$0.id]?.count(in: days) ?? 0) > 0 &&
+            (filter.cleaned.isEmpty || $0.word.localizedCaseInsensitiveContains(filter.cleaned))
+        }
+    }
     var body: some View {
         NavigationStack {
-            ScrollView {
-                WordList(entries: library.history, open: open).padding()
+            VStack(spacing: 0) {
+                Picker(ui.t("时间范围"), selection: $days) {
+                    ForEach([3, 7, 30], id: \.self) { period in
+                        Text(ui.t("近 \(period) 天")).tag(period)
+                    }
+                }.pickerStyle(.segmented).padding(.horizontal, 18).padding(.vertical, 10)
+                Text(ui.t("保留近 30 天最近查询的 100 个词条，次数按所选时段统计。"))
+                    .font(.footnote).foregroundStyle(Color.soft)
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 20)
+                List(results) { entry in
+                    WordRow(entry: entry, showStats: true, days: days) { open(entry) }
+                        .listRowInsets(EdgeInsets())
+                        .accessibilityIdentifier("history-" + entry.id)
+                        .swipeActions {
+                            Button(role: .destructive) { library.removeHistory(entry) } label: {
+                                Label(ui.t("删除"), systemImage: "trash")
+                            }.accessibilityIdentifier("delete-history")
+                        }
+                }
+                .listStyle(.insetGrouped).scrollContentBackground(.hidden)
+                .overlay {
+                    if results.isEmpty { ContentUnavailableView(ui.t("暂无查询记录"), systemImage: "clock") }
+                }
             }
+            .searchable(text: $filter, placement: .navigationBarDrawer(displayMode: .always), prompt: ui.t("搜索记录"))
             .background(Color.paper)
-            .overlay {
-                if library.history.isEmpty { ContentUnavailableView(ui.t("暂无查询记录"), systemImage: "clock") }
-            }
             .navigationTitle(ui.t("查询历史")).navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(ui.t("关闭")) { dismiss() } }
@@ -208,6 +241,7 @@ struct Settings: View {
     @State private var issue = Tutor.issue
     @State private var showCredits = false
     @State private var showOffline = false
+    @State private var configureChat = false
     @State private var interests = false
     private func languageMenu(_ title: String, _ symbol: String, id: String, value: Lang?,
                               automatic: Bool = false, change: @escaping (Lang?) -> Void) -> some View {
@@ -291,6 +325,17 @@ struct Settings: View {
                                 }
                             }.environment(\.editMode, .constant(.inactive))
                         }
+                }
+                Section(ui.t("聊天与问 AI")) {
+                    HStack {
+                        Text(ui.t("回答方式"))
+                        Spacer()
+                        ChatEnginePicker()
+                    }
+                    Button { configureChat = true } label: {
+                        Label(library.chat.hasKey ? ui.t("已保存密钥") : ui.t("配置免费 API"), systemImage: "key")
+                    }.accessibilityIdentifier("configure-api")
+                        .sheet(isPresented: $configureChat) { ChatConfiguration() }
                 }
                 Section(ui.t("端侧 AI")) {
                     Label(ui.t("Apple 智能"), systemImage: "sparkles")

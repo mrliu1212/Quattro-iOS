@@ -50,6 +50,12 @@ The app folder is an Xcode synchronized group. Add Swift files in the relevant s
 
 Preserve existing saved timestamps and IDs across upgrades. Unknown dates remain unknown. In `JournalWord`, `chosenTopics == nil` means automatic classification and an empty array means the last manual label was removed. Use `Library.topicIDs` to apply the built-in topic exclusions. Deleting a custom folder removes its UUID from manual memberships. Deleting a built-in topic filters it from lists and suggestions until restored. Neither operation should delete words or activity.
 
+### Chat and recent searches
+
+The general conversation uses the thread ID `chat|general`. The same composer, study picker, folding and persistence support word and lesson threads. The source preference lives in `ChatSettings`. A personal OpenRouter key goes into Keychain with device-only unlocked access. Only explicit sends enter `ChatAPI`. Filter the history before building a request because language changes may embed earlier turns inside the prompt. Untagged turns and offline answers stay local. Model failures return to the device path, with a one-minute pause after quota errors. Test the switch and recovery using the simulator fixtures in `Chat24` and `Quota24`. These use sample responses and never read live credentials.
+
+At launch, foregrounding, significant time changes and new lookups, `Library.refreshHistory` prunes the SQLite log to 30 local calendar days and 100 distinct entries, then recalculates visit counts. Saved words and chat remain independent. The defaults list preserves original capitalization. Unknown old search dates cannot establish recency and drop out of search history. Undated bookmarks stay in the Journal.
+
 ### Daily reading and privacy
 
 `DailyPlan` chooses one of nine enabled interests per local day. The app requests only feeds for that interest while the feature is enabled. The RSS reader filters publication dates, domains and invalid summaries. It uses a same-day candidate or falls back to local exercises. News requests reveal normal connection information to publishers. Search text, bookmarks and chat messages are not parameters in those requests. Following an article link opens the publisher’s site.
@@ -65,7 +71,7 @@ Translate the original independently into study and help languages using downloa
 
 ## Verification
 
-Run the offline checks on a Mac with Xcode and Python 3. The script expands the committed data into `.build/checks`, compiles seven Swift entry points and verifies the verb index. It does not replace local data rebuilds.
+Run the offline checks on a Mac with Xcode and Python 3. The script expands the committed data into `.build/checks`, compiles eight Swift entry points and verifies the verb index. It does not replace local data rebuilds.
 
 ```sh
 bash Scripts/check.sh

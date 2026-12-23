@@ -30,7 +30,7 @@ cd Quattro-iOS
 open Quattro.xcodeproj
 ```
 
-## Five things to try
+## Things to try
 
 | Start with | What to explore |
 | --- | --- |
@@ -38,7 +38,8 @@ open Quattro.xcodeproj
 | `fui` or `sono` | Inspect multiple possible verbs or persons. Scroll through tense tabs and see which letters diverge from the regular form. |
 | `fork` | Accept **Tableware**, or add a custom folder. Revisit saved words by date, time or topic. |
 | Daily phrase | Pick interests such as football and music. Open **Explore**, expand the translation and tap a word or select a phrase to look it up. |
-| A question in your own language | Set the study language to Spanish and ask in Italian. On supported devices the tutor practises in Spanish and explains in Italian. |
+| Chat | Select Spanish and ask “How do you say ‘What’s the weather like today?’” Tap a word in the answer, hold to select a phrase or save a sentence to the Journal. |
+| Search history | Open the clock in Search. Filter by 3, 7 or 30 days, find a term or swipe left to remove its visits. |
 
 <details>
 <summary><b>More screens</b> · conjugation, bookmarks and practice</summary>
@@ -47,7 +48,11 @@ open Quattro.xcodeproj
 |:---:|:---:|:---:|
 | <img src="Docs/Images/Verb.png" width="245" alt="Conjugation table and a bilingual example"> | <img src="Docs/Images/NewFolder.png" width="245" alt="Suggested topics and a personal folder"> | <img src="Docs/Images/GuidedPractice.png" width="245" alt="A prepared offline Spanish dialogue with Italian help"> |
 
-Simulator previews use sample bookmarks, a demo news item and a prepared offline practice turn. The app does not ship a user history.
+| Ask a question | Collect an expression | Review recent searches |
+|:---:|:---:|:---:|
+| <img src="Docs/Images/StartChat.png" width="245" alt="Spanish study language and suggested questions"> | <img src="Docs/Images/ChatAnswer.png" width="245" alt="Simulated Spanish weather reply and a Chinese explanation"> | <img src="Docs/Images/RecentSearch.png" width="245" alt="A sample history with dates and search counts"> |
+
+Simulator previews use sample bookmarks, mock API replies, a demo news item and a prepared offline practice turn. The app does not ship a user history.
 </details>
 
 ## How it works
@@ -56,6 +61,12 @@ Simulator previews use sample bookmarks, a demo news item and a prepared offline
 - **Three read-only SQLite databases.** A sense-based dictionary and a Wiktionary supplement support lookup in four directions. The verb index maps 1,142,236 form–lemma pairs to 49,164 verb tables across Spanish, Italian and English. Ambiguous forms keep their alternatives.
 - **Device storage.** Journal tags and preferences live in UserDefaults. Lookup timestamps and conversation turns live in a separate writable SQLite database. Folding a turn preserves its context.
 - **Optional Apple frameworks.** System Translation needs installed language packs. Open-ended tutoring uses Foundation Models on compatible iOS 26+ devices with Apple Intelligence enabled. Simulator or model availability can limit these features. Dictionary coverage and example counts vary by word.
+
+### Optional online chat
+
+Chat and Ask AI share a Local / API switch. Local uses Apple’s on-device model. For API access, open **Settings → Chat & Ask AI → Set up free API**, create a personal [OpenRouter key](https://openrouter.ai/settings/keys) and save it on your phone. The app requests [openrouter/free](https://openrouter.ai/openrouter/free) and tries the local model on connection failures, unusable responses or rate limits. The selected free model can vary. The key stays in the device Keychain and can be removed in Settings.
+
+When you press Send in API mode, OpenRouter and its provider receive the question, current study material and a limited number of recent API exchanges in that conversation. Local turns, the Journal and the search log are excluded. Automatic dictionary enrichment stays on-device.
 
 Fresh news requires a network connection. When enabled, the app requests public RSS feeds for the selected interest and filters by the local day. Disable news in settings for offline exercises. Quattro has no hosted AI backend, advertising SDK or app account. [Architecture, storage and testing](Docs/Development.md)
 

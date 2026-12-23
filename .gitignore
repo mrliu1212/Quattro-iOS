@@ -1,0 +1,28 @@
+.DS_Store
+xcuserdata/
+.build/
+DerivedData/
+*.xcuserstate
+.wrangler/
+.dev.vars
+node_modules/
+
+# Local signing, caches and unpacked databases
+Config/Local.xcconfig
+*.mobileprovision
+*.p12
+*.cer
+*.xcarchive
+*.xcresult
+*.ipa
+*.app/
+.env*
+__pycache__/
+*.pyc
+*.sqlite
+*.sqlite-*
+*.zip
+build/
+# Local prototype and screenshot exports, outside the iOS distribution
+/Server/
+/Previews/

@@ -1,0 +1,35 @@
+knife;03623556-n,kend5d8286c21768ccdddn
+刀;knife;coltello;cuchillo
+刀具，常用来切食物。;A tool with a blade, used here to cut food.;Utensile con una lama per tagliare il cibo.;Utensilio con una hoja para cortar alimentos.
+能递给我一把刀吗？;Can you pass me a knife?;Mi passi un coltello?;¿Me pasas un cuchillo?
+这把刀切不动面包。;This knife won't cut the bread.;Questo coltello non taglia il pane.;Este cuchillo no corta el pan.
+把刀放在盘子右边。;Put the knife to the right of the plate.;Metti il coltello a destra del piatto.;Pon el cuchillo a la derecha del plato.
+我用小刀削了个苹果。;I peeled an apple with a small knife.;Ho sbucciato una mela con un piccolo coltello.;Pelé una manzana con un cuchillo pequeño.
+这把刀很锋利。;This knife is very sharp.;Questo coltello è molto affilato.;Este cuchillo está muy afilado.
+
+fork;03383948-n,ken48eb1136f629dbb195n
+叉子;fork;forchetta;tenedor
+有几个尖齿的餐具，用来叉取食物。;A utensil with several prongs for picking up food.;Posata con più punte per infilzare il cibo.;Cubierto con varias puntas para pinchar la comida.
+我还需要一把叉子。;I need another fork.;Mi serve un'altra forchetta.;Necesito otro tenedor.
+我用叉子把香蕉压成泥。;I mash the banana with a fork.;Schiaccio la banana con una forchetta.;Machaco el plátano con un tenedor.
+你的叉子掉了。;You dropped your fork.;Ti è caduta la forchetta.;Se te ha caído el tenedor.
+用叉子试一下土豆熟了没有。;Test the potato with a fork.;Controlla la cottura della patata con una forchetta.;Comprueba con un tenedor si la patata está hecha.
+叉子放在盘子左边。;The fork goes to the left of the plate.;La forchetta va a sinistra del piatto.;El tenedor va a la izquierda del plato.
+
+chopsticks;03025755-n,kzh9d137233af6eae1e3bn
+筷子;chopsticks;bacchette;palillos
+成对使用、夹取食物的餐具。;Two thin sticks used together to pick up food.;Due bastoncini usati insieme per prendere il cibo.;Dos varillas finas que se usan juntas para tomar la comida.
+可以给我一双筷子吗？;Could I have a pair of chopsticks?;Posso avere un paio di bacchette?;¿Me trae unos palillos?
+你会用筷子吗？;Can you use chopsticks?;Sai usare le bacchette?;¿Sabes usar los palillos?
+我喜欢用筷子吃面。;I like eating noodles with chopsticks.;Mi piace mangiare i noodles con le bacchette.;Me gusta comer fideos con palillos.
+筷子在碗旁边。;The chopsticks are next to the bowl.;Le bacchette sono accanto alla ciotola.;Los palillos están al lado del cuenco.
+她教我怎么拿筷子。;She taught me how to hold chopsticks.;Mi ha insegnato a tenere le bacchette.;Me enseñó a sujetar los palillos.
+
+spoon;04284002-n
+勺子;spoon;cucchiaio;cuchara
+有凹面的餐具，可以舀取汤汁。;A utensil with a shallow bowl for scooping liquids.;Posata con una parte concava per raccogliere i liquidi.;Cubierto con una parte cóncava para recoger líquidos.
+我忘了拿勺子。;I forgot to get a spoon.;Ho dimenticato di prendere un cucchiaio.;Olvidé coger una cuchara.
+用勺子搅拌一下。;Stir it with a spoon.;Mescola con un cucchiaio.;Remueve con una cuchara.
+勺子在抽屉里。;The spoon is in the drawer.;Il cucchiaio è nel cassetto.;La cuchara está en el cajón.
+这把勺子太大了。;This spoon is too big.;Questo cucchiaio è troppo grande.;Esta cuchara es demasiado grande.
+你喝汤需要勺子吗？;Do you need a spoon for the soup?;Ti serve un cucchiaio per la zuppa?;¿Necesitas una cuchara para la sopa?

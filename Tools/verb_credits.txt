@@ -1,0 +1,16 @@
+Quattro Verbs.sqlite · CC BY-SA 4.0
+https://creativecommons.org/licenses/by-sa/4.0/
+English Wiktionary contributors, Spanish, Italian and English entries
+https://en.wiktionary.org/wiki/Wiktionary:Copyrights
+Source entry and revision history for each lemma
+https://en.wiktionary.org/wiki/{lemma}
+https://en.wiktionary.org/w/index.php?title={lemma}&action=history
+Extracted with Wiktextract by Tatu Ylonen and contributors via Kaikki.org
+https://kaikki.org/dictionary/Spanish/
+https://kaikki.org/dictionary/Italian/
+https://kaikki.org/dictionary/English/
+Quattro changes include selection, normalization, corrections, compound forms,
+comparison to regular patterns, a reverse index, translations from the sources
+credited below and original parallel examples. The adapted database is offered
+separately under CC BY-SA 4.0, without warranty. No endorsement is implied.
+Source and scripts for the adaptation are in Tools.

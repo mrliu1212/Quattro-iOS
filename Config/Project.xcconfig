@@ -1,0 +1,2 @@
+QUATTRO_APP_ID = org.example.quattro
+#include? "Local.xcconfig"

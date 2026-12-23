@@ -1,0 +1,10 @@
+# curated: English headword | zh | en | it | es
+sunset|日出|sunrise|alba|amanecer
+happy|难过的|sad|triste|triste
+good|坏的|bad|cattivo|malo
+easy|困难的|difficult|difficile|difícil
+difficult|容易的|easy|facile|fácil
+big|小的|small|piccolo|pequeño
+small|大的|big|grande|grande
+open|关闭|close|chiudere|cerrar
+buy|卖|sell|vendere|vender

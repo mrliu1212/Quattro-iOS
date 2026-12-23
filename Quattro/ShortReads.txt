@@ -1,0 +1,53 @@
+football
+zh;比赛快结束时，我们队还落后一球。就在大家准备离开的时候，门将跑到对方禁区，头球扳平了比分。看台上的人都跳了起来。;禁区;就在大家准备离开的时候;用时间从句交代背景，突出下一刻发生的意外。
+en;Our team was a goal down with seconds left. Just as everyone was getting ready to leave, our goalkeeper ran into the penalty area and headed in the equaliser. The crowd jumped to its feet.;penalty area;Just as everyone was getting ready to leave;Set the scene with a time clause to introduce a surprise.
+it;A pochi secondi dalla fine eravamo sotto di un gol. Proprio mentre tutti si preparavano ad andare via, il portiere è corso in area di rigore e ha pareggiato di testa. Il pubblico è balzato in piedi.;area di rigore;Proprio mentre tutti si preparavano ad andare via;Una frase temporale crea lo sfondo per un evento inatteso.
+es;A falta de unos segundos perdíamos por un gol. Justo cuando todos se preparaban para irse, nuestro portero corrió al área de penalti y empató de cabeza. Todo el público se puso de pie.;área de penalti;Justo cuando todos se preparaban para irse;Una oración temporal sitúa la acción y prepara la sorpresa.
+
+sport
+zh;第一次参加比赛，我跑得太快，没多久就累了。后来我放慢脚步，跟着朋友一起跑。虽然没有破纪录，我还是笑着跑过了终点线。;终点线;虽然没有破纪录;先承认一个不利条件，再说出和预期不同的结果。
+en;I started my first race too fast and soon got tired. I slowed down and ran with a friend. Although I didn't break a record, I crossed the finish line with a smile.;finish line;Although I didn't break a record;A concession introduces a result that goes against expectations.
+it;Alla prima gara sono partito troppo veloce e mi sono stancato subito. Ho rallentato e ho corso con un amico. Anche se non ho battuto nessun record, ho tagliato il traguardo con un sorriso.;traguardo;Anche se non ho battuto nessun record;La concessiva anticipa un risultato diverso dalle aspettative.
+es;En mi primera carrera salí demasiado rápido y pronto me cansé. Bajé el ritmo y corrí con un amigo. Aunque no batí ningún récord, crucé la línea de meta con una sonrisa.;línea de meta;Aunque no batí ningún récord;La concesión anticipa un resultado contrario a lo esperado.
+
+music
+zh;演唱会中途，麦克风突然没声了。歌手没有停下来，反而把手放在耳边。全场观众一起唱完了副歌，声音比音响还响。;副歌;没有停下来，反而;用「反而」带出跟预期相反的动作。
+en;Halfway through the concert, the microphone stopped working. Instead of stopping, the singer put a hand to her ear. The crowd sang the entire chorus, louder than the speakers.;chorus;Instead of stopping;Introduce the action someone chose in place of the expected one.
+it;A metà concerto il microfono ha smesso di funzionare. Invece di fermarsi, la cantante si è portata una mano all’orecchio. Il pubblico ha cantato tutto il ritornello, più forte delle casse.;ritornello;Invece di fermarsi;Indica quale azione è stata sostituita da una scelta diversa.
+es;A mitad del concierto dejó de funcionar el micrófono. En vez de parar, la cantante se llevó una mano a la oreja. El público cantó todo el estribillo, más fuerte que los altavoces.;estribillo;En vez de parar;Presenta la acción esperada y luego cuenta lo que se hizo en su lugar.
+
+travel
+zh;我们坐过了站，意外来到一座小镇。等下一班火车的时候，我们逛了逛露天市场。回家的路上，我们已经在计划下次再来了。;露天市场;等下一班火车的时候;先交代一段时间，再补充这段时间里做了什么。
+en;We missed our stop and ended up in a small town. While we waited for the next train, we explored an open-air market. On the way home we were already planning a second visit.;open-air market;While we waited for the next train;Set a time frame before saying what happened during it.
+it;Abbiamo saltato la fermata e siamo finiti in un paesino. Mentre aspettavamo il treno successivo, abbiamo fatto un giro al mercato all’aperto. Al ritorno stavamo già organizzando una seconda visita.;mercato all’aperto;Mentre aspettavamo il treno successivo;Introduci un intervallo di tempo prima di dire cosa è successo.
+es;Nos pasamos de parada y acabamos en un pueblo. Mientras esperábamos el siguiente tren, dimos una vuelta por un mercado al aire libre. De camino a casa ya estábamos planeando volver.;mercado al aire libre;Mientras esperábamos el siguiente tren;Primero indica un intervalo de tiempo y luego cuenta lo que ocurrió.
+
+food
+zh;我正要扔掉昨天的面包，奶奶却拿来两个鸡蛋。她把面包切成薄片，蘸了蛋液，煎到两面金黄。十分钟后，早餐就做好了。;薄片;正要扔掉;表示动作即将发生，后面常接打断它的事情。
+en;I was about to throw away yesterday’s bread when Grandma brought two eggs. She cut the bread into thin slices, dipped them in egg and fried them until golden. Breakfast was ready in ten minutes.;thin slices;was about to throw away;Describe an action that was just going to happen when something interrupted it.
+it;Stavo per buttare il pane di ieri quando la nonna ha portato due uova. Ha tagliato il pane a fette sottili, le ha passate nell’uovo e le ha fritte fino a doratura. In dieci minuti la colazione era pronta.;fette sottili;Stavo per buttare;Descrive un gesto imminente, spesso interrotto da un altro evento.
+es;Estaba a punto de tirar el pan de ayer cuando mi abuela trajo dos huevos. Cortó el pan en rebanadas finas, las pasó por huevo y las frió hasta que se doraron. En diez minutos el desayuno estaba listo.;rebanadas finas;Estaba a punto de tirar;Expresa una acción inminente que otro suceso puede interrumpir.
+
+nature
+zh;天一亮，阳台上就传来了鸟叫声。我悄悄拉开窗帘，发现花盆里多了一个鸟巢。从那天起，我每天都在窗边吃早饭。;鸟巢;从那天起;标出一个新习惯开始的时间。
+en;At dawn I heard birds on the balcony. I quietly drew back the curtain and spotted a nest in a flowerpot. From that day on, I had breakfast by the window every morning.;nest;From that day on;Mark the moment when a new habit began.
+it;All’alba ho sentito gli uccelli sul balcone. Ho scostato la tenda in silenzio e ho visto un nido in un vaso di fiori. Da quel giorno ho fatto colazione accanto alla finestra ogni mattina.;nido;Da quel giorno;Segnala il momento in cui è iniziata una nuova abitudine.
+es;Al amanecer oí pájaros en el balcón. Abrí la cortina en silencio y vi un nido en una maceta. Desde aquel día desayuné junto a la ventana todas las mañanas.;nido;Desde aquel día;Señala el momento en que empezó una nueva costumbre.
+
+science
+zh;我给自行车装了一盏自动车灯。光线越暗，车灯就越亮。昨天穿过隧道时，我第一次注意到这个小变化。;隧道;光线越暗，车灯就越亮;用两个程度变化说明二者之间的联系。
+en;I fitted an automatic light to my bike. The darker it gets, the brighter the light shines. Yesterday I noticed the change for the first time while riding through a tunnel.;tunnel;The darker it gets, the brighter the light shines;Pair two changes to show how one depends on the other.
+it;Ho montato una luce automatica sulla bici. Più fa buio, più la luce diventa intensa. Me ne sono accorto per la prima volta ieri attraversando una galleria.;galleria;Più fa buio, più la luce diventa intensa;Metti in relazione due cambiamenti che procedono insieme.
+es;Instalé una luz automática en mi bici. Cuanto más oscuro está, más brilla la luz. Ayer me di cuenta del cambio por primera vez al pasar por un túnel.;túnel;Cuanto más oscuro está, más brilla la luz;Relaciona dos cambios para mostrar cómo uno depende del otro.
+
+screen
+zh;电影结束了，大家都在收拾东西。幸好我们没有马上走，片尾字幕后面还有一个小彩蛋。那短短十秒钟改变了我对结局的看法。;片尾字幕;幸好我们没有马上走;表示庆幸，后面常接让你这样想的原因。
+en;The film ended and everyone started gathering their things. Luckily we stayed, because there was an extra scene after the credits. Those ten seconds changed the way I saw the ending.;credits;Luckily we stayed;Express relief before explaining why the decision mattered.
+it;Alla fine del film tutti hanno iniziato a raccogliere le proprie cose. Per fortuna siamo rimasti, perché dopo i titoli di coda c’era una scena in più. Quei dieci secondi mi hanno fatto vedere il finale in modo diverso.;titoli di coda;Per fortuna siamo rimasti;Esprimi sollievo prima di spiegare perché la scelta è stata importante.
+es;Terminó la película y todos empezaron a recoger sus cosas. Por suerte nos quedamos, porque después de los créditos había una escena extra. Esos diez segundos cambiaron mi forma de ver el final.;créditos;Por suerte nos quedamos;Expresa alivio y luego explica por qué fue una buena decisión.
+
+curiosities
+zh;猜猜我在旧书里找到了什么？一张三十年前的明信片，上面画着我家附近的广场。原来那时候广场中央还有一座喷泉。;明信片;猜猜我在旧书里找到了什么;先用问句制造悬念，再揭晓答案。
+en;Guess what I found in an old book. It was a postcard from thirty years ago showing the square near my house. It turns out there used to be a fountain in the middle.;postcard;Guess what I found in an old book;Invite the listener to guess before revealing the answer.
+it;Indovina cosa ho trovato in un vecchio libro. Una cartolina di trent’anni fa con la piazza vicino a casa mia. A quanto pare una volta c’era una fontana al centro.;cartolina;Indovina cosa ho trovato in un vecchio libro;Invita chi ascolta a indovinare prima di svelare la risposta.
+es;Adivina qué encontré en un libro viejo. Era una postal de hace treinta años con la plaza de mi barrio. Resulta que antes había una fuente en el centro.;postal;Adivina qué encontré en un libro viejo;Invita a la otra persona a adivinar antes de revelar la respuesta.

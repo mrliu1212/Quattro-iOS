@@ -1,0 +1,156 @@
+basura;q160-n;14857497-n,ken29ac6f05d011045f69n,ken046a7c7967b324d57cn,kesbf0d8353a6962affc2n
+
+basura;14856263-n;ken0c51c3f832c2e504bdn
+废料;waste;materiale di scarto;basura
+生产或使用后丢弃的材料。;Material discarded after use or production.;Materiale scartato dopo l’uso o la produzione.;Material que se desecha después de usarlo.
+我们想减少车间产生的废料。;We want to reduce waste in the workshop.;Vogliamo ridurre gli scarti in officina.;Queremos reducir la basura que genera el taller.
+这个工厂把有机废料变成肥料。;The plant turns organic waste into fertiliser.;L’impianto trasforma i rifiuti organici in fertilizzante.;La planta convierte la basura orgánica en abono.
+
+basura;08573842-n;
+垃圾堆;heap of rubbish;cumulo di rifiuti;basura
+与 montón 或 pila 搭配表示一堆垃圾。;Use montón or pila to describe a heap of rubbish.;Con montón o pila indica un cumulo di rifiuti.;Con montón o pila se refiere a residuos acumulados.
+门口有一堆垃圾。;There was a heap of rubbish by the door.;C’era un cumulo di rifiuti vicino alla porta.;Había un montón de basura junto a la puerta.
+他们把那堆垃圾清走了。;They cleared away that pile of rubbish.;Hanno rimosso quel mucchio di rifiuti.;Retiraron aquella pila de basura.
+
+basura;03212114-n;
+厨余处理器;garbage disposal;tritarifiuti;basura
+在 triturador de basura 中指处理厨余的机器。;In triturador de basura, the whole phrase names a kitchen appliance.;L’espressione triturador de basura indica l’elettrodomestico.;La expresión completa es triturador de basura.
+厨余处理器不转了。;The garbage disposal has stopped working.;Il tritarifiuti non funziona più.;El triturador de basura ha dejado de funcionar.
+水槽下面装了厨余处理器。;There is a garbage disposal under the sink.;Sotto il lavello c’è un tritarifiuti.;Hay un triturador de basura debajo del fregadero.
+
+basura;06611998-n;
+废话;nonsense;sciocchezze;basura
+口语中贬低没有道理的说法或文字。;An informal way to dismiss something said or written as nonsense.;Modo colloquiale per liquidare un discorso come assurdo.;Forma coloquial de descalificar lo que alguien dice o escribe.
+别信那些废话。;Don't believe that nonsense.;Non credere a quelle sciocchezze.;No te creas toda esa basura.
+我再也不想听这些废话了。;I don't want to hear any more of this nonsense.;Non voglio più sentire queste sciocchezze.;No quiero escuchar más basura.
+
+basura;08402147-n;
+人渣;scum;feccia;basura
+用于人时是很重的侮辱，日常交流应避免。;A harsh insult when directed at a person. Avoid it in conversation.;È un insulto pesante se riferito a una persona.;Es un insulto muy fuerte cuando se refiere a una persona.
+不要用「人渣」骂人。;Don't call anyone scum.;Non dare della feccia a nessuno.;No llames basura a nadie.
+他说别人是人渣，后来道了歉。;He apologised for calling someone scum.;Si è scusato per aver dato della feccia a qualcuno.;Pidió perdón por llamar basura a otra persona.
+
+basura;ken08c05e14aacc6349e6n;ken10d215fd1a09723037n
+散落的垃圾;litter;rifiuti sparsi;basura
+指被随手丢在公共场所的垃圾。;Rubbish left on the ground in public places.;Rifiuti abbandonati in luoghi pubblici.;Residuos abandonados en espacios públicos.
+我们在河边捡垃圾。;We picked up litter by the river.;Abbiamo raccolto i rifiuti lungo il fiume.;Recogimos basura junto al río.
+野餐后草地上都是垃圾。;The grass was covered in litter after the picnic.;Dopo il picnic il prato era pieno di rifiuti.;Después del pícnic el césped estaba lleno de basura.
+
+basura;ken138d4dcc2ce0f59912n;ken1f55e514c162ef1f32n,kesee1bc45abc0d730981n
+烂东西;rubbish;schifezza;basura
+口语中强烈批评质量差的东西。;An informal, blunt way to criticise poor quality.;Giudizio colloquiale molto negativo sulla qualità.;Crítica coloquial y contundente a la mala calidad.
+这部电影真烂。;This film is rubbish.;Questo film è una schifezza.;Esta película es una basura.
+他觉得这款游戏很烂。;He thinks the game is rubbish.;Secondo lui il gioco è una schifezza.;A él le parece que el juego es una basura.
+
+basura;ken0b36c8a04f73544066n;
+杂物;junk;cianfrusaglie;basura
+指不需要、没什么用的旧东西。;Unwanted things of little value.;Oggetti inutili o di poco valore.;Objetos viejos o de poco valor que ya no se necesitan.
+车库堆满了没用的东西。;The garage is full of junk.;Il garage è pieno di cianfrusaglie.;El garaje está lleno de basura.
+别再往抽屉里塞杂物了。;Stop filling the drawer with junk.;Non riempire più il cassetto di cianfrusaglie.;No guardes más basura en el cajón.
+
+basura;ken5124943358e5cdbdf2n;
+污垢;grime;sporcizia;basura
+指缝隙或角落里积起来的脏东西。;Dirt collected in small spaces.;Sporcizia accumulata negli angoli.;Suciedad que se acumula en los rincones.
+键盘里积了很多脏东西。;A lot of grime built up in the keyboard.;Nella tastiera si è accumulata molta sporcizia.;Se acumuló mucha basura en el teclado.
+我把角落里的脏东西扫掉了。;I swept the dirt out of the corner.;Ho spazzato via la sporcizia dall’angolo.;Barrí la basura del rincón.
+
+cita;q154-n;kenfd8e9c23eb2e3607d2n,kesf629215c5425d2c412n
+
+cita;06763681-n;
+文献引用;citation;citazione bibliografica;cita
+标明资料出处的引用。;A reference that identifies a source.;Riferimento che indica la fonte di un testo.;Referencia que identifica la fuente de un texto.
+这条引用缺了年份。;The year is missing from this citation.;In questa citazione manca l’anno.;A esta cita le falta el año.
+请在这一段后面加一条文献引用。;Add a citation after this paragraph.;Aggiungi una citazione bibliografica dopo questo paragrafo.;Añade una cita bibliográfica después de este párrafo.
+
+cita;08385009-n;08385717-n,ken8a56483e526697cd54n,kes544839f4479cc4e3bdn
+约会;date;appuntamento romantico;cita
+带有恋爱意味的约会。;A meeting with someone you are romantically interested in.;Un incontro di natura romantica.;Encuentro con una persona por la que se siente interés romántico.
+今晚我有个约会。;I have a date tonight.;Stasera ho un appuntamento romantico.;Esta noche tengo una cita.
+这是我们第一次约会。;This is our first date.;È il nostro primo appuntamento.;Es nuestra primera cita.
+约会怎么样？;How did the date go?;Com’è andato l’appuntamento?;¿Qué tal fue la cita?
+他们在海边约会了。;They had a date by the sea.;Hanno avuto un appuntamento in riva al mare.;Tuvieron una cita junto al mar.
+那是一次相亲。;It was a blind date.;Era un appuntamento al buio.;Fue una cita a ciegas.
+
+cita;01231548-n;ken5c727c8793b5582265n,kendb22bcd3bf45e669f0n
+约定见面;meeting;incontro;cita
+在约好的时间和地点碰面。;An arrangement to meet at a particular time and place.;Un incontro concordato per un certo luogo e orario.;Encuentro acordado para una hora y un lugar.
+我们约好六点在广场见面。;Our meeting is at six in the square.;L’incontro è alle sei in piazza.;La cita es a las seis en la plaza.
+别忘了我们明天约好见面。;Don't forget our meeting tomorrow.;Non dimenticare il nostro incontro di domani.;No olvides nuestra cita de mañana.
+
+cita;09992538-n;
+约会对象;date;persona con cui si esce;cita
+口语中可以指一起来约会的人。;The person you go out with on a date.;La persona con cui si esce per un appuntamento.;La persona con quien se tiene una cita romántica.
+我的约会对象已经到了。;My date has arrived.;La persona con cui esco è già arrivata.;Mi cita ya ha llegado.
+他把约会对象介绍给我认识。;He introduced me to his date.;Mi ha presentato la persona con cui usciva.;Me presentó a su cita.
+
+cita;06613056-n;kenef6fba7a7da84c2d18n
+引语;quotation;citazione;cita
+从某人的讲话或文字中摘录的原话。;A passage repeated in someone's exact words.;Parole tratte fedelmente da un testo o discorso.;Palabras reproducidas de un texto o discurso.
+这句话是谁说的？;Who is this quotation from?;Di chi è questa citazione?;¿De quién es esta cita?
+她用一句引语开始演讲。;She opened her talk with a quotation.;Ha aperto il discorso con una citazione.;Empezó el discurso con una cita.
+
+cita;01023259-v;
+引用;quotes;cita;cita
+动词 citar 的现在时第三人称单数，也可以是 tú 的肯定命令式。;A present tense form of citar or an informal singular command.;Presente di citar alla terza persona singolare o imperativo di seconda persona.;Forma de citar en presente o imperativo de tú.
+这本书引用了几位诗人的作品。;This book quotes several poets.;Questo libro cita diversi poeti.;Este libro cita a varios poetas.
+请注明你用的资料来源。;Cite the source you used.;Cita la fonte che hai usato.;Cita la fuente que usaste.
+
+banco;q59-n;08420278-n,kes78a01c3fb9a0de4ac7n
+银行;bank;banca;banco
+提供存款、贷款等业务的金融机构。;A financial institution that holds money and provides loans.;Istituto finanziario che gestisce depositi e prestiti.;Entidad financiera que gestiona depósitos y préstamos.
+明天我要去银行开户。;I'm going to the bank tomorrow to open an account.;Domani vado in banca ad aprire un conto.;Mañana voy al banco a abrir una cuenta.
+银行几点关门？;What time does the bank close?;A che ora chiude la banca?;¿A qué hora cierra el banco?
+我在银行工作。;I work at a bank.;Lavoro in banca.;Trabajo en un banco.
+银行批准了我们的贷款。;The bank approved our loan.;La banca ha approvato il nostro prestito.;El banco aprobó nuestro préstamo.
+你用哪家银行？;Which bank do you use?;Di quale banca sei cliente?;¿De qué banco eres cliente?
+
+banco;q60-n;02828884-n,ken9335022ff708242027n,kes489e7d878ec8ad61f5n
+长凳;bench;panchina;banco
+能让几个人一起坐的长座椅。;A long seat for several people.;Sedile lungo per più persone.;Asiento largo para varias personas.
+我们坐在树下的长凳上。;We sat on a bench under a tree.;Ci siamo seduti su una panchina sotto un albero.;Nos sentamos en un banco debajo de un árbol.
+这张长凳有人坐吗？;Is this bench taken?;È occupata questa panchina?;¿Está ocupado este banco?
+我把钥匙落在长凳上了。;I left my keys on the bench.;Ho lasciato le chiavi sulla panchina.;Me dejé las llaves en el banco.
+公园里那张长凳刚刷了漆。;The park bench was just painted.;La panchina del parco è appena stata verniciata.;Acaban de pintar el banco del parque.
+在那张长凳旁边等我。;Wait for me next to that bench.;Aspettami accanto a quella panchina.;Espérame al lado de ese banco.
+
+banco;09213434-n;
+一团;bank;banco;banco
+常和 niebla 搭配表示一大片浓雾。;A dense mass, as in a bank of fog.;Una massa densa, come un banco di nebbia.;Masa densa, por ejemplo un banco de niebla.
+前方有一团浓雾。;There is a bank of fog ahead.;Più avanti c’è un banco di nebbia.;Hay un banco de niebla más adelante.
+我们开车穿过了一片浓雾。;We drove through a bank of fog.;Abbiamo attraversato un banco di nebbia in auto.;Atravesamos un banco de niebla en coche.
+
+banco;02787772-n;ken4d30d446846d517b7cn,ken8d1e895ef70bf23c2an
+银行网点;bank branch;filiale;banco
+指银行营业的具体场所。;A building where a bank serves customers.;Sede in cui una banca riceve i clienti.;Lugar físico donde una entidad bancaria atiende al público.
+银行网点在邮局对面。;The bank branch is opposite the post office.;La filiale è di fronte alla posta.;El banco está enfrente de correos.
+他们在银行门口等我。;They waited for me outside the bank.;Mi hanno aspettato davanti alla banca.;Me esperaron a la puerta del banco.
+
+banco;07995453-n;kese03dfacd034de6261cn
+鱼群;school of fish;banco di pesci;banco
+banco de peces 指一起游动的一大群鱼。;A large group of fish swimming together.;Un gruppo numeroso di pesci che nuotano insieme.;Grupo numeroso de peces que nadan juntos.
+我们看到一群沙丁鱼。;We saw a school of sardines.;Abbiamo visto un banco di sardine.;Vimos un banco de sardinas.
+一群鱼从船下游过。;A school of fish swam under the boat.;Un banco di pesci è passato sotto la barca.;Un banco de peces pasó bajo la barca.
+
+banco;09421799-n;09214060-n,ken8e8832859ee8cd1665n,ken928a54adfc08a60154n
+沙洲;sandbank;banco di sabbia;banco
+水下较浅的沙石沉积处，常说 banco de arena。;A shallow ridge of sand in a river or the sea.;Accumulo di sabbia poco sotto la superficie dell’acqua.;Acumulación de arena en aguas poco profundas.
+退潮时露出了一片沙洲。;A sandbank appeared at low tide.;Con la bassa marea è emerso un banco di sabbia.;Al bajar la marea apareció un banco de arena.
+船在沙洲上搁浅了。;The boat ran aground on a sandbank.;La barca si è incagliata su un banco di sabbia.;La barca encalló en un banco de arena.
+
+banco;13368318-n;ken3c771bf9f52d196fc4n
+储存库;bank;banca;banco
+用于储存可供调用的资源，如血库、数据库。;A collection of resources stored for later use.;Raccolta di risorse conservate per un uso futuro.;Conjunto de recursos guardados para su uso posterior.
+医院有自己的血库。;The hospital has its own blood bank.;L’ospedale ha una propria banca del sangue.;El hospital tiene su propio banco de sangre.
+我们建了一个图片库。;We created an image bank.;Abbiamo creato una banca di immagini.;Creamos un banco de imágenes.
+
+banco;kesd12db85d2feec65a1dn;
+教堂长椅;pew;panca;banco
+教堂里供人就座的长椅。;A long seat in a church.;Sedile lungo di una chiesa.;Asiento largo de una iglesia.
+他们坐在教堂的第一排长椅上。;They sat in the first pew.;Si sono seduti sulla prima panca della chiesa.;Se sentaron en el primer banco de la iglesia.
+最后一排长椅空着。;The last pew was empty.;L’ultima panca era vuota.;El último banco de la iglesia estaba vacío.
+
+banco;ken4af6e47619d1ddba83v;
+忍受；支持;put up with;sopporto;banco
+在拉普拉塔地区的口语中，banco 来自动词 bancar，可表示忍受或支持。;In River Plate Spanish, banco is a form of bancar and can mean tolerating or supporting someone.;Nel parlato rioplatense banco viene da bancar e può esprimere sopportazione o appoggio.;En el habla rioplatense es la primera persona de bancar, con sentido de tolerar o apoyar.
+我受不了这噪音。;I can't put up with this noise.;Non sopporto questo rumore.;No me banco este ruido.
+无论发生什么，我都支持你。;I'll back you no matter what.;Ti sostengo qualunque cosa accada.;Te banco pase lo que pase.

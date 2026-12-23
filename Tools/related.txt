@@ -1,0 +1,9 @@
+appointment|约定/预约时间|scheduled meeting|incontro fissato|cita previa/turno
+make an appointment|约时间|schedule an appointment|fissare un appuntamento|concertar una cita
+reserve|预订/预定/订位|book|riservare|apartar
+reservation|预订记录|booking||reservación
+understand|理解/明白/懂|comprehend/grasp|comprendere|comprender/captar
+sunset|夕阳/落日|sundown|calare del sole|puesta de sol/ocaso
+ornamental fish|观赏性鱼类|aquarium fish|pesce d’acquario|pez de acuario
+breeze|和风|gentle wind|venticello|viento suave
+garbage|废弃物/废物|trash/rubbish|immondizia/rifiuti|residuos/desechos

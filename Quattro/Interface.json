@@ -1,0 +1,1787 @@
+{
+  "查词": [
+    "Search",
+    "Cerca",
+    "Buscar"
+  ],
+  "设置": [
+    "Settings",
+    "Impostazioni",
+    "Ajustes"
+  ],
+  "中文": [
+    "Chinese",
+    "Cinese",
+    "Chino"
+  ],
+  "英语": [
+    "English",
+    "Inglese",
+    "Inglés"
+  ],
+  "意大利语": [
+    "Italian",
+    "Italiano",
+    "Italiano"
+  ],
+  "西班牙语": [
+    "Spanish",
+    "Spagnolo",
+    "Español"
+  ],
+  "输入单词或短语": [
+    "Word or phrase",
+    "Parola o frase",
+    "Palabra o frase"
+  ],
+  "查询历史": [
+    "Search history",
+    "Cronologia",
+    "Historial"
+  ],
+  "清空输入": [
+    "Clear input",
+    "Cancella testo",
+    "Borrar texto"
+  ],
+  "查询": [
+    "Search",
+    "Cerca",
+    "Buscar"
+  ],
+  "输入语言": [
+    "Input language",
+    "Lingua di partenza",
+    "Idioma de origen"
+  ],
+  "自动识别": [
+    "Auto-detect",
+    "Automatico",
+    "Automático"
+  ],
+  "每日一句": [
+    "Daily phrase",
+    "Frase del giorno",
+    "Frase del día"
+  ],
+  "换一句": [
+    "Next phrase",
+    "Altra frase",
+    "Otra frase"
+  ],
+  "查看拆解": [
+    "Explore",
+    "Analisi",
+    "Ver uso"
+  ],
+  "点词查询": [
+    "Tap a word",
+    "Tocca una parola",
+    "Toca una palabra"
+  ],
+  "日常用法": [
+    "In conversation",
+    "Nella pratica",
+    "En contexto"
+  ],
+  "查看四语对照": [
+    "Open word card",
+    "Apri la scheda",
+    "Ver ficha"
+  ],
+  "最近查询": [
+    "Recent",
+    "Recenti",
+    "Recientes"
+  ],
+  "全部记录": [
+    "See all",
+    "Tutti",
+    "Ver todo"
+  ],
+  "精选词汇": [
+    "Word picks",
+    "In evidenza",
+    "Selección"
+  ],
+  "换一组": [
+    "Refresh",
+    "Altri",
+    "Cambiar"
+  ],
+  "无法朗读": [
+    "Voice unavailable",
+    "Voce non disponibile",
+    "Voz no disponible"
+  ],
+  "知道了": [
+    "OK",
+    "OK",
+    "Aceptar"
+  ],
+  "请在系统的辅助功能设置中下载对应语言的声音。": [
+    "Download a voice in Accessibility settings.",
+    "Scarica una voce nelle impostazioni di accessibilità.",
+    "Descarga una voz en los ajustes de accesibilidad."
+  ],
+  "朗读": [
+    "Read aloud",
+    "Leggi ad alta voce",
+    "Leer en voz alta"
+  ],
+  "暂无查询记录": [
+    "No searches yet",
+    "Nessuna ricerca",
+    "Sin búsquedas"
+  ],
+  "关闭": [
+    "Close",
+    "Chiudi",
+    "Cerrar"
+  ],
+  "清空": [
+    "Clear",
+    "Cancella",
+    "Borrar"
+  ],
+  "清空历史": [
+    "Clear history",
+    "Cancella cronologia",
+    "Borrar historial"
+  ],
+  "搜索已收藏的词": [
+    "Search saved words",
+    "Cerca tra i salvati",
+    "Buscar palabras guardadas"
+  ],
+  "还没有收藏": [
+    "No saved words yet",
+    "Nessuna parola salvata",
+    "No hay palabras guardadas"
+  ],
+  "没有匹配的词": [
+    "No results",
+    "Nessun risultato",
+    "Sin resultados"
+  ],
+  "试试其他拼写。": [
+    "Try another spelling.",
+    "Prova un’altra grafia.",
+    "Prueba otra ortografía."
+  ],
+  "界面语言": [
+    "App language",
+    "Lingua dell’app",
+    "Idioma de la app"
+  ],
+  "语言优先级": [
+    "Language order",
+    "Ordine delle lingue",
+    "Orden de idiomas"
+  ],
+  "拖动右侧手柄调整顺序。查词时会跳过输入语言，依次显示另外三种语言。": [
+    "Drag the handles to reorder the tabs. The input language is skipped.",
+    "Trascina le maniglie per riordinare le schede. La lingua di partenza viene esclusa.",
+    "Arrastra las barras para ordenar las pestañas. Se omite el idioma de origen."
+  ],
+  "端侧 AI": [
+    "On-device AI",
+    "IA sul dispositivo",
+    "IA en el dispositivo"
+  ],
+  "Apple 智能": [
+    "Apple Intelligence",
+    "Apple Intelligence",
+    "Apple Intelligence"
+  ],
+  "可用": [
+    "Ready",
+    "Disponibile",
+    "Disponible"
+  ],
+  "未就绪": [
+    "Not ready",
+    "Non pronta",
+    "No disponible"
+  ],
+  "打开语言页签后，缺少的讲解、例句和翻译会在本机生成并保存。": [
+    "Opening a tab fills in missing definitions and examples on this device.",
+    "Quando apri una scheda, il dispositivo completa le definizioni e gli esempi mancanti.",
+    "Al abrir una pestaña, el dispositivo completa las definiciones y los ejemplos que faltan."
+  ],
+  "关于 Quattro": [
+    "About Quattro",
+    "Informazioni su Quattro",
+    "Acerca de Quattro"
+  ],
+  "词典来源与许可": [
+    "Dictionary sources and licenses",
+    "Fonti e licenze",
+    "Fuentes y licencias"
+  ],
+  "数据许可": [
+    "Licenses",
+    "Licenze",
+    "Licencias"
+  ],
+  "完成": [
+    "Done",
+    "Fine",
+    "Listo"
+  ],
+  "优先使用离线词典，缺少的译文由系统翻译补齐，首次可能需要下载语言包。查询记录、收藏和讲解仅保存在本机。": [
+    "Offline dictionary first. System translation may require language downloads. History, saved words and explanations stay on this device.",
+    "Il dizionario funziona offline. La traduzione di sistema può richiedere il download delle lingue. Cronologia, parole salvate e spiegazioni restano sul dispositivo.",
+    "Se prioriza el diccionario sin conexión. La traducción del sistema puede requerir descargar idiomas. El historial, las palabras guardadas y las explicaciones se quedan en este dispositivo."
+  ],
+  "切换来源": [
+    "Change input language",
+    "Cambia lingua di partenza",
+    "Cambiar idioma de origen"
+  ],
+  "原形": [
+    "Lemma",
+    "Lemma",
+    "Lema"
+  ],
+  "也可能是": [
+    "Also in",
+    "Anche in",
+    "También en"
+  ],
+  "词卡": [
+    "Word card",
+    "Scheda",
+    "Ficha"
+  ],
+  "名词": [
+    "Noun",
+    "Sostantivo",
+    "Sustantivo"
+  ],
+  "动词": [
+    "Verb",
+    "Verbo",
+    "Verbo"
+  ],
+  "形容词": [
+    "Adjective",
+    "Aggettivo",
+    "Adjetivo"
+  ],
+  "副词": [
+    "Adverb",
+    "Avverbio",
+    "Adverbio"
+  ],
+  "常用表达": [
+    "Expressions",
+    "Espressioni",
+    "Expresiones"
+  ],
+  "翻译": [
+    "Translation",
+    "Traduzione",
+    "Traducción"
+  ],
+  "翻译中": [
+    "Translating",
+    "Traduzione",
+    "Traduciendo"
+  ],
+  "请检查系统语言包": [
+    "Check downloaded languages",
+    "Controlla le lingue scaricate",
+    "Revisa los idiomas descargados"
+  ],
+  "重试": [
+    "Retry",
+    "Riprova",
+    "Reintentar"
+  ],
+  "看诊、办事": [
+    "Appointments",
+    "Appuntamenti",
+    "Citas"
+  ],
+  "约时间": [
+    "Set a time",
+    "Fissare un’ora",
+    "Pedir cita"
+  ],
+  "餐厅、座位": [
+    "Book a seat",
+    "Prenotare",
+    "Reservar"
+  ],
+  "预订记录": [
+    "Booking",
+    "Prenotazione",
+    "Reserva"
+  ],
+  "饮用水": [
+    "Drinking water",
+    "Acqua potabile",
+    "Agua potable"
+  ],
+  "理解、听懂": [
+    "Comprehension",
+    "Comprensione",
+    "Comprensión"
+  ],
+  "傍晚": [
+    "Dusk",
+    "Tramonto",
+    "Atardecer"
+  ],
+  "借阅": [
+    "Borrowing",
+    "Prestito",
+    "Préstamo"
+  ],
+  "养鱼": [
+    "Fishkeeping",
+    "Acquariofilia",
+    "Acuariofilia"
+  ],
+  "系统翻译": [
+    "System translation",
+    "Traduzione di sistema",
+    "Traducción del sistema"
+  ],
+  "Quattro 词库": [
+    "Quattro dictionary",
+    "Dizionario Quattro",
+    "Diccionario Quattro"
+  ],
+  "正在准备释义…": [
+    "Preparing definition…",
+    "Preparazione in corso…",
+    "Preparando definición…"
+  ],
+  "暂无释义": [
+    "Definition unavailable",
+    "Definizione non disponibile",
+    "Definición no disponible"
+  ],
+  "近义词": [
+    "Synonyms",
+    "Sinonimi",
+    "Sinónimos"
+  ],
+  "反义词": [
+    "Antonyms",
+    "Contrari",
+    "Antónimos"
+  ],
+  "常用例句": [
+    "Examples",
+    "Esempi",
+    "Ejemplos"
+  ],
+  "全部例句": [
+    "All examples",
+    "Tutti gli esempi",
+    "Todos los ejemplos"
+  ],
+  "收起": [
+    "Show less",
+    "Mostra meno",
+    "Mostrar menos"
+  ],
+  "暂无例句": [
+    "Examples unavailable",
+    "Esempi non disponibili",
+    "Ejemplos no disponibles"
+  ],
+  "本机正在补充词卡…": [
+    "Completing this card on device…",
+    "Completamento sul dispositivo…",
+    "Completando la ficha en el dispositivo…"
+  ],
+  "本机自动补充，释义和译文可能有误。": [
+    "On-device suggestions may contain mistakes.",
+    "I suggerimenti automatici possono contenere errori.",
+    "Las sugerencias automáticas pueden contener errores."
+  ],
+  "本机 AI 需要 iOS 26 或更高版本。": [
+    "On-device AI requires iOS 26 or later.",
+    "L’IA locale richiede iOS 26 o versioni successive.",
+    "La IA local requiere iOS 26 o posterior."
+  ],
+  "请在支持 Apple 智能的真机上使用。": [
+    "Use an iPhone with Apple Intelligence.",
+    "Usa un iPhone con Apple Intelligence.",
+    "Usa un iPhone con Apple Intelligence."
+  ],
+  "这台设备不支持 Apple 智能。": [
+    "This device does not support Apple Intelligence.",
+    "Apple Intelligence non è supportata su questo dispositivo.",
+    "Este dispositivo no admite Apple Intelligence."
+  ],
+  "请在系统设置中开启 Apple 智能。": [
+    "Enable Apple Intelligence in Settings.",
+    "Attiva Apple Intelligence in Impostazioni.",
+    "Activa Apple Intelligence en Ajustes."
+  ],
+  "设备正在准备模型，请稍后再试。": [
+    "The model is loading. Try again shortly.",
+    "Il modello si sta preparando. Riprova tra poco.",
+    "El modelo se está preparando. Inténtalo más tarde."
+  ],
+  "本机模型暂不可用。": [
+    "The on-device model is unavailable.",
+    "Modello locale non disponibile.",
+    "El modelo local no está disponible."
+  ],
+  "语音查词": [
+    "Voice search",
+    "Ricerca vocale",
+    "Búsqueda por voz"
+  ],
+  "选择听写语言": [
+    "Dictation language",
+    "Lingua di dettatura",
+    "Idioma del dictado"
+  ],
+  "请说": [
+    "Speak",
+    "Parla in",
+    "Habla en"
+  ],
+  "取消": [
+    "Cancel",
+    "Annulla",
+    "Cancelar"
+  ],
+  "暂不支持该语言的离线听写，请使用键盘输入。": [
+    "Offline dictation is unavailable. Use the keyboard.",
+    "Dettatura offline non disponibile. Usa la tastiera.",
+    "Dictado sin conexión no disponible. Usa el teclado."
+  ],
+  "请在系统设置中允许 Quattro 使用语音识别和麦克风。": [
+    "Allow speech recognition and microphone access in Settings.",
+    "Consenti l’accesso al microfono e al riconoscimento vocale nelle impostazioni.",
+    "Permite el acceso al micrófono y al reconocimiento de voz en Ajustes."
+  ],
+  "无法启动麦克风，请检查音频输入设备。": [
+    "Check your microphone.",
+    "Controlla il microfono.",
+    "Revisa el micrófono."
+  ],
+  "没有听清，请重新说一次，或使用键盘输入。": [
+    "Try speaking again or use the keyboard.",
+    "Ripeti o usa la tastiera.",
+    "Repite o usa el teclado."
+  ],
+  "问 AI": [
+    "Ask AI",
+    "Chiedi all’IA",
+    "Preguntar a la IA"
+  ],
+  "回答语言": [
+    "Answer in",
+    "Risposta in",
+    "Respuesta en"
+  ],
+  "直接发送下面的问题，或改成你想问的内容。": [
+    "Send the suggested question or edit it first.",
+    "Invia la domanda suggerita o modificala prima.",
+    "Envía la pregunta sugerida o edítala primero."
+  ],
+  "本机 AI 正在回答…": [
+    "Generating on device…",
+    "Risposta in corso…",
+    "Generando en el dispositivo…"
+  ],
+  "继续提问": [
+    "Ask a follow-up",
+    "Fai un’altra domanda",
+    "Haz otra pregunta"
+  ],
+  "发送": [
+    "Send",
+    "Invia",
+    "Enviar"
+  ],
+  "停止": [
+    "Stop",
+    "Interrompi",
+    "Detener"
+  ],
+  "已停止": [
+    "Stopped",
+    "Interrotto",
+    "Detenido"
+  ],
+  "回答失败，请缩短问题后重试。": [
+    "No answer. Try a shorter question.",
+    "Nessuna risposta. Prova una domanda più breve.",
+    "Sin respuesta. Prueba con una pregunta más breve."
+  ],
+  "这个词怎么用？请解释常见搭配、容易犯的错误，并给出两个带翻译的例句。": [
+    "How do I use this word? Explain common phrases and mistakes, then give two examples with translations.",
+    "Come si usa questa parola? Spiega le combinazioni frequenti e gli errori comuni, poi dammi due esempi con traduzione.",
+    "¿Cómo se usa esta palabra? Explica combinaciones y errores frecuentes y dame dos ejemplos traducidos."
+  ],
+  "这句话适合什么场合？请拆解关键表达，给出两组生活对话并翻译。": [
+    "When can I say this? Explain the key phrases and give two short dialogues with translations.",
+    "Quando posso dirlo? Spiega le espressioni chiave e dammi due brevi dialoghi tradotti.",
+    "¿Cuándo puedo decir esto? Explica las expresiones clave y dame dos diálogos breves con traducción."
+  ],
+  "两个 poco 之间加 a，表示变化是逐渐发生的。可以用来鼓励正在学习的朋友。": [
+    "Poco a poco describes gradual change. Use it to encourage someone learning a new skill.",
+    "Poco a poco indica un cambiamento graduale. Puoi usarlo per incoraggiare chi sta imparando.",
+    "Poco a poco expresa un cambio gradual. Puedes decirlo para animar a quien está aprendiendo."
+  ],
+  "bueno 在阳性单数名词 viaje 前缩短为 buen。送朋友出发时就能说这句话。": [
+    "Bueno becomes buen before a singular masculine noun like viaje. Say it when someone sets off.",
+    "Bueno diventa buen davanti a un nome maschile singolare come viaje. Usalo alla partenza.",
+    "Bueno se acorta a buen ante un sustantivo masculino singular como viaje. Se dice al despedirse."
+  ],
+  "熟人之间可以省略 ¿Quieres…?，用上扬的语调发出邀请。": [
+    "With friends you can leave out ¿Quieres…? and use rising intonation to make an offer.",
+    "Tra amici puoi omettere ¿Quieres…? e fare l’offerta con intonazione ascendente.",
+    "Entre amigos se puede omitir ¿Quieres…? y usar la entonación de pregunta para ofrecer algo."
+  ],
+  "sin 表示“没有”，prisa 是“匆忙”。这句话也可以接在动作后面，表示从容地做某事。": [
+    "Sin means without and prisa means haste. Put the expression after a verb to describe taking your time.",
+    "Sin significa senza e prisa significa fretta. Dopo il verbo indica che si agisce con calma.",
+    "Sin indica ausencia y prisa significa apuro. Después de un verbo indica que algo se hace con calma."
+  ],
+  "hasta 表示“直到”，告别时后面可以直接接时间。hasta el lunes 就是“周一见”。": [
+    "Hasta means until. When saying goodbye, add a time, as in hasta el lunes, see you on Monday.",
+    "Hasta significa fino a. Per salutare, aggiungi un momento, come in hasta el lunes, a lunedì.",
+    "Hasta señala el momento del próximo encuentro. Por ejemplo, hasta el lunes."
+  ],
+  "estás 是 estar 的第二人称单数形式。正式场合用 ¿Cómo está usted? 更得体。": [
+    "Estás is the informal second-person singular of estar. For a formal greeting use ¿Cómo está usted?",
+    "Estás è la seconda persona singolare di estar. In un saluto formale usa ¿Cómo está usted?",
+    "Estás es la forma de estar que corresponde a tú. En un saludo formal se usa ¿Cómo está usted?"
+  ],
+  "qué 加形容词可表达感叹。明确说的是阴性名词时，要用 bonita。": [
+    "Qué plus an adjective expresses admiration. For a feminine noun use bonita.",
+    "Qué con un aggettivo esprime ammirazione. Con un nome femminile usa bonita.",
+    "Qué seguido de un adjetivo expresa admiración. Si el sustantivo es femenino se usa bonita."
+  ],
+  "生活垃圾": [
+    "Household waste",
+    "Rifiuti domestici",
+    "Residuos domésticos"
+  ],
+  "本机模型拒绝生成这部分内容。": [
+    "The on-device model declined this part of the request.",
+    "Il modello sul dispositivo ha rifiutato questa parte della richiesta.",
+    "El modelo del dispositivo rechazó esta parte de la solicitud."
+  ],
+  "本机模型正忙，请稍后重试。": [
+    "The on-device model is busy. Try again shortly.",
+    "Il modello sul dispositivo è occupato. Riprova tra poco.",
+    "El modelo del dispositivo está ocupado. Vuelve a intentarlo en breve."
+  ],
+  "对话太长，请缩短问题或重新打开。": [
+    "Shorten your question or start a new conversation.",
+    "Abbrevia la domanda o inizia una nuova conversazione.",
+    "Acorta la pregunta o inicia una conversación nueva."
+  ],
+  "本机模型暂不支持这种语言。": [
+    "The on-device model doesn’t support this language.",
+    "Il modello sul dispositivo non supporta questa lingua.",
+    "El modelo del dispositivo no admite este idioma."
+  ],
+  "原词例句不足，已保留现有内容。": [
+    "There are too few examples. Available material is still shown.",
+    "Ci sono pochi esempi. I contenuti disponibili restano visibili.",
+    "Hay pocos ejemplos. Se conserva el contenido disponible."
+  ],
+  "部分例句还没有译文。": [
+    "Some examples still need a translation.",
+    "Mancano ancora alcune traduzioni degli esempi.",
+    "Faltan traducciones de algunos ejemplos."
+  ],
+  "这个义项还没有释义。": [
+    "No definition is available for this sense yet.",
+    "Manca ancora la definizione di questa accezione.",
+    "Todavía no hay definición para esta acepción."
+  ],
+  "原句语言": [
+    "Phrase language",
+    "Lingua della frase",
+    "Idioma de la frase"
+  ],
+  "跟随界面": [
+    "App language",
+    "Come l’app",
+    "Como la app"
+  ],
+  "释义": [
+    "Definition",
+    "Definizione",
+    "Definición"
+  ],
+  "用法提示": [
+    "Usage tip",
+    "Consiglio d’uso",
+    "Nota de uso"
+  ],
+  "互动练习": [
+    "Practice with AI",
+    "Pratica con l’IA",
+    "Practica con IA"
+  ],
+  "换种说法": [
+    "Rephrase",
+    "Riformula",
+    "Reformular"
+  ],
+  "模拟对话": [
+    "Role-play",
+    "Dialogo",
+    "Diálogo"
+  ],
+  "考考我": [
+    "Quiz me",
+    "Quiz",
+    "Prueba"
+  ],
+  "我": [
+    "You",
+    "Tu",
+    "Tú"
+  ],
+  "请用原语言给两种更自然的说法，并翻译和比较语气。": [
+    "Give two natural alternatives in the original language. Translate both and compare their tone.",
+    "Proponi due alternative naturali nella lingua originale. Traducile e confronta il tono.",
+    "Dame dos alternativas naturales en el idioma original. Tradúcelas y compara el tono."
+  ],
+  "用这个表达和我练一段生活对话。你先说一句，然后等我回答。": [
+    "Let’s practice a real-life conversation with this expression. Start with one line and wait for my reply.",
+    "Facciamo un dialogo quotidiano con questa espressione. Inizia con una frase e aspetta la mia risposta.",
+    "Practiquemos un diálogo cotidiano con esta expresión. Empieza con una frase y espera mi respuesta."
+  ],
+  "用这个表达出一道填空题，等我回答后再解释答案。": [
+    "Give me a fill-in-the-blank exercise with this expression. Wait for my answer before explaining.",
+    "Crea una frase da completare con questa espressione. Aspetta la mia risposta prima di spiegare.",
+    "Dame una frase para completar con esta expresión. Espera mi respuesta antes de explicarla."
+  ],
+  "poco a poco 表示一点点地，放在句首或动词后都很自然。": [
+    "Poco a poco means little by little. It works before or after the verb.",
+    "Poco a poco indica gradualità. Puoi usarlo prima o dopo il verbo.",
+    "Poco a poco expresa un cambio gradual. Puede ir antes o después del verbo."
+  ],
+  "两个 little 中间用 by，强调每次只进步一点。": [
+    "By connects the two instances of little, suggesting small steps over time.",
+    "By collega le due ripetizioni di little e sottolinea i piccoli progressi.",
+    "By une las dos repeticiones de little para destacar el avance en pequeños pasos."
+  ],
+  "把“一点”重复两次，后面加“地”和动词，强调过程缓慢。": [
+    "Repeat 一点 and add 地 before a verb to describe gradual progress.",
+    "Ripeti 一点 e aggiungi 地 prima del verbo per indicare un cambiamento graduale.",
+    "Repite 一点 y añade 地 antes del verbo para expresar un cambio gradual."
+  ],
+  "buono 在 viaggio 前缩为 buon。也可以对正在上班的人说 Buon lavoro!": [
+    "Buono shortens to buon before viaggio. You can also wish someone a good day at work with Buon lavoro!",
+    "Buono si accorcia in buon prima di viaggio. A chi va a lavorare puoi dire Buon lavoro!",
+    "Buono se acorta a buon ante viaggio. A quien va a trabajar puedes decirle Buon lavoro!"
+  ],
+  "用 Have a good… 送上祝福。把 trip 换成 day 就是“祝你今天愉快”。": [
+    "Have a good… is a friendly wish. Swap trip for day to wish someone a good day.",
+    "Have a good… introduce un augurio. Sostituisci trip con day per augurare una buona giornata.",
+    "Have a good… expresa un buen deseo. Sustituye trip por day para desear un buen día."
+  ],
+  "“一路”指整个旅程。“顺风”借风向顺利祝对方旅途平安。": [
+    "一路 means the whole journey. 顺风 evokes a favorable wind and wishes someone a safe trip.",
+    "一路 indica tutto il viaggio. 顺风 richiama il vento a favore e augura un viaggio sereno.",
+    "一路 indica todo el trayecto. 顺风 evoca un viento favorable y desea un viaje seguro."
+  ],
+  "对朋友可以省略 Vuoi，语调上扬表示邀请。注意 caffè 末尾的重音。": [
+    "With friends you can drop Vuoi and use a rising tone. Stress the last syllable of caffè.",
+    "Tra amici puoi omettere Vuoi e alzare il tono. L’accento di caffè cade sull’ultima sillaba.",
+    "Con amigos puedes omitir Vuoi y subir el tono. La sílaba tónica de caffè es la última."
+  ],
+  "口语里 a coffee 表示一杯咖啡。完整的邀请是 Would you like a coffee?": [
+    "A coffee means one cup of coffee. The full offer is Would you like a coffee?",
+    "A coffee indica una tazza di caffè. L’offerta completa è Would you like a coffee?",
+    "A coffee equivale a una taza de café. La oferta completa es Would you like a coffee?"
+  ],
+  "“杯”是量词。熟人之间可以省略“要不要”，用上扬的语调发出邀请。": [
+    "杯 counts cups. With friends you can drop 要不要 and raise your voice at the end to make an offer.",
+    "杯 è il classificatore per le tazze. Tra amici puoi omettere 要不要 e alzare il tono alla fine.",
+    "杯 es el clasificador para las tazas. Con amigos puedes omitir 要不要 y subir el tono al final."
+  ],
+  "senza 后直接接名词 fretta，不加冠词。也可以单独说，表示不用着急。": [
+    "Use fretta without an article after senza. On its own, the phrase tells someone they can take their time.",
+    "Dopo senza, fretta non richiede un articolo. Da sola, la frase invita a fare con calma.",
+    "Tras senza, fretta va sin artículo. Por sí sola, la frase indica que no hay prisa."
+  ],
+  "No rush 是 There’s no rush 的简短说法，常用来告诉对方可以慢慢来。": [
+    "No rush is short for There’s no rush. Use it to let someone know they can take their time.",
+    "No rush abbrevia There’s no rush. Indica che l’altra persona può fare con calma.",
+    "No rush es una forma breve de There’s no rush. Indica que la otra persona puede tomarse su tiempo."
+  ],
+  "“别”加动词可以劝对方先停一下。语气放轻，听起来更像安慰。": [
+    "Put 别 before a verb to ask someone to stop. A softer tone makes it reassuring.",
+    "Metti 别 prima del verbo per invitare qualcuno a fermarsi. Un tono dolce rassicura.",
+    "Pon 别 antes del verbo para pedir a alguien que pare. Un tono suave transmite tranquilidad."
+  ],
+  "告别时用 a 加时间。A lunedì! 就是“周一见”。": [
+    "Say goodbye with a followed by a time. A lunedì! means See you on Monday!",
+    "Per salutare, usa a seguito da un momento. A lunedì! indica quando vi rivedrete.",
+    "Para despedirte usa a seguido de un momento. A lunedì! significa ¡Hasta el lunes!"
+  ],
+  "See you 后可以直接接 tomorrow。换成 on Monday 就是“周一见”。": [
+    "Put tomorrow directly after See you. With a weekday, say See you on Monday!",
+    "Tomorrow segue direttamente See you. Con i giorni della settimana usa on, come in See you on Monday!",
+    "Tomorrow va justo después de See you. Con días de la semana usa on, como en See you on Monday!"
+  ],
+  "先说时间再加“见”，例如“周一见”或“晚上见”。": [
+    "Put the time before 见. Try 周一见 for Monday or 晚上见 for this evening.",
+    "Prima di 见 indica il momento. Ad esempio 周一见 per lunedì o 晚上见 per stasera.",
+    "Di el momento antes de 见. Prueba 周一见 para el lunes o 晚上见 para esta noche."
+  ],
+  "stai 对应非正式的 tu。对不熟悉的人可以说 Come sta?": [
+    "Stai goes with informal tu. Use Come sta? in a more formal setting.",
+    "Stai si usa con il tu. Per dare del Lei, chiedi Come sta?",
+    "Stai se usa con el tu informal. En situaciones formales pregunta Come sta?"
+  ],
+  "这是常用的寒暄语。简短回答后接 And you? 就能自然地问回去。": [
+    "This is a common greeting. Give a short answer and ask And you? to return the question.",
+    "È un saluto molto comune. Dopo una breve risposta puoi ricambiare con And you?",
+    "Es un saludo habitual. Tras una respuesta breve puedes devolver la pregunta con And you?"
+  ],
+  "句末的“吗”把陈述变成问句。想把问题问回去可以说“你呢？”": [
+    "The final 吗 turns a statement into a question. To ask in return, say 你呢？",
+    "La particella finale 吗 trasforma una frase in una domanda. Per ricambiare usa 你呢？",
+    "La partícula final 吗 convierte una afirmación en pregunta. Para devolverla di 你呢？"
+  ],
+  "che 加形容词表示感叹。说到阴性名词 città 时，bello 要变成 bella。": [
+    "Che plus an adjective shows admiration. Use bella with a feminine noun like città.",
+    "Che con un aggettivo esprime ammirazione. Con un nome femminile come città usa bella.",
+    "Che con un adjetivo expresa admiración. Con un nombre femenino como città usa bella."
+  ],
+  "How 后直接接形容词。带上单数名词时可以改用 What a beautiful…!": [
+    "How goes right before an adjective. To include a singular count noun, try What a beautiful…!",
+    "How precede l’aggettivo. Per aggiungere un nome singolare numerabile usa What a beautiful…!",
+    "How precede al adjetivo. Para añadir un sustantivo contable singular usa What a beautiful…!"
+  ],
+  "在形容词前加“真”来表达赞叹。比如吃到喜欢的菜可以说“真好吃！”": [
+    "Put 真 before an adjective to show admiration. Try 真好吃！ when a dish tastes great.",
+    "Usa 真 prima di un aggettivo per esprimere ammirazione. Se un piatto è squisito, prova 真好吃！",
+    "Pon 真 antes del adjetivo para expresar admiración. Si te gusta un plato, prueba 真好吃！"
+  ],
+  "basura 是阴性名词，通常用单数 la basura。sacar la basura 是把垃圾拿出去，tirar algo a la basura 是把某样东西扔掉。注意后者要用 a。": [
+    "Basura is feminine and usually singular. Sacar la basura means to take out the garbage. Tirar algo a la basura means to throw something away. Keep the a before la basura in the second expression.",
+    "Basura è femminile e di solito singolare. Sacar la basura significa portare fuori la spazzatura. Tirar algo a la basura significa buttare via qualcosa. Nella seconda espressione serve la preposizione a.",
+    "Basura es un sustantivo femenino que suele usarse en singular. Sacar la basura es llevarla fuera de casa. Tirar algo a la basura significa desecharlo. En este último caso se usa la preposición a."
+  ],
+  "离线词典讲解": [
+    "Offline dictionary",
+    "Dizionario offline",
+    "Diccionario sin conexión"
+  ],
+  "本次未生成 AI 回答，以下内容来自本机词典。": [
+    "No AI reply was generated. This entry comes from the offline dictionary.",
+    "Nessuna risposta dall’IA. Questa scheda proviene dal dizionario offline.",
+    "La IA no generó una respuesta. Esta entrada procede del diccionario local."
+  ],
+  "本机模型响应超时，请重试。": [
+    "The on-device model timed out. Try again.",
+    "Il modello locale non ha risposto in tempo. Riprova.",
+    "El modelo local tardó demasiado. Vuelve a intentarlo."
+  ],
+  "词迹": [
+    "Journal",
+    "Diario",
+    "Diario"
+  ],
+  "词迹本": [
+    "Word journal",
+    "Diario lessicale",
+    "Diario de palabras"
+  ],
+  "加入词迹": [
+    "Add to journal",
+    "Aggiungi al diario",
+    "Añadir al diario"
+  ],
+  "从词迹移除": [
+    "Remove from journal",
+    "Rimuovi dal diario",
+    "Quitar del diario"
+  ],
+  "点词旁的书签，把它加入词迹。": [
+    "Tap the bookmark next to a word to add it here.",
+    "Tocca il segnalibro accanto a una parola per aggiungerla qui.",
+    "Toca el marcador de una palabra para añadirla aquí."
+  ],
+  "无法保存记录": [
+    "Couldn’t save activity",
+    "Impossibile salvare l’attività",
+    "No se pudo guardar la actividad"
+  ],
+  "清空所有查询时间和次数？收藏会保留。": [
+    "Clear all lookup times and counts? Your bookmarks will stay.",
+    "Eliminare date e conteggi delle ricerche? I segnalibri resteranno.",
+    "¿Borrar las fechas y los recuentos de consultas? Se conservarán los marcadores."
+  ],
+  "日历": [
+    "Calendar",
+    "Calendario",
+    "Calendario"
+  ],
+  "主题": [
+    "Topics",
+    "Argomenti",
+    "Temas"
+  ],
+  "全部收藏": [
+    "All words",
+    "Tutte le parole",
+    "Todas las palabras"
+  ],
+  "本月收藏": [
+    "This month",
+    "Questo mese",
+    "Este mes"
+  ],
+  "这段时间没有新收藏": [
+    "No new words for this period",
+    "Nessuna parola in questo periodo",
+    "No hay palabras en este período"
+  ],
+  "日期未知": [
+    "Date unknown",
+    "Data sconosciuta",
+    "Fecha desconocida"
+  ],
+  "旧版没有记录这些词的收藏时间。": [
+    "Earlier versions didn’t record when these words were saved.",
+    "La versione precedente non registrava la data di salvataggio.",
+    "La versión anterior no guardaba la fecha de estos marcadores."
+  ],
+  "一个词可以属于多个主题。": [
+    "A word can appear in more than one topic.",
+    "Una parola può appartenere a più argomenti.",
+    "Una palabra puede aparecer en varios temas."
+  ],
+  "今天": [
+    "Today",
+    "Oggi",
+    "Hoy"
+  ],
+  "上个月": [
+    "Previous month",
+    "Mese precedente",
+    "Mes anterior"
+  ],
+  "下个月": [
+    "Next month",
+    "Mese successivo",
+    "Mes siguiente"
+  ],
+  "收藏于": [
+    "Saved on",
+    "Salvata il",
+    "Guardada el"
+  ],
+  "查询记录": [
+    "Lookups",
+    "Ricerche",
+    "Consultas"
+  ],
+  "学习记录": [
+    "Activity",
+    "Attività",
+    "Actividad"
+  ],
+  "食物": [
+    "Food",
+    "Cibo",
+    "Comida"
+  ],
+  "烘焙": [
+    "Baking",
+    "Prodotti da forno",
+    "Panadería"
+  ],
+  "饮品": [
+    "Drinks",
+    "Bevande",
+    "Bebidas"
+  ],
+  "旅行": [
+    "Travel",
+    "Viaggi",
+    "Viajes"
+  ],
+  "居家": [
+    "Home",
+    "Casa",
+    "Hogar"
+  ],
+  "自然": [
+    "Nature",
+    "Natura",
+    "Naturaleza"
+  ],
+  "动物": [
+    "Animals",
+    "Animali",
+    "Animales"
+  ],
+  "日常生活": [
+    "Daily life",
+    "Vita quotidiana",
+    "Vida cotidiana"
+  ],
+  "学习": [
+    "Learning",
+    "Studio",
+    "Estudios"
+  ],
+  "语言交流": [
+    "Communication",
+    "Comunicazione",
+    "Comunicación"
+  ],
+  "地点": [
+    "Places",
+    "Luoghi",
+    "Lugares"
+  ],
+  "时间": [
+    "Time",
+    "Tempo",
+    "Tiempo"
+  ],
+  "人物与关系": [
+    "People",
+    "Persone",
+    "Personas"
+  ],
+  "情感": [
+    "Feelings",
+    "Emozioni",
+    "Emociones"
+  ],
+  "健康与身体": [
+    "Body & health",
+    "Corpo e salute",
+    "Cuerpo y salud"
+  ],
+  "消费与金钱": [
+    "Money",
+    "Finanze",
+    "Dinero"
+  ],
+  "科技": [
+    "Technology",
+    "Tecnologia",
+    "Tecnología"
+  ],
+  "运动": [
+    "Sports",
+    "Sport",
+    "Deportes"
+  ],
+  "文化与艺术": [
+    "Arts & culture",
+    "Arte e cultura",
+    "Arte y cultura"
+  ],
+  "物品与材料": [
+    "Objects",
+    "Oggetti",
+    "Objetos"
+  ],
+  "移动": [
+    "Movement",
+    "Movimento",
+    "Movimiento"
+  ],
+  "动作": [
+    "Actions",
+    "Azioni",
+    "Acciones"
+  ],
+  "感官": [
+    "Senses",
+    "Sensi",
+    "Sentidos"
+  ],
+  "特征与描述": [
+    "Descriptions",
+    "Descrizioni",
+    "Descripciones"
+  ],
+  "数量": [
+    "Quantities",
+    "Quantità",
+    "Cantidades"
+  ],
+  "其他": [
+    "Other",
+    "Altro",
+    "Otros"
+  ],
+  "删除": [
+    "Delete",
+    "Elimina",
+    "Eliminar"
+  ],
+  "本次对话": [
+    "New messages",
+    "Nuovi messaggi",
+    "Mensajes nuevos"
+  ],
+  "变位": [
+    "Conjugate",
+    "Coniuga",
+    "Conjugar"
+  ],
+  "动词变位": [
+    "Conjugation",
+    "Coniugazione",
+    "Conjugación"
+  ],
+  "所有人称": [
+    "All persons",
+    "Tutte le persone",
+    "Todas las personas"
+  ],
+  "现在时": [
+    "Present",
+    "Presente",
+    "Presente"
+  ],
+  "远过去时": [
+    "Remote past",
+    "Passato remoto",
+    "Pretérito perfecto simple"
+  ],
+  "简单过去时": [
+    "Simple past",
+    "Passato semplice",
+    "Pretérito indefinido"
+  ],
+  "未完成过去时": [
+    "Imperfect",
+    "Imperfetto",
+    "Pretérito imperfecto"
+  ],
+  "近过去时": [
+    "Compound past",
+    "Passato prossimo",
+    "Pretérito perfecto compuesto"
+  ],
+  "现在完成时": [
+    "Present perfect",
+    "Passato prossimo",
+    "Pretérito perfecto"
+  ],
+  "将来时": [
+    "Future",
+    "Futuro",
+    "Futuro"
+  ],
+  "条件式": [
+    "Conditional",
+    "Condizionale",
+    "Condicional"
+  ],
+  "虚拟式现在时": [
+    "Present subjunctive",
+    "Congiuntivo presente",
+    "Presente de subjuntivo"
+  ],
+  "虚拟式未完成过去时": [
+    "Imperfect subjunctive",
+    "Congiuntivo imperfetto",
+    "Imperfecto de subjuntivo"
+  ],
+  "命令式": [
+    "Imperative",
+    "Imperativo",
+    "Imperativo"
+  ],
+  "过去分词": [
+    "Past participle",
+    "Participio passato",
+    "Participio pasado"
+  ],
+  "现在分词": [
+    "Present participle",
+    "Participio presente",
+    "Participio presente"
+  ],
+  "副动词": [
+    "Gerund",
+    "Gerundio",
+    "Gerundio"
+  ],
+  "彩色字母标出与规则变化不同的部分": [
+    "Color marks differences from the regular pattern.",
+    "Il colore indica le differenze dal modello regolare.",
+    "El color indica diferencias con el patrón regular."
+  ],
+  "例句": [
+    "Example",
+    "Esempio",
+    "Ejemplo"
+  ],
+  "词形练习": [
+    "Form practice",
+    "Esercizio sulla forma",
+    "Práctica de la forma"
+  ],
+  "本机生成的例句": [
+    "On-device example",
+    "Esempio generato sul dispositivo",
+    "Ejemplo generado en el dispositivo"
+  ],
+  "请解释这个时态的用法和变位规律，指出不规则的部分，再给我两个带翻译的例句。": [
+    "Explain when to use this form and how to conjugate it. Point out irregular changes and give two examples with translations.",
+    "Spiega quando si usa questa forma e come si coniuga. Indica le irregolarità e dammi due esempi con traduzione.",
+    "Explica cuándo se usa esta forma y cómo se conjuga. Señala las irregularidades y dame dos ejemplos con traducción."
+  ],
+  "离线资源": [
+    "Offline resources",
+    "Risorse offline",
+    "Recursos sin conexión"
+  ],
+  "内置词库": [
+    "Included dictionaries",
+    "Dizionari inclusi",
+    "Diccionarios incluidos"
+  ],
+  "四语词典": [
+    "Four-language dictionary",
+    "Dizionario quadrilingue",
+    "Diccionario de cuatro idiomas"
+  ],
+  "系统翻译语言包": [
+    "System translation languages",
+    "Lingue di traduzione di sistema",
+    "Idiomas de traducción del sistema"
+  ],
+  "内置词库可直接离线使用。语言包用于补译，点下载后按系统提示确认。相同语言的资源可共用。": [
+    "Included dictionaries work offline. For additional translations, tap Download and confirm in iOS. Pairs can share language files.",
+    "I dizionari inclusi funzionano offline. Per altre traduzioni tocca Scarica e conferma in iOS. Le coppie possono condividere i file delle lingue.",
+    "Los diccionarios incluidos funcionan sin conexión. Para otras traducciones, pulsa Descargar y confirma en iOS. Los pares pueden compartir archivos de idioma."
+  ],
+  "已安装": [
+    "Installed",
+    "Installato",
+    "Instalado"
+  ],
+  "下载": [
+    "Download",
+    "Scarica",
+    "Descargar"
+  ],
+  "不可用": [
+    "Unavailable",
+    "Non disponibile",
+    "No disponible"
+  ],
+  "下载未完成，请检查网络后重试。": [
+    "Download incomplete. Check your connection and try again.",
+    "Download incompleto. Verifica la connessione e riprova.",
+    "Descarga incompleta. Comprueba la conexión e inténtalo de nuevo."
+  ],
+  "之前的对话 · 左滑折叠，右滑展开": [
+    "History · Swipe left to fold, right to expand",
+    "Cronologia · Scorri a sinistra per chiudere, a destra per aprire",
+    "Historial · Desliza a la izquierda para plegar y a la derecha para abrir"
+  ],
+  "展开": [
+    "Expand",
+    "Espandi",
+    "Desplegar"
+  ],
+  "折叠": [
+    "Collapse",
+    "Comprimi",
+    "Plegar"
+  ],
+  "问这句": [
+    "Ask about this example",
+    "Chiedi della frase",
+    "Preguntar sobre esta frase"
+  ],
+  "正在讨论的例句": [
+    "Selected example",
+    "Esempio selezionato",
+    "Ejemplo seleccionado"
+  ],
+  "取消引用": [
+    "Remove quote",
+    "Rimuovi citazione",
+    "Quitar cita"
+  ],
+  "讲解": [
+    "Explain",
+    "Spiega",
+    "Explicar"
+  ],
+  "轮到你了": [
+    "Your turn",
+    "Tocca a te",
+    "Tu turno"
+  ],
+  "结束对练": [
+    "End practice",
+    "Termina dialogo",
+    "Terminar práctica"
+  ],
+  "暂无查询时间": [
+    "Date unknown",
+    "Data ignota",
+    "Sin fecha"
+  ],
+  "尚未查询": [
+    "New to you",
+    "Mai cercato",
+    "Sin consultas"
+  ],
+  "请拆解这句例句，解释这里的语法和用词，再给一个带翻译的相似例句。": [
+    "Break down the selected sentence, explain the grammar and word choice, then give a similar example with a translation.",
+    "Analizza la frase selezionata, spiega la grammatica e la scelta delle parole e dammi un esempio simile con traduzione.",
+    "Desglosa la frase seleccionada, explica la gramática y la elección de palabras y dame un ejemplo similar con traducción."
+  ],
+  "离线对练示例": [
+    "Offline practice",
+    "Esercizio offline",
+    "Práctica sin conexión"
+  ],
+  "本机 AI 暂未作答。这是预设的练习开场白。": [
+    "On-device AI did not reply. This is a prepared opening line.",
+    "L’IA locale non ha risposto. Questa è una frase iniziale predefinita.",
+    "La IA local no ha respondido. Esta es una frase inicial preparada."
+  ],
+  "学习语言": [
+    "Study language",
+    "Lingua di studio",
+    "Idioma de estudio"
+  ],
+  "自动": [
+    "Auto",
+    "Auto",
+    "Auto"
+  ],
+  "这个表达怎么用？请解释常见搭配、容易犯的错误，并举两个例子。": [
+    "How do I use this expression? Explain common combinations and mistakes, then give two examples.",
+    "Come si usa questa espressione? Spiega le combinazioni frequenti e gli errori comuni, poi fai due esempi.",
+    "¿Cómo se usa esta expresión? Explica las combinaciones frecuentes y los errores comunes y da dos ejemplos."
+  ],
+  "请拆解这句话的语法和用词，再举一个相似的例子。": [
+    "Explain the grammar and word choice in this sentence, then give a similar example.",
+    "Spiega la grammatica e la scelta delle parole nella frase, poi fai un esempio simile.",
+    "Explica la gramática y la elección de palabras en esta frase y da otro ejemplo parecido."
+  ],
+  "请解释这个时态的用法和变位规律，指出不规则的部分，再举两个例子。": [
+    "Explain when to use this tense, how to form it and what is irregular. Give two examples.",
+    "Spiega quando usare questo tempo, come si forma e quali sono le irregolarità. Fai due esempi.",
+    "Explica cuándo se usa este tiempo, cómo se forma y qué irregularidades tiene. Da dos ejemplos."
+  ],
+  "这句话适合什么场合？请解释关键表达，再举两段日常对话。": [
+    "When would I say this? Explain the key expressions and give two short dialogues.",
+    "Quando si usa questa frase? Spiega le espressioni principali e proponi due brevi dialoghi.",
+    "¿Cuándo se usa esta frase? Explica las expresiones clave y da dos diálogos breves."
+  ],
+  "用这个表达和我模拟生活对话。你先说一句，然后等我回答。": [
+    "Practice a conversation with me using this expression. Start with one line, then wait for my reply.",
+    "Simula un dialogo con me usando questa espressione. Inizia con una frase e aspetta la mia risposta.",
+    "Simula un diálogo conmigo usando esta expresión. Empieza con una frase y espera mi respuesta."
+  ],
+  "请给两种更自然的说法，并比较语气。": [
+    "Give two more natural ways to say this and compare their tone.",
+    "Proponi due alternative più naturali e confrontane il tono.",
+    "Dame dos alternativas más naturales y compara el tono."
+  ],
+  "本机 AI 未能用所选语言回答，请重试。": [
+    "The on-device AI couldn't reply in your chosen language. Try again.",
+    "L’IA locale non è riuscita a rispondere nella lingua scelta. Riprova.",
+    "La IA local no ha podido responder en el idioma elegido. Inténtalo de nuevo."
+  ],
+  "讲解和预填问题": [
+    "Explanations and prompts",
+    "Spiegazioni e domande",
+    "Explicaciones y preguntas"
+  ],
+  "原句语言也是 AI 的默认学习语言。在对话中可临时更改，AI 会用提问的语言解释。": [
+    "The phrase language is your default study language. You can change it for one chat. Explanations follow the language you ask in.",
+    "La lingua della frase è la lingua di studio predefinita. Puoi cambiarla per una chat. Le spiegazioni seguono la lingua della domanda.",
+    "El idioma de la frase es el idioma de estudio predeterminado. Puedes cambiarlo para una conversación. Las explicaciones siguen el idioma de tu pregunta."
+  ],
+  "学习语言跟随每日一句。本次可以临时切换。": [
+    "The default comes from Daily Phrase. Changes apply to this chat.",
+    "La lingua predefinita è quella della frase del giorno. La modifica vale per questa chat.",
+    "El idioma predeterminado es el de la frase del día. El cambio se aplica a este chat."
+  ],
+  "用学习语言示范，用你提问的语言解释。": [
+    "Examples and practice use your study language. Explanations follow the language you ask in.",
+    "Esempi e pratica nella lingua di studio, spiegazioni nella lingua della domanda.",
+    "Ejemplos y práctica en el idioma de estudio. Explicaciones en el idioma de tu pregunta."
+  ],
+  "解释": [
+    "Explanation",
+    "Spiegazione",
+    "Explicación"
+  ],
+  "跟随提问": [
+    "Matches your question",
+    "Come la domanda",
+    "Según tu pregunta"
+  ],
+  "本机 AI 未能用所需语言回答，请重试。": [
+    "The on-device AI couldn't answer in the requested languages. Try again.",
+    "L’IA locale non è riuscita a rispondere nelle lingue richieste. Riprova.",
+    "La IA local no ha podido responder en los idiomas solicitados. Inténtalo de nuevo."
+  ],
+  "扩展词典与例句": [
+    "Extra entries and examples",
+    "Voci ed esempi aggiuntivi",
+    "Más entradas y ejemplos"
+  ],
+  "双向翻译": [
+    "Two-way translation",
+    "Traduzione bidirezionale",
+    "Traducción bidireccional"
+  ],
+  "下载全部所需语言包": [
+    "Download all missing languages",
+    "Scarica tutte le lingue mancanti",
+    "Descargar todos los idiomas pendientes"
+  ],
+  "下载需要联网并按系统提示确认。相同语言的资源可共用。下拉可重新检查。": [
+    "Downloads require a connection and your approval in iOS. Pairs share language files. Pull down to check again.",
+    "Per scaricare servono una connessione e la conferma in iOS. Le coppie condividono i file. Scorri verso il basso per verificare.",
+    "Se requiere conexión y confirmación en iOS. Los pares comparten archivos. Desliza hacia abajo para comprobar de nuevo."
+  ],
+  "本机能力": [
+    "On this iPhone",
+    "Su questo iPhone",
+    "En este iPhone"
+  ],
+  "离线听写": [
+    "Offline dictation",
+    "Dettatura offline",
+    "Dictado sin conexión"
+  ],
+  "语音标记表示系统支持该语言。实际使用还取决于系统语音资源和听写权限。": [
+    "These labels indicate system support. Speech also requires voice resources and dictation permissions.",
+    "Le sigle indicano il supporto di sistema. Servono anche le voci e i permessi di dettatura.",
+    "Las siglas indican la compatibilidad del sistema. También se necesitan voces y permisos de dictado."
+  ],
+  "下载听写语言包": [
+    "Download dictation languages",
+    "Scarica lingue di dettatura",
+    "Descargar idiomas de dictado"
+  ],
+  "我的兴趣": [
+    "My interests",
+    "I miei interessi",
+    "Mis intereses"
+  ],
+  "足球": [
+    "Football",
+    "Calcio",
+    "Fútbol"
+  ],
+  "其他运动": [
+    "Other sports",
+    "Altri sport",
+    "Otros deportes"
+  ],
+  "音乐": [
+    "Music",
+    "Musica",
+    "Música"
+  ],
+  "旅行与文化": [
+    "Travel & culture",
+    "Viaggi e cultura",
+    "Viajes y cultura"
+  ],
+  "美食与生活": [
+    "Food & lifestyle",
+    "Cucina e stile di vita",
+    "Cocina y estilo de vida"
+  ],
+  "动物与自然": [
+    "Wildlife & nature",
+    "Animali e natura",
+    "Fauna y naturaleza"
+  ],
+  "科学与科技": [
+    "Science & tech",
+    "Scienza e tecnologia",
+    "Ciencia y tecnología"
+  ],
+  "影视娱乐": [
+    "Film & TV",
+    "Cinema e TV",
+    "Cine y televisión"
+  ],
+  "趣味知识": [
+    "Fun facts",
+    "Curiosità",
+    "Curiosidades"
+  ],
+  "清空选择": [
+    "Clear all",
+    "Deseleziona tutto",
+    "Quitar todo"
+  ],
+  "全选": [
+    "Select all",
+    "Seleziona tutto",
+    "Seleccionar todo"
+  ],
+  "每天从选中的兴趣里随机抽一个。换一句也会保留当天的主题。": [
+    "Each day, one of your interests is picked at random. Another phrase stays on the same topic.",
+    "Ogni giorno viene scelto a caso uno dei tuoi interessi. Se cambi frase, il tema resta lo stesso.",
+    "Cada día elegimos al azar uno de tus intereses. Al cambiar de frase se mantiene el tema."
+  ],
+  "请至少选一个兴趣。": [
+    "Select at least one interest.",
+    "Scegli almeno un interesse.",
+    "Elige al menos un interés."
+  ],
+  "用今日新闻出题": [
+    "Use today’s news",
+    "Usa le notizie di oggi",
+    "Usar noticias de hoy"
+  ],
+  "仅使用内置练习，不访问新闻网站。": [
+    "Use built-in lessons only. No news sites are contacted.",
+    "Solo esercizi inclusi, senza collegarsi ai siti di notizie.",
+    "Solo se usan ejercicios incluidos, sin acceder a sitios de noticias."
+  ],
+  "离线练习": [
+    "Offline practice",
+    "Pratica offline",
+    "Práctica sin conexión"
+  ],
+  "灵感来源": [
+    "Inspiration",
+    "Spunto",
+    "Inspiración"
+  ],
+  "四语对照": [
+    "All four languages",
+    "Quattro lingue",
+    "Cuatro idiomas"
+  ],
+  "参考回答": [
+    "Sample reply",
+    "Possibile risposta",
+    "Respuesta de ejemplo"
+  ],
+  "餐具": [
+    "Tableware",
+    "Stoviglie",
+    "Vajilla"
+  ],
+  "全部义项": [
+    "Meanings",
+    "Significati",
+    "Significados"
+  ],
+  "点义项筛选例句": [
+    "Tap to filter examples",
+    "Tocca per filtrare gli esempi",
+    "Toca para filtrar ejemplos"
+  ],
+  "全部": [
+    "All",
+    "Tutti",
+    "Todos"
+  ],
+  "回到词卡顶部": [
+    "Back to the word",
+    "Torna alla parola",
+    "Volver a la palabra"
+  ],
+  "返回短文": [
+    "Back to reading",
+    "Torna alla lettura",
+    "Volver a la lectura"
+  ],
+  "离线短文": [
+    "Offline reading",
+    "Lettura offline",
+    "Lectura sin conexión"
+  ],
+  "新闻摘要": [
+    "News brief",
+    "In breve",
+    "Resumen de noticias"
+  ],
+  "点词查询，长按拖选短语": [
+    "Tap a word or hold and drag to select a phrase",
+    "Tocca una parola o tieni premuto e trascina per selezionare una frase",
+    "Toca una palabra o mantén pulsado y arrastra para seleccionar una frase"
+  ],
+  "重点词汇": [
+    "Key vocabulary",
+    "Parole chiave",
+    "Vocabulario clave"
+  ],
+  "实用句型": [
+    "Useful patterns",
+    "Costruzioni utili",
+    "Estructuras útiles"
+  ],
+  "只选本地今天发布的报道，按发布时间取最新一篇。没有合适的新闻时使用离线短文。": [
+    "Use the newest eligible story published today in your time zone. Otherwise, show an offline reading.",
+    "Usa l’articolo idoneo più recente pubblicato oggi nel tuo fuso orario. Altrimenti mostra una lettura offline.",
+    "Se usa la noticia válida más reciente publicada hoy en tu zona horaria. Si no hay ninguna, se muestra una lectura sin conexión."
+  ],
+  "用来说明行动的目的。": [
+    "Explain the purpose of an action.",
+    "Indica lo scopo di un’azione.",
+    "Indica el propósito de una acción."
+  ],
+  "用来交代信息来源。": [
+    "Introduce the source of a report.",
+    "Indica la fonte di una notizia.",
+    "Indica la fuente de una noticia."
+  ],
+  "先说明一个条件，再引出意外的结果。": [
+    "Introduce a condition before a surprising result.",
+    "Presenta una condizione prima di un risultato inatteso.",
+    "Introduce una condición antes de un resultado inesperado."
+  ],
+  "引出有帮助的原因。": [
+    "Introduce a helpful factor.",
+    "Indica un fattore favorevole.",
+    "Indica un factor favorable."
+  ],
+  "引出事情发生的原因。": [
+    "Introduce the reason for an event.",
+    "Indica la causa di un evento.",
+    "Indica la causa de un suceso."
+  ],
+  "连接同一时间发生的两件事。": [
+    "Link two simultaneous actions.",
+    "Collega due azioni contemporanee.",
+    "Une dos acciones simultáneas."
+  ],
+  "引出先发生的事。": [
+    "Introduce the earlier event.",
+    "Introduce il fatto precedente.",
+    "Introduce lo que pasó primero."
+  ],
+  "说明某件事发生在另一件事之前。": [
+    "Show that something happened earlier.",
+    "Segnala che un fatto precede un altro.",
+    "Indica que un hecho ocurrió antes que otro."
+  ],
+  "对话示例": [
+    "Sample conversation",
+    "Dialogo di esempio",
+    "Diálogo de ejemplo"
+  ],
+  "取消选中": [
+    "Clear selection",
+    "Annulla selezione",
+    "Cancelar selección"
+  ],
+  "翻译语言": [
+    "Translation language",
+    "Lingua della traduzione",
+    "Idioma de traducción"
+  ],
+  "逐句翻译": [
+    "Show translation",
+    "Mostra traduzione",
+    "Ver traducción"
+  ],
+  "收起译文": [
+    "Hide translation",
+    "Nascondi traduzione",
+    "Ocultar traducción"
+  ],
+  "显示新闻原文": [
+    "Original article",
+    "Testo originale",
+    "Texto original"
+  ],
+  "调整主题": [
+    "Edit topics",
+    "Modifica temi",
+    "Editar temas"
+  ],
+  "自动分类": [
+    "Automatic",
+    "Automatico",
+    "Automático"
+  ],
+  "自选主题": [
+    "Custom topics",
+    "Temi personalizzati",
+    "Temas personalizados"
+  ],
+  "可选多个主题": [
+    "Choose one or more topics",
+    "Scegli uno o più temi",
+    "Elige uno o varios temas"
+  ],
+  "按收藏时间": [
+    "Newest first",
+    "Più recenti",
+    "Más recientes"
+  ],
+  "当天收藏": [
+    "Selected day",
+    "Giorno scelto",
+    "Día elegido"
+  ],
+  "最新收藏": [
+    "Latest save",
+    "Ultimo salvataggio",
+    "Último guardado"
+  ],
+  "收起日历": [
+    "Hide calendar",
+    "Nascondi calendario",
+    "Ocultar calendario"
+  ],
+  "展开日历": [
+    "Show calendar",
+    "Mostra calendario",
+    "Mostrar calendario"
+  ],
+  "编辑收藏": [
+    "Edit saved word",
+    "Modifica preferito",
+    "Editar favorito"
+  ],
+  "我的文件夹": [
+    "My folders",
+    "Le mie cartelle",
+    "Mis carpetas"
+  ],
+  "新建文件夹": [
+    "New folder",
+    "Nuova cartella",
+    "Nueva carpeta"
+  ],
+  "文件夹名称": [
+    "Folder name",
+    "Nome cartella",
+    "Nombre de la carpeta"
+  ],
+  "创建": [
+    "Create",
+    "Crea",
+    "Crear"
+  ],
+  "收藏": [
+    "Save",
+    "Salva",
+    "Guardar"
+  ],
+  "全部主题": [
+    "All topics",
+    "Tutti i temi",
+    "Todos los temas"
+  ],
+  "选择主题": [
+    "Choose topics",
+    "Scegli i temi",
+    "Elegir temas"
+  ],
+  "推荐主题": [
+    "Suggested topics",
+    "Temi suggeriti",
+    "Temas sugeridos"
+  ],
+  "恢复推荐": [
+    "Use suggestions",
+    "Usa suggerimenti",
+    "Usar sugerencias"
+  ],
+  "名称已存在": [
+    "This name is already in use.",
+    "Questo nome è già in uso.",
+    "Ese nombre ya está en uso."
+  ],
+  "创建后会自动选中，可同时选择多个文件夹。": [
+    "The new folder will be selected. You can choose more than one.",
+    "La nuova cartella sarà selezionata. Puoi sceglierne più di una.",
+    "Se seleccionará la carpeta nueva. Puedes elegir varias."
+  ],
+  "未选择时放入其他": [
+    "Without a selection, this will go in Other.",
+    "Senza selezione verrà salvato in Altro.",
+    "Sin selección se guardará en Otros."
+  ],
+  "管理": [
+    "Manage",
+    "Gestisci",
+    "Gestionar"
+  ],
+  "恢复主题": [
+    "Restore topic",
+    "Ripristina tema",
+    "Restaurar tema"
+  ],
+  "暂无主题": [
+    "No topics yet",
+    "Ancora nessun tema",
+    "Aún no hay temas"
+  ],
+  "删除文件夹？": [
+    "Delete folder?",
+    "Eliminare la cartella?",
+    "¿Eliminar carpeta?"
+  ],
+  "删除主题？": [
+    "Delete topic?",
+    "Eliminare il tema?",
+    "¿Eliminar tema?"
+  ],
+  "包含的收藏": [
+    "Saved items",
+    "Elementi salvati",
+    "Elementos guardados"
+  ],
+  "保留全部收藏、查询记录和其他分类。": [
+    "All bookmarks, lookup history and other categories will be kept.",
+    "I preferiti, la cronologia e le altre categorie saranno conservati.",
+    "Se conservarán los favoritos, el historial y las demás categorías."
+  ],
+  "第一人称单数": [
+    "1st person singular",
+    "1ª persona singolare",
+    "1.ª persona del singular"
+  ],
+  "第二人称单数": [
+    "2nd person singular",
+    "2ª persona singolare",
+    "2.ª persona del singular"
+  ],
+  "第三人称单数": [
+    "3rd person singular",
+    "3ª persona singolare",
+    "3.ª persona del singular"
+  ],
+  "第一人称复数": [
+    "1st person plural",
+    "1ª persona plurale",
+    "1.ª persona del plural"
+  ],
+  "第二人称复数": [
+    "2nd person plural",
+    "2ª persona plurale",
+    "2.ª persona del plural"
+  ],
+  "第三人称复数": [
+    "3rd person plural",
+    "3ª persona plurale",
+    "3.ª persona del plural"
+  ]
+}

@@ -1,0 +1,322 @@
+import SwiftUI
+
+@main
+struct QuattroApp: App {
+    @State private var library: Library
+    @State private var preparingOffline = ProcessInfo.processInfo.arguments.contains("--prepare-offline")
+    init() {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-uiTesting") {
+            if ProcessInfo.processInfo.arguments.contains("-resetTestDefaults") { UserDefaults.standard.removePersistentDomain(forName: "QuattroUITests") }
+            let testDefaults = UserDefaults(suiteName: "QuattroUITests")!
+            if ProcessInfo.processInfo.arguments.contains("-legacySaved") {
+                let old = [Entry(word: "pan", source: .es)]
+                testDefaults.set(try? JSONEncoder().encode(old), forKey: "favorites")
+                testDefaults.set(try? JSONEncoder().encode(old), forKey: "history")
+            }
+            if ProcessInfo.processInfo.arguments.contains("-legacyUtensils") {
+                let previous = [("刀","04373894-n"), ("叉子","kzhccfd15caddc43b4f3fn"), ("筷子","kzh9d137233af6eae1e3bn")]
+                    .map { word, id -> [String:Any] in
+                        ["entry":["word":word,"source":"zh"], "topics":[word == "刀" ? "objects" : "other"],
+                         "senseID":id,"equivalents":["zh":word],"savedAt":Date().timeIntervalSinceReferenceDate]
+                    }
+                testDefaults.set(try? JSONSerialization.data(withJSONObject:previous),forKey:"journal")
+            }
+            _library = State(initialValue: Library(defaults: testDefaults))
+            return
+        }
+        #endif
+        _library = State(initialValue: Library())
+    }
+    var ui: Lang { library.ui }
+    var body: some Scene {
+        WindowGroup {
+            TabView {
+                Tab(ui.t("查词"), systemImage: "magnifyingglass") { SearchHome() }
+                Tab(ui.t("词迹"), systemImage: "book.closed") { SavedWords() }
+                Tab(ui.t("设置"), systemImage: "slider.horizontal.3") { Settings() }
+            }
+            #if QUATTRO_DAILY_CHECK
+            .task { await verifyDailyNews() }
+            #endif
+            #if QUATTRO_AI_CHECK
+            .task { await Tutor.smokeTest() }
+            #endif
+            .sheet(isPresented: $preparingOffline) {
+                NavigationStack {
+                    OfflineView(autoPrepare: true).toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button(ui.t("完成")) { preparingOffline = false }
+                        }
+                    }
+                }
+            }
+            .environment(library).environment(\.locale, Locale(identifier: ui.voice)).tint(.cobalt).foregroundStyle(Color.ink)
+            .alert(ui.t("无法保存记录"), isPresented: $library.storageIssue) { Button(ui.t("知道了")) {} }
+            .alert(ui.t("无法朗读"), isPresented: $library.audioIssue) {
+                Button(ui.t("知道了")) {}
+            } message: { Text(ui.t("请在系统的辅助功能设置中下载对应语言的声音。")) }
+        }
+    }
+}
+
+struct SearchHome: View {
+    @Environment(Library.self) private var library
+    var ui: Lang { library.ui }
+    @State private var query = ""
+    @State private var source: Lang?
+    @State private var path: [Entry] = []
+    @State private var history = false
+    @State private var lesson: Lesson?
+    @State private var suggestions: [Entry] = []
+    @FocusState private var typing: Bool
+    private func refreshPicks(rotate: Bool = false) {
+        suggestions = WordPicks.select(language: library.dailyLanguage, dictionary: library.dictionary,
+                                       visits: library.visits, history: library.history, excluding: rotate ? suggestions : [])
+    }
+    private func search() {
+        guard !query.cleaned.isEmpty else { return }
+        typing = false
+        path.append(library.dictionary.lookup(query, from: source).entry)
+    }
+    private func open(_ item: Entry) {
+        typing = false
+        history = false
+        lesson = nil
+        path.append(item)
+    }
+    var body: some View {
+        NavigationStack(path: $path) {
+            ScrollView {
+                VStack(spacing: 0) {
+                    HStack(spacing: 9) {
+                        Image("Mark").resizable().frame(width: 34, height: 34)
+                        Text("Quattro").font(.system(size: 34, weight: .bold, design: .serif)).tracking(-1.3)
+                        Spacer()
+                        Button { history = true } label: {
+                            Image(systemName: "clock.arrow.circlepath").font(.system(size: 21, weight: .medium))
+                                .foregroundStyle(Color.ink).frame(width: 44, height: 44)
+                                .background(.white, in: Circle())
+                        }.accessibilityLabel(ui.t("查询历史"))
+                    }.padding(.top, 12).padding(.bottom, 21)
+                    HStack(spacing: 10) {
+                        Image(systemName: "magnifyingglass").font(.title3.weight(.medium)).foregroundStyle(Color.soft)
+                        TextField(ui.t("输入单词或短语"), text: $query)
+                            .textInputAutocapitalization(.never).autocorrectionDisabled()
+                            .submitLabel(.search).onSubmit(search).focused($typing)
+                            .onChange(of: query) { if query.count > 240 { query = String(query.prefix(240)) } }
+                        if query.isEmpty {
+                            VoiceButton(source: $source, order: library.order) { word, lang in
+                                query = word
+                                open(Entry(word: word, source: lang))
+                            }
+                        } else {
+                            Button { query = ""; typing = true } label: {
+                                Image(systemName: "xmark.circle.fill").foregroundStyle(Color.soft)
+                            }.accessibilityLabel(ui.t("清空输入"))
+                        }
+                        Button { query.cleaned.isEmpty ? (typing = true) : search() } label: {
+                            Image(systemName: "arrow.right").font(.system(size: 19, weight: .bold))
+                                .frame(width: 44, height: 44).foregroundStyle(.white).background(Color.cobalt, in: Circle())
+                        }.accessibilityLabel(ui.t("查询"))
+                    }.padding(.leading, 17).padding(.trailing, 9).frame(minHeight: 64)
+                        .panel(22).overlay(RoundedRectangle(cornerRadius: 22).stroke(Color.cobalt.opacity(typing ? 0.6 : 0.10)))
+                    HStack(spacing: 4) {
+                        Menu {
+                            Picker(ui.t("输入语言"), selection: $source) {
+                                Text(ui.t("自动识别")).tag(Lang?.none)
+                                ForEach(library.order) { lang in Text(ui.t(lang.name)).tag(Optional(lang)) }
+                            }
+                        } label: {
+                            HStack(spacing: 5) {
+                                Image(systemName: "globe")
+                                Text(ui.t(source?.name ?? "自动识别"))
+                                Image(systemName: "chevron.down").font(.caption2.weight(.bold))
+                            }.font(.subheadline.weight(.medium)).frame(minHeight: 44)
+                        }.accessibilityLabel(ui.t("输入语言") + " " + ui.t(source?.name ?? "自动识别"))
+                        Spacer()
+                        Text(library.order.filter { $0 != source }.map { $0 == .zh && ui == .zh ? "中" : $0.rawValue.uppercased() }.joined(separator: "  ·  "))
+                            .font(.system(size: 12, weight: .semibold)).foregroundStyle(Color.soft)
+                    }.padding(.horizontal, 6).padding(.bottom, 10)
+                    if typing && !library.history.isEmpty {
+                        heading("最近查询", action: "全部记录", symbol: "clock") { history = true }
+                        WordList(entries: Array(library.history.prefix(5)), open: open)
+                    } else {
+                        DailyCard { lesson = $0 }
+                        heading("精选词汇", action: "换一组", symbol: "arrow.triangle.2.circlepath") {
+                            refreshPicks(rotate: true)
+                        }.padding(.top, 17)
+                        WordList(entries: suggestions, showStats: true, open: open)
+                    }
+                }.padding(.horizontal, 20).padding(.bottom, 22)
+            }
+            .scrollDismissesKeyboard(.immediately)
+            .background(Color.paper.ignoresSafeArea().onTapGesture { typing = false })
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: Entry.self) { ResultView(entry: $0) }
+            .sheet(isPresented: $history) { History(open: open) }
+            .onChange(of: library.dailyLanguage, initial: true) { refreshPicks() }
+            .onChange(of: path) { if path.isEmpty { refreshPicks() } }
+            .onChange(of: library.history) { if path.isEmpty { refreshPicks() } }
+            .sheet(item: $lesson) { LessonView(lesson: $0, open: open) }
+        }
+    }
+    func heading(_ title: String, action: String, symbol: String, perform: @escaping () -> Void) -> some View {
+        HStack {
+            Text(ui.t(title)).font(.title3.bold())
+            Spacer()
+            Button(action: perform) {
+                Label(ui.t(action), systemImage: symbol).font(.subheadline.weight(.medium))
+            }.frame(minHeight: 44)
+        }.padding(.bottom, 4)
+    }
+}
+
+struct History: View {
+    @Environment(Library.self) private var library
+    var ui: Lang { library.ui }
+    @Environment(\.dismiss) private var dismiss
+    @State private var confirm = false
+    let open: (Entry) -> Void
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                WordList(entries: library.history, open: open).padding()
+            }
+            .background(Color.paper)
+            .overlay {
+                if library.history.isEmpty { ContentUnavailableView(ui.t("暂无查询记录"), systemImage: "clock") }
+            }
+            .navigationTitle(ui.t("查询历史")).navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(ui.t("关闭")) { dismiss() } }
+                ToolbarItem(placement: .primaryAction) {
+                    Button(ui.t("清空")) { confirm = true }.disabled(library.history.isEmpty)
+                }
+            }
+            .confirmationDialog(ui.t("清空所有查询时间和次数？收藏会保留。"), isPresented: $confirm, titleVisibility: .visible) {
+                Button(ui.t("清空历史"), role: .destructive) { library.clearHistory() }
+            }
+        }
+    }
+}
+
+struct Settings: View {
+    @Environment(Library.self) private var library
+    var ui: Lang { library.ui }
+    @Environment(\.scenePhase) private var phase
+    @State private var issue = Tutor.issue
+    @State private var showCredits = false
+    @State private var showOffline = false
+    @State private var interests = false
+    private func languageMenu(_ title: String, _ symbol: String, id: String, value: Lang?,
+                              automatic: Bool = false, change: @escaping (Lang?) -> Void) -> some View {
+        Menu {
+            if automatic {
+                Button { change(nil) } label: {
+                    if value == nil { Label(ui.t("跟随界面"), systemImage: "checkmark") }
+                    else { Text(ui.t("跟随界面")) }
+                }
+            }
+            ForEach(Lang.allCases) { option in
+                Button { change(option) } label: {
+                    if option == value { Label(option.native,systemImage:"checkmark") }
+                    else { Text(option.native) }
+                }
+            }
+        } label: {
+            HStack {
+                Label(ui.t(title),systemImage: symbol)
+                Spacer()
+                Text(value?.native ?? ui.t("跟随界面")).foregroundStyle(Color.soft)
+                Image(systemName: "chevron.up.chevron.down").font(.caption)
+            }.frame(minHeight: 40)
+        }.accessibilityIdentifier(id)
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    ForEach(library.order) { lang in
+                        HStack(spacing: 12) {
+                            Badge(lang: lang)
+                            Text(ui.t(lang.name)).fontWeight(.medium)
+                            Spacer()
+                            Text(lang.native).font(.subheadline).foregroundStyle(Color.soft)
+                        }.padding(.vertical, 1)
+                    }.onMove { from, to in library.order.move(fromOffsets: from, toOffset: to) }
+
+                } header: {
+                    Text(ui.t("语言优先级"))
+                } footer: {
+                    Text(ui.t("拖动右侧手柄调整顺序。查词时会跳过输入语言，依次显示另外三种语言。"))
+                }
+                Section {
+                    languageMenu("界面语言", "globe", id: "interface-language", value: ui) {
+                        if let choice = $0 { library.ui = choice }
+                    }
+                }
+                Section {
+                    languageMenu("原句语言", "sun.max.fill", id: "daily-language", value: library.dailyLanguage) {
+                        if let choice = $0 { library.dailyLanguage = choice }
+                    }
+                    languageMenu("讲解和预填问题", "bubble.left.and.text.bubble.right.fill", id: "daily-explanation",
+                                 value: library.dailyExplanation, automatic: true) { library.dailyExplanation = $0 }
+                    Button { interests = true } label: {
+                        HStack {
+                            Label(ui.t("我的兴趣"),systemImage:"heart.circle")
+                            Spacer()
+                            Text("\(library.dailyPlan.selected.count) / \(Interest.allCases.count)")
+                                .foregroundStyle(Color.soft)
+                            Image(systemName:"chevron.right").font(.caption.bold()).foregroundStyle(Color.soft)
+                        }.frame(minHeight:40).contentShape(Rectangle())
+                    }.accessibilityIdentifier("daily-interests")
+                        .sheet(isPresented:$interests) { InterestView(plan: library.dailyPlan) }
+                } header: {
+                    Text(ui.t("每日一句"))
+                } footer: {
+                    Text(ui.t("原句语言也是 AI 的默认学习语言。在对话中可临时更改，AI 会用提问的语言解释。"))
+                }
+                Section {
+                    Button { showOffline = true } label: {
+                        Label(ui.t("离线资源"), systemImage: "arrow.down.circle.fill")
+                    }.accessibilityIdentifier("offline-resources")
+                        .sheet(isPresented: $showOffline) {
+                            NavigationStack {
+                                OfflineView().toolbar {
+                                    ToolbarItem(placement: .confirmationAction) {
+                                        Button(ui.t("完成")) { showOffline = false }
+                                    }
+                                }
+                            }.environment(\.editMode, .constant(.inactive))
+                        }
+                }
+                Section(ui.t("端侧 AI")) {
+                    Label(ui.t("Apple 智能"), systemImage: "sparkles")
+                        .badge(Text(ui.t(issue == nil ? "可用" : "未就绪")).foregroundStyle(Color.soft))
+                    Text(ui.t(issue ?? "打开语言页签后，缺少的讲解、例句和翻译会在本机生成并保存。"))
+                        .font(.subheadline).foregroundStyle(Color.soft)
+                }
+                Section(ui.t("关于 Quattro")) {
+                    Button(ui.t("词典来源与许可")) { showCredits = true }
+                    .sheet(isPresented: $showCredits) {
+                        NavigationStack {
+                        ScrollView {
+                            Text(Bundle.main.url(forResource: "Credits", withExtension: "txt").flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? "")
+                                .font(.footnote).textSelection(.enabled).padding()
+                        }.navigationTitle(ui.t("数据许可")).navigationBarTitleDisplayMode(.inline)
+                        .toolbar { Button(ui.t("完成")) { showCredits = false } }
+                        }
+                    }
+                    Text(ui.t("优先使用离线词典，缺少的译文由系统翻译补齐，首次可能需要下载语言包。查询记录、收藏和讲解仅保存在本机。"))
+                        .font(.subheadline).foregroundStyle(Color.soft)
+                }
+            }.navigationTitle(ui.t("设置")).navigationBarTitleDisplayMode(.inline)
+                .listSectionSpacing(15).scrollContentBackground(.hidden).background(Color.paper)
+
+                .environment(\.editMode, .constant(.active))
+                .onChange(of: phase) { if phase == .active { issue = Tutor.issue } }
+        }
+    }
+}

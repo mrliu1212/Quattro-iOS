@@ -1,0 +1,261 @@
+Quattro Atlas.sqlite · CC BY-SA 4.0
+https://creativecommons.org/licenses/by-sa/4.0/
+English Wiktionary contributors, English, Spanish, Italian and Chinese entries
+https://en.wiktionary.org/wiki/Wiktionary:Copyrights
+Source and contributor history by headword
+https://en.wiktionary.org/wiki/{headword}
+https://en.wiktionary.org/w/index.php?title={headword}&action=history
+Extracted with Wiktextract by Tatu Ylonen and contributors via Kaikki.org
+https://kaikki.org/dictionary/English/
+https://kaikki.org/dictionary/Spanish/
+https://kaikki.org/dictionary/Italian/
+https://kaikki.org/dictionary/Chinese/
+Adaptations include selection, conversion to simplified Chinese, grouping by
+meaning, shortened English glosses and indexing for lookup in both directions
+where translations are provided. Quotations from external works are excluded
+by selecting usage examples. See Tools/build_offline.py and Tools/index_offline.py.
+The adapted database is provided separately under CC BY-SA 4.0 without warranty.
+
+
+Quattro Verbs.sqlite · CC BY-SA 4.0
+https://creativecommons.org/licenses/by-sa/4.0/
+English Wiktionary contributors, Spanish, Italian and English entries
+https://en.wiktionary.org/wiki/Wiktionary:Copyrights
+Source entry and revision history for each lemma
+https://en.wiktionary.org/wiki/{lemma}
+https://en.wiktionary.org/w/index.php?title={lemma}&action=history
+Extracted with Wiktextract by Tatu Ylonen and contributors via Kaikki.org
+https://kaikki.org/dictionary/Spanish/
+https://kaikki.org/dictionary/Italian/
+https://kaikki.org/dictionary/English/
+Quattro changes include selection, normalization, corrections, compound forms,
+comparison to regular patterns, a reverse index, translations from the sources
+credited below and original parallel examples. The adapted database is offered
+separately under CC BY-SA 4.0, without warranty. No endorsement is implied.
+Source and scripts for the adaptation are in Tools.
+
+
+Open Multilingual WordNet 1.4 + Princeton WordNet 3.0
+https://omwn.org/omw1.html
+https://raw.githubusercontent.com/nltk/nltk_data/gh-pages/packages/corpora/omw-1.4.zip
+https://raw.githubusercontent.com/nltk/nltk_data/gh-pages/packages/corpora/wordnet.zip
+Quattro combines, filters, normalizes and indexes selected lemmas and synsets. CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+Contains information from ItalWordNet, made available under the ODC Attribution License https://opendatacommons.org/licenses/by/1-0/
+
+wordnet
+
+Citation for PWN
+
+@book{_Fellbaum:1998,
+  booktitle =    "{WordNet}: An Electronic Lexical Database",
+  address =  "Cambridge, MA",
+  editor =   "Fellbaum, Christiane",
+  publisher =    "MIT Press",
+  year =     1998,
+}
+
+
+WordNet Release 3.0
+
+This software and database is being provided to you, the LICENSEE, by
+Princeton University under the following license.  By obtaining, using
+and/or copying this software and database, you agree that you have
+read, understood, and will comply with these terms and conditions.:
+
+Permission to use, copy, modify and distribute this software and
+database and its documentation for any purpose and without fee or
+royalty is hereby granted, provided that you agree to comply with
+the following copyright notice and statements, including the disclaimer,
+and that the same appear on ALL copies of the software, database and
+documentation, including modifications that you make for internal
+use or for distribution.
+
+WordNet 3.0 Copyright 2006 by Princeton University.  All rights reserved.
+
+THIS SOFTWARE AND DATABASE IS PROVIDED "AS IS" AND PRINCETON
+UNIVERSITY MAKES NO REPRESENTATIONS OR WARRANTIES, EXPRESS OR
+IMPLIED.  BY WAY OF EXAMPLE, BUT NOT LIMITATION, PRINCETON
+UNIVERSITY MAKES NO REPRESENTATIONS OR WARRANTIES OF MERCHANT-
+ABILITY OR FITNESS FOR ANY PARTICULAR PURPOSE OR THAT THE USE
+OF THE LICENSED SOFTWARE, DATABASE OR DOCUMENTATION WILL NOT
+INFRINGE ANY THIRD PARTY PATENTS, COPYRIGHTS, TRADEMARKS OR
+OTHER RIGHTS.
+
+The name of Princeton University or Princeton may not be used in
+advertising or publicity pertaining to distribution of the software
+and/or database.  Title to copyright in this software, database and
+any associated documentation shall at all times remain with
+Princeton University and LICENSEE agrees to preserve same.
+
+
+omw-1.4/ita
+
+Citation for itaWN
+
+@InProceedings{Pianta:Bentivogli:Girardi:2002,
+  author =   "Emanuele Pianta and Luisa Bentivogli and Christian
+                  Girardi",
+  title =    "MultiWordNet: Developing an Aligned Multilingual
+                  Database",
+  booktitle =    "In Proceedings of the First International Conference
+                  on Global WordNet",
+  pages =    "293-302",
+  year =     2002,
+  address =  "Mysore, India"
+}
+
+
+
+MultiWordNet is licensed under a Creative Commons Attribution 3.0
+Unported License.
+
+The currently available release is MultiWordNet 1.5.0. It includes
+information about 58,000 Italian word senses, 41,500 lemmas and 32,700
+synsets (in correspondence with the English equivalents). It also
+includes a labelling of all WordNet 1.6 synsets with domain labels
+(see WordNet Domains for details).
+
+MultiWordNet data are provided as a dump of a MySQL database, together
+with Java API if required. From the next release, an html-based
+interface using Apache/php/MySQL will also be available.  For a
+detailed description of the distribution data format click HERE.
+
+Please fill the request form with your data (they will be maintained
+in a database at FBK). It is important for us to have feedback on
+research involving MultiWordNet: we kindly ask you to provide us with
+information and comments about how MultiWordNet is used.
+
+Publications or presentations containing research results obtained
+through the use of MultiWordNet should cite the following reference:
+
+    Emanuele Pianta, Luisa Bentivogli and Christian
+    Girardi. MultiWordNet: Developing and Aligned Multilingual
+    Database. In Proceedings of the First International Conference on
+    Global WordNet, Mysore, India, January 21-25, 2002, pp. 293-302.
+
+For more information about MultiWordNet please contact the following persons:
+Manuela Speranza : mansperafbk.eu
+Bernardo Magnini : magninifbk.eu
+Christian Girardi : cgirardifbk.eu
+
+
+[taken from: http://multiwordnet.fbk.eu/english/licence.php]
+
+
+omw-1.4/iwn
+
+@InProceedings{Toral:Bracale:Monachini:Soria:2010,
+  author =   {Antonio Toral and Stefania Bracale and Monica
+                  Monachini and Claudia Soria},
+  title =    {Rejuvenating the Italian WordNet: upgrading,
+                  standardising, extending},
+  booktitle =    {Proceedings of the 5th International Conference of
+                  the Global WordNet Association (GWC-2010) },
+  year =     2010,
+  address =  {Mumbai}
+}
+
+
+Author  Roberto Bartolini
+Maintainer  Roberto Bartolini
+Last updated    May 22, 2015
+License     Open Data Commons Attribution License
+http://www.opendefinition.org/licenses/odc-by
+
+
+omw-1.4/cow
+
+Citation for cowWN
+
+@inproceedings{Wang:Bond:2013,
+  title =    {Building the Chinese Open Wordnet (COW): Starting from Core Synsets},
+  author =   {Wang, Shan and Bond, Francis},
+  booktitle =    {Sixth International Joint Conference on Natural Language Processing},
+  year =    {2013}
+  pages =    {10-18}
+}
+
+
+
+Copyright: 2013, 2014 Francis Bond, Shan Wang
+
+Chinese Open WordNet
+
+This software and database is being provided to you, the LICENSEE
+under the following license.  By obtaining, using and/or copying this
+software and database, you agree that you have read, understood, and
+will comply with these terms and conditions:
+
+  Permission to use, copy, modify and distribute this software and
+  database and its documentation for any purpose and without fee or
+  royalty is hereby granted, provided that you agree to comply with
+  the following copyright notice and statements, including the
+  disclaimer, and that the same appear on ALL copies of the software,
+  database and documentation, including modifications that you make
+  for internal use or for distribution.
+
+Chinese Open Wordnet Copyright 2013,2014 by Francis Bond and Shan
+Wang.  All rights reserved.
+
+THIS SOFTWARE AND DATABASE IS PROVIDED "AS IS" AND WE MAKE NO
+REPRESENTATIONS OR WARRANTIES, EXPRESS OR IMPLIED.  BY WAY OF EXAMPLE,
+BUT NOT LIMITATION, WE MAKE NO REPRESENTATIONS OR WARRANTIES OF
+MERCHANTABILITY OR FITNESS FOR ANY PARTICULAR PURPOSE OR THAT THE USE
+OF THE LICENSED SOFTWARE, DATABASE OR DOCUMENTATION WILL NOT INFRINGE
+ANY THIRD PARTY PATENTS, COPYRIGHTS, TRADEMARKS OR OTHER RIGHTS.
+
+Title to copyright in this software, database and any associated
+documentation shall at all times remain with the copyright holders and
+LICENSEE agrees to preserve same.
+
+
+omw-1.4/mcr
+
+Citation for mcrWN
+
+@InProceedings{Gonzalez-Agirre:Laparra:Rigau:2012,
+  author =   "Aitor Gonzalez-Agirre and Egoitz Laparra and German
+                  Rigau",
+  title =    "Multilingual Central Repository version 3.0:
+                  upgrading a very large lexical knowledge base",
+  booktitle =    "Proceedings of the 6th Global WordNet Conference
+                  (GWC 2012)",
+  year =     2012,
+  address =  "Matsue",
+}
+
+Especially for Basque
+
+
+@Article{Pociello:Agirre:Aldezabal:2011,
+  author =   "Pociello, Elisabete and Agirre, Eneko and Aldezabal,
+                  Izaskun",
+  title =    "Methodology and construction of the {Basque}
+                  WordNet",
+  journal =  "Language Resources and Evaluation",
+  year =     2011,
+  volume =   45,
+  number =   2,
+  pages =    "121-142"
+}
+
+
+
+          ------------------------------------------
+              Multilingual Central Respository (MCR) 3.0
+              ------------------------------------------
+
+  The contents of this package are distributed under different open licenses.
+If you want to redistribute this software, part of it, or derived works based
+on it or on any of its parts, make sure you are doing so under the terms stated
+in the license applying to each of the involved modules.
+
+  The licenses applying to the modules contained in MCR are the following:
+
+ 1.- English WordNet synset and relation data, contained in folder engWN/ are
+     distributed under the original WordNet license. You can find it at
+     http://wordnet.princeton.edu/wordnet/license
+
+ 2.- All other data in this package are distributed under Attribution 3.0 Unported
+     (CC BY 3.0) license. You can find it at
+     http://creativecommons.org/licenses/by/3.0/

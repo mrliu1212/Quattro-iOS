@@ -1,0 +1,56 @@
+# Offline data
+
+All three archives are ordinary Git files. The app can be built from a clone or GitHub’s source ZIP. There is no separate download service or Git LFS step. [The build script](../Scripts/restore-data.sh) unpacks them into the app bundle, then checks the uncompressed bytes against [SHA256SUMS](SHA256SUMS).
+
+| File | Role | Attribution |
+| --- | --- | --- |
+| `Lexicon.sqlite.gz` | Core senses, translations, examples and topic labels | Princeton WordNet, Open Multilingual WordNet, selected language modules and original additions |
+| `Atlas.sqlite.gz` | Additional multilingual lookup keys and meanings | English Wiktionary contributors, extracted via Wiktextract and Kaikki |
+| `Verbs.sqlite.gz` | Verb tables, reverse lookup, marked changes and multilingual examples | English Wiktionary contributors via Kaikki, WordNet equivalents and original examples |
+
+## Distribution
+
+The MIT license for the original app code and documentation does not replace third-party database terms. Keep [Credits.txt](../Quattro/Credits.txt) with redistributed data. It includes notices, contributor history links, source details and modifications.
+
+- The adapted **Atlas** and **Verbs** databases are provided separately under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Quattro filters, normalizes and indexes selected data. Atlas groups senses and converts selected Chinese strings. Verbs adds generated forms, change markers and a reverse index. See [Wiktionary terms](https://en.wiktionary.org/wiki/Wiktionary:Copyrights) and [Kaikki data](https://kaikki.org/dictionary/rawdata.html).
+- **Lexicon** combines data from [Princeton WordNet](https://wordnet.princeton.edu/license-and-commercial-use) and [Open Multilingual WordNet](https://omwn.org/omw1.html). The source modules carry different terms, including WordNet and Chinese Open Wordnet notices, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) and [ODC Attribution](https://opendatacommons.org/licenses/by/1-0/). Refer to the detailed notices for each component.
+- Live RSS items belong to their publishers. The repository includes scripted demo material for tests, not a downloaded news archive. No user's activity database is part of this directory.
+
+## Inspect without rebuilding
+
+From the repository root, run the commands below. The destination is disposable and must be separate from any database being edited.
+
+```sh
+sh Scripts/restore-data.sh .build/inspect
+sqlite3 -readonly .build/inspect/Verbs.sqlite 'SELECT lang, count(*) FROM verbs GROUP BY lang'
+sqlite3 -readonly .build/inspect/Verbs.sqlite "SELECT lang, lemma FROM surface WHERE word='fui'"
+python3 -B Tests/check_verbs.py .build/inspect/Verbs.sqlite
+```
+
+The count of reverse index records includes multiple interpretations of a spelling. It is not a count of unique words. Coverage differs across terms and languages.
+
+## Optional rebuild from upstream
+
+For data maintainers only. Use macOS with Python 3 and system ICU. Start on a dedicated branch with enough space for full upstream dumps. These commands write local SQLite files in `Quattro/` and can update `Credits.txt`. Run them in a separate checkout if you have local data edits. Ordinary app builds use the packed copies in `Data/`.
+
+```sh
+mkdir -p .build/upstream
+python3 -B Tools/build_dictionary.py .build/upstream
+python3 -B Tools/extract_verbs.py .build/upstream
+python3 -B Tools/build_verbs.py .build/upstream
+python3 -B Tests/check_verbs.py
+python3 -B Tools/build_offline.py .build/upstream
+python3 -B Tools/index_offline.py .build/upstream
+```
+
+The upstream files can change. If a pinned hash fails, review the new source, license and schema before updating the hash. Preserve curated sense identifiers and the order of `Tools/common.txt`. Append new entries instead of renumbering existing ones. Table and example generation lives in `Tools/build_verbs.py`, `Tools/verb_examples.py` and `Tools/verb_practice.py`.
+
+After inspecting the local databases, repackage them and run the offline suite.
+
+```sh
+bash Scripts/pack-data.sh
+bash Scripts/check.sh
+git diff --stat -- Data Quattro/Credits.txt
+```
+
+The script checks database integrity and stages compressed files in a temporary directory before replacing the packaged copies. Review the data diff and notices before committing.

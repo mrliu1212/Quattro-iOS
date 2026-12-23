@@ -1,0 +1,62 @@
+# The first English lemma identifies one curated sense. Each row contains scene and aligned example translations.
+@appointment|看诊、办事
+看诊|我想预约看牙。|I'd like to make an appointment with the dentist.|Vorrei prendere un appuntamento con il dentista.|Quisiera pedir cita con el dentista.
+到店|我约了下午三点。|I have an appointment at three this afternoon.|Ho un appuntamento oggi alle tre del pomeriggio.|Tengo cita hoy a las tres de la tarde.
+改期|我可以把预约改到周五吗？|Could I move my appointment to Friday?|Posso spostare l’appuntamento a venerdì?|¿Puedo cambiar mi cita al viernes?
+取消|我得取消明天的预约。|I need to cancel my appointment for tomorrow.|Devo cancellare l’appuntamento di domani.|Tengo que cancelar mi cita de mañana.
+办事|没有预约也可以进去吗？|Can I go in without an appointment?|Posso entrare senza appuntamento?|¿Puedo entrar sin cita?
+@make an appointment|约时间
+打电话|我想预约明天的时间。|I'd like to make an appointment for tomorrow.|Vorrei prendere un appuntamento per domani.|Quisiera pedir cita para mañana.
+线上办理|我可以在线预约吗？|Can I make an appointment online?|Posso prendere un appuntamento online?|¿Puedo pedir cita por internet?
+咨询|需要先预约吗？|Do I need to make an appointment first?|Devo prima prendere un appuntamento?|¿Tengo que pedir cita primero?
+看诊|我需要预约看眼科医生。|I need to make an appointment with the eye doctor.|Devo prendere un appuntamento con l’oculista.|Necesito pedir cita con el oftalmólogo.
+到店|我可以在这里预约吗？|Can I make an appointment here?|Posso prendere un appuntamento qui?|¿Puedo pedir cita aquí?
+@reserve|餐厅、座位
+餐厅|我想预订一张两人桌。|I'd like to reserve a table for two.|Vorrei prenotare un tavolo per due.|Quisiera reservar una mesa para dos.
+酒店|可以只订一晚的房间吗？|Can I reserve a room for just one night?|Posso prenotare una camera per una sola notte?|¿Puedo reservar una habitación para una sola noche?
+出行|我们最好提前订座。|We should reserve our seats in advance.|È meglio prenotare i posti in anticipo.|Es mejor reservar los asientos con antelación.
+订票|我想预订两张票。|I want to reserve two tickets.|Vorrei prenotare due biglietti.|Quiero reservar dos entradas.
+在线|你可以在网上预订。|You can reserve online.|Puoi prenotare online.|Puedes reservar por internet.
+@reservation|预订记录
+到店|我用李这个姓订了位。|I have a reservation under Li.|Ho una prenotazione a nome di Li.|Tengo una reserva a nombre de Li.
+确认|可以帮我确认一下预订吗？|Could you confirm my reservation?|Può confermare la mia prenotazione?|¿Podría confirmar mi reserva?
+取消|我想取消预订。|I'd like to cancel my reservation.|Vorrei cancellare la mia prenotazione.|Quisiera cancelar mi reserva.
+查询|这是我的预订编号。|Here is my reservation number.|Ecco il mio numero di prenotazione.|Este es mi número de reserva.
+酒店|我想修改预订。|I’d like to change my reservation.|Vorrei modificare la mia prenotazione.|Quisiera modificar mi reserva.
+@water|饮用水
+用餐|可以给我一杯水吗？|Could I have a glass of water?|Posso avere un bicchiere d’acqua?|¿Me trae un vaso de agua?
+旅行|这里的自来水能喝吗？|Is the tap water safe to drink here?|Qui si può bere l’acqua del rubinetto?|¿Se puede beber el agua del grifo aquí?
+日常|别忘了带瓶水。|Don't forget to bring a bottle of water.|Non dimenticare di portare una bottiglia d’acqua.|No te olvides de llevar una botella de agua.
+运动|运动后多喝水。|Drink plenty of water after exercise.|Bevi molta acqua dopo lo sport.|Bebe mucha agua después de hacer ejercicio.
+点餐|您想要气泡水还是无气水？|Would you like sparkling or still water?|Preferisce acqua frizzante o naturale?|¿Prefiere agua con gas o sin gas?
+@understand|理解、听懂
+请人重复|我没听懂，能再说一遍吗？|I don't understand. Could you say that again?|Non ho capito. Puoi ripetere?|No entiendo. ¿Puedes repetirlo?
+沟通|我明白你的意思了。|Now I understand what you mean.|Ora capisco cosa vuoi dire.|Ahora entiendo lo que quieres decir.
+安慰|我理解你的感受。|I understand how you feel.|Capisco come ti senti.|Entiendo cómo te sientes.
+阅读|这个词我不理解。|I don’t understand this word.|Non capisco questa parola.|No entiendo esta palabra.
+工作|理解这个问题很重要。|It’s important to understand the problem.|È importante capire il problema.|Es importante entender el problema.
+@sunset|傍晚
+海边|我们去海边看日落吧。|Let's watch the sunset by the sea.|Andiamo a vedere il tramonto al mare.|Vamos a ver el atardecer junto al mar.
+约时间|我们日落时见。|Let's meet at sunset.|Vediamoci al tramonto.|Nos vemos al atardecer.
+拍照|我拍了一张日落的照片。|I took a photo of the sunset.|Ho fatto una foto al tramonto.|Saqué una foto del atardecer.
+旅行|这里的日落很美。|The sunset is beautiful here.|Qui il tramonto è bellissimo.|El atardecer aquí es precioso.
+海边|我们常在日落时散步。|We often walk at sunset.|Passeggiamo spesso al tramonto.|Solemos pasear al atardecer.
+@library|借阅
+借书|我从图书馆借了两本书。|I borrowed two books from the library.|Ho preso in prestito due libri in biblioteca.|Saqué dos libros de la biblioteca.
+问路|图书馆在哪里？|Where is the library?|Dov’è la biblioteca?|¿Dónde está la biblioteca?
+学习|我们去图书馆学习吧。|Let's study at the library.|Andiamo a studiare in biblioteca.|Vamos a estudiar a la biblioteca.
+时间|图书馆周日开门吗？|Is the library open on Sundays?|La biblioteca è aperta la domenica?|¿Abre la biblioteca los domingos?
+还书|我得把书还到图书馆。|I have to return the book to the library.|Devo restituire il libro alla biblioteca.|Tengo que devolver el libro a la biblioteca.
+@ornamental fish|养鱼
+爱好|我养了一条观赏鱼。|I keep an ornamental fish.|Ho un pesce ornamentale.|Tengo un pez ornamental.
+选购|这种观赏鱼容易养吗？|Is this type of ornamental fish easy to care for?|È facile prendersi cura di questo tipo di pesce ornamentale?|¿Es fácil cuidar este tipo de pez ornamental?
+颜色|这条观赏鱼的颜色很鲜艳。|This ornamental fish has vivid colors.|Questo pesce ornamentale ha colori vivaci.|Este pez ornamental tiene colores vivos.
+环境|这种观赏鱼生活在淡水里。|This ornamental fish lives in fresh water.|Questo pesce ornamentale vive in acqua dolce.|Este pez ornamental vive en agua dulce.
+咨询|这种观赏鱼需要多大的鱼缸？|How big a tank does this ornamental fish need?|Quanto deve essere grande l’acquario per questo pesce ornamentale?|¿Qué tamaño de acuario necesita este pez ornamental?
+@garbage|生活垃圾
+>es|basura 是阴性名词，通常用单数 la basura。sacar la basura 是把垃圾拿出去，tirar algo a la basura 是把某样东西扔掉。注意后者要用 a。
+家务|你出去的时候能顺便把垃圾带出去吗？|Can you take out the garbage on your way out?|Puoi portare fuori la spazzatura quando esci?|¿Puedes sacar la basura cuando salgas?
+寻找|我不小心把钥匙扔进垃圾桶了。|I accidentally threw my keys in the garbage.|Ho buttato per sbaglio le chiavi nella spazzatura.|Tiré las llaves a la basura sin querer.
+时间|这里几点收垃圾？|What time do they collect the garbage here?|A che ora raccolgono la spazzatura qui?|¿A qué hora recogen la basura aquí?
+购物|我们没有垃圾袋了。|We're out of garbage bags.|Abbiamo finito i sacchetti della spazzatura.|Nos hemos quedado sin bolsas de basura.
+环保|请别把垃圾留在海滩上。|Please don't leave garbage on the beach.|Per favore, non lasciare la spazzatura in spiaggia.|Por favor, no dejes basura en la playa.

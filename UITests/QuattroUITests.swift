@@ -1,0 +1,961 @@
+import XCTest
+
+final class QuattroUITests: XCTestCase {
+    let app = XCUIApplication()
+    private func openJournal() {
+        let tab = app.tabBars.buttons["词迹"]
+        XCTAssertTrue(tab.wait(for: \.isHittable, toEqual: true, timeout: 10))
+        tab.tap()
+        // The tab bar can appear before the launch transition has settled.
+        if !tab.wait(for: \.isSelected, toEqual: true, timeout: 3) { tab.tap() }
+        XCTAssertTrue(app.buttons["by-topic"].waitForExistence(timeout: 8))
+    }
+
+    func capture(_ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+    func testAppointment() {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting", "-resetTestDefaults"]
+        app.launch()
+        let field = app.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 12))
+        field.tap()
+        field.typeText("appointment")
+        app.buttons["查询"].tap()
+        XCTAssertTrue(app.buttons["sense-1"].waitForExistence(timeout: 5))
+        app.buttons["sense-1"].tap()
+        app.buttons["预约"].tap()
+        XCTAssertTrue(app.buttons["sense-3"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["sense-picker"].exists)
+        XCTAssertTrue(app.buttons["filter-all"].isSelected)
+        capture("Meanings")
+        XCTAssertTrue(app.buttons["appointment"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["我想预约看牙。"].exists)
+        XCTAssertFalse(app.staticTexts["我可以把预约改到周五吗？"].exists)
+        capture("Appointment")
+        app.buttons["expand-examples"].tap()
+        XCTAssertTrue(app.staticTexts["我可以把预约改到周五吗？"].waitForExistence(timeout: 4))
+        XCTAssertTrue(app.staticTexts["没有预约也可以进去吗？"].exists)
+        app.buttons["expand-examples"].tap()
+        app.buttons["target-it"].tap()
+        XCTAssertTrue(app.buttons["appuntamento"].waitForExistence(timeout: 4))
+        XCTAssertTrue(app.staticTexts["Vorrei prendere un appuntamento con il dentista."].exists)
+        app.buttons["target-es"].tap()
+        XCTAssertTrue(app.buttons["cita"].waitForExistence(timeout: 4))
+        XCTAssertFalse(app.buttons["appointment"].exists)
+        XCTAssertTrue(app.staticTexts["Quisiera pedir cita con el dentista."].exists)
+        capture("Spanish")
+        app.buttons["sense-3"].tap()
+        XCTAssertTrue(app.buttons["filter-3"].isSelected)
+        XCTAssertTrue(app.buttons["reservar"].waitForExistence(timeout: 4))
+        XCTAssertTrue(app.staticTexts["Quisiera reservar una mesa para dos."].exists)
+        XCTAssertFalse(app.staticTexts["Quisiera pedir cita con el dentista."].exists)
+        capture("SenseExamples")
+        app.buttons["expand-examples-3"].tap()
+        app.buttons["filter-all"].tap()
+        XCTAssertTrue(app.buttons["filter-all"].isSelected)
+        XCTAssertTrue(app.staticTexts["Quisiera pedir cita con el dentista."].waitForExistence(timeout:4))
+    }
+    func testSpanishAndChat() {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting", "-resetTestDefaults"]
+        app.launch()
+        search("cita")
+        app.buttons["sense-1"].tap()
+        XCTAssertTrue(app.buttons["预约"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["target-en"].wait(for: \.isHittable, toEqual: true, timeout: 5))
+        app.buttons["target-en"].tap()
+        XCTAssertTrue(app.buttons["appointment"].waitForExistence(timeout: 5))
+        let original = app.staticTexts["Quisiera pedir cita con el dentista."]
+        XCTAssertTrue(original.exists)
+        XCTAssertTrue(app.staticTexts["I'd like to make an appointment with the dentist."].exists)
+        capture("SpanishToEnglish")
+        app.buttons["target-it"].tap()
+        XCTAssertTrue(original.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Vorrei prendere un appuntamento con il dentista."].exists)
+        capture("SpanishToItalian")
+        app.buttons["ask-word"].tap()
+        XCTAssertTrue(app.buttons["send"].waitForExistence(timeout: 5))
+        XCTAssertTrue((app.descendants(matching: .any)["prompt"].firstMatch.value as? String ?? "").contains("Come si usa"))
+        capture("Chat")
+    }
+    func testInterfaceAndDaily() {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting","-resetTestDefaults"]
+        app.launch()
+        app.tabBars.buttons["设置"].tap()
+        app.buttons["interface-language"].tap()
+        app.buttons["English"].tap()
+        XCTAssertTrue(app.tabBars.buttons["Search"].waitForExistence(timeout: 4))
+        app.buttons["daily-language"].tap()
+        app.buttons["Italiano"].tap()
+        capture("Language")
+        app.tabBars.buttons["Search"].tap()
+        XCTAssertTrue(app.buttons["Explore"].waitForExistence(timeout: 6))
+        XCTAssertEqual(app.staticTexts["daily-source"].label, "IT")
+        capture("EnglishHome")
+        app.buttons["Explore"].tap()
+        XCTAssertTrue(app.buttons["daily-compare"].waitForExistence(timeout: 4))
+        XCTAssertTrue(app.staticTexts["Usage tip"].exists)
+        XCTAssertTrue(app.buttons["send"].waitForExistence(timeout: 5))
+        XCTAssertTrue((app.descendants(matching: .any)["prompt"].firstMatch.value as? String ?? "").contains("When can I"))
+        XCTAssertTrue(app.buttons["study-language"].label.contains("Italiano"))
+        capture("DailyChat")
+        app.buttons["Quiz me"].tap()
+        XCTAssertTrue((app.descendants(matching: .any)["prompt"].firstMatch.value as? String ?? "").contains("fill-in-the-blank"))
+        capture("DailyPrompt")
+        app.terminate()
+        app.launchArguments = ["-uiTesting"]
+        app.launch()
+        XCTAssertTrue(app.tabBars.buttons["Settings"].waitForExistence(timeout: 6))
+        XCTAssertEqual(app.staticTexts["daily-source"].label, "IT")
+        let settings = app.tabBars.buttons["Settings"]
+        XCTAssertTrue(settings.wait(for: \.isHittable, toEqual: true, timeout: 5))
+        settings.tap()
+        if !settings.wait(for: \.isSelected, toEqual: true, timeout: 3) { settings.tap() }
+        XCTAssertTrue(app.buttons["daily-explanation"].waitForExistence(timeout: 5))
+        app.buttons["daily-explanation"].tap()
+        XCTAssertTrue(app.buttons["Español"].waitForExistence(timeout: 5))
+        app.buttons["Español"].tap()
+        app.tabBars.buttons["Search"].tap()
+        app.buttons["Explore"].tap()
+        XCTAssertTrue(app.buttons["send"].waitForExistence(timeout: 5))
+        XCTAssertTrue((app.descendants(matching: .any)["prompt"].firstMatch.value as? String ?? "").contains("Cuándo puedo"))
+        XCTAssertTrue(app.buttons["study-language"].label.contains("Italiano"))
+        app.buttons["Done"].firstMatch.tap()
+        search("decir")
+        XCTAssertTrue(app.buttons["ask-word"].wait(for: \.isHittable, toEqual: true, timeout: 5))
+        app.buttons["ask-word"].tap()
+        XCTAssertTrue(app.buttons["study-language"].waitForExistence(timeout: 6))
+        XCTAssertTrue(app.buttons["study-language"].label.contains("Italiano"))
+        capture("DailyStudy")
+    }
+    func testBasura() {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting", "-resetTestDefaults"]
+        app.launch()
+        let field = app.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 12))
+        field.tap()
+        if !app.keyboards.firstMatch.waitForExistence(timeout: 3) { field.tap() }
+        field.typeText("basura")
+        app.buttons["查询"].tap()
+        for (code, term, first, fifth) in [
+            ("zh","垃圾","你出去的时候能顺便把垃圾带出去吗？","请别把垃圾留在海滩上。"),
+            ("en","garbage","Can you take out the garbage on your way out?","Please don't leave garbage on the beach."),
+            ("it","spazzatura","Puoi portare fuori la spazzatura quando esci?","Per favore, non lasciare la spazzatura in spiaggia.")
+        ] {
+            if code != "zh" {
+                XCTAssertTrue(app.buttons["word-top"].waitForExistence(timeout:4))
+                app.buttons["word-top"].tap()
+            }
+            app.buttons["target-" + code].tap()
+            app.buttons["sense-1"].tap()
+            XCTAssertTrue(app.buttons[term].waitForExistence(timeout: 4))
+            XCTAssertTrue(app.staticTexts["¿Puedes sacar la basura cuando salgas?"].exists)
+            XCTAssertTrue(app.staticTexts[first].exists)
+            XCTAssertFalse(app.staticTexts[fifth].exists)
+            if code == "zh" { capture("Basura") }
+            app.buttons["expand-examples"].tap()
+            XCTAssertTrue(app.staticTexts[fifth].waitForExistence(timeout: 3))
+            XCTAssertFalse(app.buttons["重试"].exists)
+            app.buttons["expand-examples"].tap()
+        }
+    }
+    #if targetEnvironment(simulator)
+    func testOfflineExplanation() {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting", "-resetTestDefaults"]
+        app.launch()
+        let field = app.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 12))
+        field.tap()
+        if !app.keyboards.firstMatch.waitForExistence(timeout: 3) { field.tap() }
+        field.typeText("basura")
+        app.buttons["查询"].tap()
+        XCTAssertTrue(app.buttons["垃圾"].waitForExistence(timeout: 5))
+        app.buttons["ask-word"].tap()
+        XCTAssertTrue(app.buttons["send"].waitForExistence(timeout: 5))
+        app.buttons["send"].tap()
+        XCTAssertTrue(app.staticTexts["离线词典讲解"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "tirar algo a la basura")).firstMatch.exists)
+        capture("Offline")
+    }
+    private func closePractice() {
+        let done = app.navigationBars.buttons["完成"].firstMatch
+        XCTAssertTrue(done.waitForExistence(timeout: 5))
+        done.tap()
+        if !app.buttons["send"].waitForNonExistence(timeout: 3), done.isHittable { done.tap() }
+        XCTAssertTrue(app.buttons["send"].waitForNonExistence(timeout: 6))
+        XCTAssertTrue(app.buttons["ask-word"].wait(for: \.isHittable, toEqual: true, timeout: 7))
+    }
+    func testMemory() {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting", "-resetTestDefaults"]
+        app.launch()
+        let field = app.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 12))
+        field.tap()
+        if !app.keyboards.firstMatch.waitForExistence(timeout: 3) { field.tap() }
+        field.typeText("basura")
+        app.buttons["查询"].tap()
+        XCTAssertTrue(app.buttons["垃圾"].waitForExistence(timeout: 6))
+        app.buttons["ask-word"].tap()
+        XCTAssertTrue(app.buttons["send"].waitForExistence(timeout: 5))
+        app.buttons["send"].tap()
+        XCTAssertTrue(app.staticTexts["离线词典讲解"].waitForExistence(timeout: 5))
+        closePractice()
+        app.buttons["ask-word"].tap()
+        let old = app.staticTexts["之前的对话 · 左滑折叠，右滑展开"]
+        XCTAssertTrue(old.waitForExistence(timeout: 6))
+        capture("Memory")
+        let answer = app.staticTexts["离线词典讲解"]
+        app.buttons["collapse-1"].tap()
+        XCTAssertTrue(app.buttons["collapsed-1"].waitForExistence(timeout: 5))
+        // A fresh launch must restore the folded row from SQLite.
+        app.terminate()
+        app.launchArguments = ["-uiTesting"]
+        app.launch()
+        XCTAssertTrue(field.waitForExistence(timeout: 12))
+        field.tap()
+        if !app.keyboards.firstMatch.waitForExistence(timeout: 3) { field.tap() }
+        field.typeText("basura")
+        app.buttons["查询"].tap()
+        XCTAssertTrue(app.buttons["垃圾"].waitForExistence(timeout: 6))
+        app.buttons["ask-word"].tap()
+        XCTAssertTrue(app.buttons["send"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["collapsed-1"].waitForExistence(timeout: 5))
+        capture("Folded")
+        app.buttons["collapsed-1"].swipeRight()
+        if app.buttons["unfold-turn"].waitForExistence(timeout: 1) { app.buttons["unfold-turn"].tap() }
+        XCTAssertTrue(answer.waitForExistence(timeout: 5))
+        let cell = app.cells.containing(.button, identifier: "collapse-1").firstMatch
+        cell.swipeLeft()
+        if app.buttons["fold-turn"].waitForExistence(timeout: 1) { app.buttons["fold-turn"].tap() }
+        XCTAssertTrue(app.buttons["collapsed-1"].waitForExistence(timeout: 5))
+        app.buttons["collapsed-1"].tap()
+        XCTAssertTrue(answer.waitForExistence(timeout: 5))
+    }
+    func testThreadLayout() {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting", "-resetTestDefaults", "-previewThread"]
+        app.launch()
+        app.tabBars.buttons["设置"].tap()
+        app.buttons["daily-language"].tap()
+        app.buttons["Italiano"].tap()
+        app.tabBars.buttons["查词"].tap()
+        for _ in 0..<7 where app.staticTexts["daily-line"].label != "Buon viaggio!" {
+            app.buttons["换一句"].tap()
+        }
+        XCTAssertEqual(app.staticTexts["daily-line"].label, "Buon viaggio!")
+        app.buttons["open-daily"].tap()
+        XCTAssertTrue(app.buttons["send"].waitForExistence(timeout: 5))
+        app.swipeUp()
+        XCTAssertTrue(app.staticTexts["如果是去上班呢？"].exists)
+        capture("Thread")
+    }
+    #endif
+    func testChangeSource() {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting", "-resetTestDefaults"]
+        app.launch()
+        let field = app.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 12))
+        field.tap()
+        field.typeText("latte")
+        app.buttons["查询"].tap()
+        XCTAssertTrue(app.buttons["牛奶"].waitForExistence(timeout: 5))
+        app.buttons["英语"].tap()
+        XCTAssertTrue(app.buttons["拿铁"].waitForExistence(timeout: 5))
+        app.buttons["拿铁"].tap()
+        app.buttons["target-it"].tap()
+        XCTAssertTrue(app.buttons["caffè latte"].waitForExistence(timeout: 5))
+        #if targetEnvironment(simulator)
+        app.buttons["ask-word"].tap()
+        XCTAssertTrue(app.buttons["send"].waitForExistence(timeout: 5))
+        app.buttons["send"].tap()
+        XCTAssertTrue(app.staticTexts["请在支持 Apple 智能的真机上使用。"].waitForExistence(timeout: 5))
+        #endif
+    }
+    #if targetEnvironment(simulator)
+    func testLegacy() {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting", "-resetTestDefaults", "-legacySaved"]
+        app.launch()
+        openJournal()
+        XCTAssertTrue(app.staticTexts["日期未知"].waitForExistence(timeout: 5))
+        let cell = app.buttons["timeline-es:pan"]
+        XCTAssertTrue(cell.waitForExistence(timeout: 5))
+        XCTAssertTrue(cell.label.contains("× 0"))
+        app.buttons["by-topic"].tap()
+        XCTAssertTrue(app.buttons["topic-food"].waitForExistence(timeout: 5))
+        app.terminate()
+        app.launchArguments = ["-uiTesting"]
+        app.launch()
+        openJournal()
+        XCTAssertTrue(cell.waitForExistence(timeout: 5))
+    }
+
+    func testJournal() {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting", "-resetTestDefaults", "-journalSample"]
+        app.launch()
+        openJournal()
+        let today = Calendar.current.component(.day, from: Date())
+        let cell = app.buttons["journal-day-\(today)"]
+        XCTAssertTrue(cell.waitForExistence(timeout: 6))
+        capture("Journal")
+        cell.tap()
+        let visits = app.buttons["timeline-es:pan"]
+        XCTAssertTrue(visits.waitForExistence(timeout: 5))
+        XCTAssertTrue(visits.label.contains("5"))
+        visits.tap()
+        XCTAssertTrue(app.staticTexts["visit-total"].waitForExistence(timeout: 5))
+        capture("Visits")
+        app.buttons["完成"].tap()
+        app.buttons["previous-month"].tap()
+        app.buttons["next-month"].tap()
+        app.buttons["by-topic"].tap()
+        XCTAssertTrue(app.buttons["topic-food"].waitForExistence(timeout: 5))
+        capture("Topics")
+        app.buttons["topic-baking"].tap()
+        XCTAssertTrue(app.buttons["review-es:pan"].waitForExistence(timeout: 5))
+        app.buttons["review-es:pan"].tap()
+        XCTAssertTrue(app.buttons["面包"].waitForExistence(timeout: 6))
+        app.terminate()
+        app.launchArguments = ["-uiTesting"]
+        app.launch()
+        openJournal()
+        app.buttons["by-topic"].tap()
+        app.buttons["topic-food"].tap()
+        XCTAssertTrue(visits.waitForExistence(timeout: 6))
+        XCTAssertTrue(visits.label.contains("6"))
+    }
+    #endif
+    func testSearchAndSave() {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting", "-resetTestDefaults"]
+        app.launch()
+        let field = app.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 12))
+        capture("Home")
+        field.tap()
+        field.typeText("water")
+        app.buttons["查询"].tap()
+        XCTAssertTrue(app.buttons["target-it"].waitForExistence(timeout: 6))
+        capture("Result")
+        XCTAssertTrue(app.buttons["水"].exists)
+        XCTAssertFalse(app.buttons["acqua"].exists)
+        app.buttons["target-it"].tap()
+        XCTAssertTrue(app.buttons["acqua"].waitForExistence(timeout: 4))
+        XCTAssertFalse(app.buttons["水"].exists)
+        XCTAssertLessThan(app.buttons["target-zh"].frame.minX,app.buttons["target-it"].frame.minX)
+        app.buttons["加入词迹"].tap()
+        app.buttons["save-topics"].tap()
+        openJournal()
+        XCTAssertTrue(app.buttons["编辑收藏"].firstMatch.waitForExistence(timeout: 5))
+        app.tabBars.buttons["设置"].tap()
+        XCTAssertTrue(app.staticTexts["中文"].waitForExistence(timeout: 5))
+        capture("Settings")
+        let first = app.staticTexts["中文"]
+        let last = app.staticTexts["西班牙语"]
+        let x = app.frame.width - 47
+        let origin = app.coordinate(withNormalizedOffset: .zero)
+        origin.withOffset(.init(dx: x, dy: first.frame.midY)).press(forDuration: 0.6,
+            thenDragTo: origin.withOffset(.init(dx: x, dy: last.frame.midY + 9)), withVelocity: .slow, thenHoldForDuration: 0.6)
+        XCTAssertGreaterThan(first.frame.minY, last.frame.minY)
+        app.tabBars.buttons["查词"].tap()
+        XCTAssertTrue(app.buttons["acqua"].waitForExistence(timeout: 4))
+        XCTAssertGreaterThan(app.buttons["target-zh"].frame.minX, app.buttons["target-es"].frame.minX)
+        app.terminate()
+        app.launchArguments = ["-uiTesting"]
+        app.launch()
+        app.tabBars.buttons["设置"].tap()
+        XCTAssertGreaterThan(first.frame.minY, last.frame.minY)
+    }
+}
+
+extension QuattroUITests {
+    private func openVerb(_ word: String, english: Bool = false) {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting", "-resetTestDefaults"]
+        app.launch()
+        let field = app.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 15))
+        field.tap()
+        if !app.keyboards.firstMatch.waitForExistence(timeout: 5) { field.tap() }
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout:5))
+        field.typeText(word)
+        XCTAssertEqual(field.value as? String, word)
+        field.typeText("\n")
+        let launcher = app.buttons["open-verbs"]
+        XCTAssertTrue(launcher.wait(for: \.isHittable, toEqual: true, timeout: 10))
+        if english {
+            let tab = app.buttons["target-en"]
+            XCTAssertTrue(tab.wait(for: \.isHittable, toEqual: true, timeout: 5))
+            tab.tap()
+            XCTAssertTrue(tab.wait(for: \.isSelected, toEqual: true, timeout: 5))
+        }
+        let expected = ["quiero":("querer","第一人称单数"),"capisco":("capire","第一人称单数"),
+                        "went":("go","所有人称"),"fui":("ir","ser")]
+        if let pair = expected[word] {
+            XCTAssertEqual(app.staticTexts["word-headword"].label,pair.0)
+            XCTAssertTrue(app.staticTexts["word-inflection"].label.contains(pair.1))
+        }
+        if english { capture("VerbCard") }
+        app.buttons["open-verbs"].tap()
+        XCTAssertTrue(app.buttons["tense-present"].waitForExistence(timeout: 5))
+    }
+
+    func testVerb() {
+        openVerb("quiero", english: true)
+        XCTAssertTrue(app.staticTexts["verb-example"].waitForExistence(timeout: 4))
+        XCTAssertEqual(app.staticTexts["verb-lemma"].label, "querer")
+        XCTAssertEqual(app.staticTexts["verb-example"].label, "Quiero aprender italiano.")
+        XCTAssertEqual(app.staticTexts["verb-translation"].label, "I want to learn Italian.")
+        capture("Verb")
+        app.buttons["tense-past"].tap()
+        XCTAssertEqual(app.staticTexts["verb-translation"].label, "Yesterday I wanted to call you.")
+        app.buttons["verb-ask"].tap()
+        XCTAssertTrue(app.buttons["send"].waitForExistence(timeout: 5))
+        XCTAssertTrue((app.descendants(matching: .any)["prompt"].firstMatch.value as? String ?? "").contains("when to use"))
+        capture("VerbAI")
+    }
+    func testVerbLanguages() {
+        openVerb("capisco")
+        XCTAssertEqual(app.staticTexts["verb-lemma"].label, "capire")
+        XCTAssertEqual(app.staticTexts["verb-translation"].label, "我明白你的意思。")
+        capture("ItalianVerb")
+    }
+    func testEnglishVerb() {
+        openVerb("went")
+        XCTAssertEqual(app.staticTexts["verb-lemma"].label, "go")
+        XCTAssertEqual(app.staticTexts["verb-translation"].label, "昨天我去了市场。")
+        capture("EnglishVerb")
+    }
+    func testVerbAmbiguity() {
+        openVerb("fui")
+        XCTAssertEqual(app.staticTexts["verb-lemma"].label, "ir")
+        app.buttons["verb-es:ser"].tap()
+        XCTAssertEqual(app.staticTexts["verb-lemma"].label, "ser")
+        XCTAssertEqual(app.staticTexts["verb-translation"].label, "我第一个到。")
+        capture("AmbiguousVerb")
+    }
+}
+
+extension QuattroUITests {
+    func testResourceList() {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting", "-resetTestDefaults"]
+        app.launch()
+        app.tabBars.buttons["设置"].tap()
+        let button = app.buttons["offline-resources"]
+        if !button.isHittable { app.swipeUp() }
+        button.tap()
+        XCTAssertTrue(app.navigationBars["离线资源"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["offline-Atlas"].firstMatch.exists)
+        capture("Resources")
+        XCTAssertTrue(app.descendants(matching: .any)["offline-Lexicon"].firstMatch.exists)
+        XCTAssertTrue(app.descendants(matching: .any)["offline-Verbs"].firstMatch.exists)
+    }
+}
+
+extension QuattroUITests {
+    func testPracticeFlow() {
+        openVerb("decir")
+        XCTAssertTrue(app.buttons["tense-present"].isSelected)
+        XCTAssertLessThan(abs(app.buttons["tense-present"].frame.midY - app.buttons["tense-past"].frame.midY), 5)
+        app.buttons["tense-past"].tap()
+        XCTAssertTrue(app.buttons["tense-past"].isSelected)
+        XCTAssertEqual(app.staticTexts["verb-example"].label, "Ayer dije la verdad.")
+        XCTAssertFalse(app.staticTexts["verb-example-4"].exists)
+        capture("VerbTabs")
+        app.buttons["verb-expand"].tap()
+        XCTAssertTrue(app.staticTexts["verb-example-4"].waitForExistence(timeout: 4))
+        app.swipeUp()
+        capture("VerbFive")
+        let sentence = app.staticTexts["verb-example-2"]
+        if !sentence.isHittable { app.swipeUp() }
+        XCTAssertEqual(sentence.label,"Ana me dijo que llegaría tarde.")
+        sentence.tap()
+        XCTAssertTrue(app.staticTexts["quoted-example"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["quoted-example"].label, "Ana me dijo que llegaría tarde.")
+        capture("AskExample")
+        app.buttons["send"].tap()
+        app.buttons["完成"].firstMatch.tap()
+        app.buttons["完成"].firstMatch.tap()
+        app.buttons["ask-word"].tap()
+        XCTAssertTrue(app.buttons["role-play"].waitForExistence(timeout: 5))
+        app.buttons["role-play"].tap()
+        let field = app.descendants(matching: .any)["prompt"].firstMatch
+        XCTAssertTrue((field.value as? String ?? "").contains("西班牙语"))
+        app.buttons["send"].tap()
+        XCTAssertTrue(app.staticTexts["spoken-original"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["spoken-original"].label.contains("decir"))
+        XCTAssertTrue(app.staticTexts["spoken-translation"].label.contains("安娜"))
+        capture("Practice")
+        app.buttons["完成"].firstMatch.tap()
+        app.buttons["open-verbs"].tap()
+        app.buttons["verb-ask"].tap()
+        XCTAssertTrue(app.staticTexts["spoken-original"].waitForExistence(timeout: 5))
+        capture("SharedChat")
+    }
+    func testPickStats() {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting","-resetTestDefaults","-journalSample"]
+        app.launch()
+        XCTAssertTrue(app.buttons["open-daily"].waitForExistence(timeout: 10))
+        app.swipeUp()
+        capture("Picks")
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format:"label CONTAINS %@", "查询 ×")).firstMatch.exists)
+    }
+    func testExampleRoutes() {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting","-resetTestDefaults"]
+        app.launch()
+        app.buttons["open-daily"].tap()
+        app.buttons["ask-context"].tap()
+        XCTAssertTrue(app.staticTexts["quoted-example"].waitForExistence(timeout: 4))
+        app.buttons["完成"].tap()
+        let field = app.textFields.firstMatch
+        field.tap()
+        if !app.keyboards.firstMatch.waitForExistence(timeout: 3) { field.tap() }
+        field.typeText("basura")
+        app.buttons["查询"].tap()
+        app.buttons["sense-1"].tap()
+        let example = app.buttons["word-example-0"]
+        XCTAssertTrue(example.waitForExistence(timeout: 6))
+        if example.frame.maxY > app.frame.height - 110 { app.swipeUp() }
+        XCTAssertTrue(example.wait(for: \.isHittable, toEqual: true, timeout: 5))
+        example.tap()
+        XCTAssertTrue(app.staticTexts["quoted-example"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["quoted-example"].label.contains("basura"))
+    }
+}
+
+extension QuattroUITests {
+    private func search(_ word: String) {
+        let field = app.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        if !app.keyboards.firstMatch.waitForExistence(timeout: 2) { field.tap() }
+        field.typeText(word)
+        let submit = app.buttons["查询"]
+        if submit.exists { submit.tap() } else { app.buttons["arrow.right"].firstMatch.tap() }
+        XCTAssertTrue(app.buttons["ask-word"].waitForExistence(timeout: 6))
+    }
+
+    func testStudyLanguage() {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting", "-resetTestDefaults"]
+        app.launch()
+        search("appointment")
+        app.buttons["预约"].tap()
+        XCTAssertTrue(app.buttons["appointment"].waitForExistence(timeout: 5))
+        // A Chinese query, Italian page and Spanish study language.
+        app.buttons["target-it"].tap()
+        XCTAssertTrue(app.buttons["appuntamento"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["ask-word"].wait(for: \.isHittable, toEqual: true, timeout: 5))
+        app.buttons["ask-word"].tap()
+        let picker = app.buttons["study-language"]
+        XCTAssertTrue(picker.waitForExistence(timeout: 5))
+        XCTAssertTrue(picker.label.contains("Español"))
+        let prompt = app.descendants(matching: .any)["prompt"].firstMatch
+        XCTAssertTrue((prompt.value as? String ?? "").contains("Come si usa"))
+        XCTAssertEqual(app.staticTexts["study-term"].label, "cita")
+        capture("GuidedItalian")
+        // The toolbar menu can still be animating while the next button already exists.
+        func openStudyOptions(_ option: String) {
+            XCTAssertTrue(picker.wait(for: \.isHittable, toEqual: true, timeout: 5))
+            picker.tap()
+            let choice = app.buttons[option]
+            if !choice.waitForExistence(timeout: 4) {
+                picker.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.55)).tap()
+            }
+            XCTAssertTrue(choice.wait(for: \.isHittable, toEqual: true, timeout: 5))
+        }
+        openStudyOptions("English")
+        XCTAssertTrue(app.buttons["Español"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.buttons["自动 · 双语对照"].exists)
+        capture("LanguagePicker")
+        app.buttons["English"].tap()
+        XCTAssertTrue(picker.label.contains("English"))
+        XCTAssertTrue((prompt.value as? String ?? "").contains("Come si usa"))
+        openStudyOptions("Español")
+        app.buttons["Español"].tap()
+        app.buttons["role-play"].tap()
+        XCTAssertTrue((prompt.value as? String ?? "").contains("Simula un dialogo"))
+        XCTAssertTrue((prompt.value as? String ?? "").contains("spagnolo"))
+        app.buttons["send"].tap()
+        let spoken = app.staticTexts["spoken-original"]
+        XCTAssertTrue(spoken.waitForExistence(timeout: 4))
+        XCTAssertTrue(spoken.label.contains("cita"))
+        XCTAssertTrue(app.staticTexts["spoken-translation"].label.contains("Come useresti"))
+        XCTAssertTrue(app.staticTexts["explanation-language"].label.contains("Italiano"))
+        capture("GuidedPractice")
+        capture("StudyRole")
+        app.buttons["完成"].firstMatch.tap()
+        app.buttons["target-es"].tap()
+        app.buttons["cita"].tap()
+        XCTAssertTrue(app.buttons["预约"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["ask-word"].wait(for: \.isHittable, toEqual: true, timeout: 5))
+        app.buttons["ask-word"].tap()
+        XCTAssertTrue(picker.waitForExistence(timeout: 4))
+        XCTAssertTrue(picker.label.contains("Español"))
+        XCTAssertEqual(app.staticTexts["study-term"].label, "cita")
+        XCTAssertTrue((prompt.value as? String ?? "").contains("这个词怎么用"))
+        capture("StudyLanguage")
+        app.buttons["send"].tap()
+        XCTAssertTrue(app.staticTexts["离线词典讲解"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["study-answer"].label.contains("cita"))
+        XCTAssertTrue(app.staticTexts["study-explanation"].label.contains("预约"))
+        capture("StudyReverse")
+        app.terminate()
+        app.launchArguments = ["-uiTesting"]
+        app.launch()
+        search("decir")
+        XCTAssertTrue(app.buttons["ask-word"].wait(for: \.isHittable, toEqual: true, timeout: 5))
+        app.buttons["ask-word"].tap()
+        XCTAssertTrue(picker.waitForExistence(timeout: 5))
+        XCTAssertTrue(picker.label.contains("Español"))
+        prompt.tap()
+        prompt.typeText(" Roma")
+        openStudyOptions("Italiano")
+        app.buttons["Italiano"].tap()
+        XCTAssertTrue(picker.label.contains("Italiano"))
+        XCTAssertTrue((prompt.value as? String ?? "").contains("Roma"))
+        app.buttons["完成"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["ask-word"].wait(for: \.isHittable, toEqual: true, timeout: 5))
+        app.buttons["ask-word"].tap()
+        XCTAssertTrue(picker.waitForExistence(timeout: 5))
+        XCTAssertTrue(picker.label.contains("Español"))
+    }
+
+    func testLongText() throws {
+        continueAfterFailure = false
+        let query = "Could I move my appointment to Friday morning if you still have a time available"
+        let spanish = "Si todavía tienen una hora libre, ¿podría cambiar mi cita al viernes por la mañana?"
+        let translations = ["en:" + query.lowercased() + "|es|": spanish,
+                            "en:" + query.lowercased() + "|zh|": "如果星期五上午还有空位，我可以把预约改到那时候吗？",
+                            "en:" + query.lowercased() + "|it|": "Se avete ancora un posto libero, posso spostare il mio appuntamento a venerdì mattina?"]
+        app.launchArguments = ["-uiTesting", "-resetTestDefaults"]
+        app.launchEnvironment["QUATTRO_TEST_TRANSLATIONS"] = String(decoding: try JSONEncoder().encode(translations), as: UTF8.self)
+        app.launch()
+        search(query)
+        XCTAssertTrue(app.buttons["target-es"].wait(for: \.isHittable, toEqual: true, timeout: 5))
+        app.buttons["target-es"].tap()
+        XCTAssertTrue(app.buttons["target-es"].wait(for: \.isSelected, toEqual: true, timeout: 4))
+        XCTAssertTrue(app.buttons[spanish].waitForExistence(timeout: 4))
+        let original = app.staticTexts[query]
+        XCTAssertTrue(original.exists)
+        XCTAssertLessThan(original.frame.height, 155)
+        XCTAssertLessThan(app.buttons[spanish].frame.height, 145)
+        XCTAssertGreaterThan(app.buttons[spanish].frame.height, 45)
+        XCTAssertTrue(app.buttons[spanish].isHittable)
+        capture("LongText")
+        app.buttons["ask-word"].tap()
+        XCTAssertTrue(app.staticTexts["study-term"].waitForExistence(timeout: 5))
+        XCTAssertEqual(app.staticTexts["study-term"].label, query)
+        capture("LongChat")
+    }
+}
+
+extension QuattroUITests {
+    func testInterests() {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting","-resetTestDefaults","-sampleDaily"]
+        app.launch()
+        let topic = app.buttons["daily-topic"]
+        XCTAssertTrue(topic.waitForExistence(timeout:12))
+        app.tabBars.buttons["设置"].tap()
+        let menu = app.buttons["daily-interests"]
+        if !menu.isHittable { app.swipeUp() }
+        menu.tap()
+        let all = app.buttons["interest-all"]
+        XCTAssertTrue(all.waitForExistence(timeout:5))
+        all.tap()
+        let done = app.buttons["interest-done"]
+        XCTAssertFalse(done.isEnabled)
+        let football = app.buttons["interest-football"]
+        let music = app.buttons["interest-music"]
+        football.tap()
+        music.tap()
+        XCTAssertTrue(football.isSelected && music.isSelected)
+        XCTAssertFalse(app.buttons["interest-sport"].isSelected)
+        capture("Interests")
+        music.tap()
+        done.tap()
+        app.tabBars.buttons["查词"].tap()
+        XCTAssertTrue(app.staticTexts["daily-publisher"].waitForExistence(timeout:5))
+        XCTAssertEqual(topic.label,"足球")
+        capture("FootballHome")
+        app.buttons["open-daily"].tap()
+        XCTAssertTrue(app.descendants(matching:.any)["daily-article"].firstMatch.waitForExistence(timeout:5))
+        capture("DailyNews")
+        XCTAssertTrue(app.buttons["reading-term"].waitForExistence(timeout:5))
+        XCTAssertTrue(app.buttons["reading-pattern"].exists)
+        app.swipeUp(velocity:.slow)
+        capture("Brief")
+        app.buttons["完成"].firstMatch.tap()
+        app.buttons["换一句"].tap()
+        XCTAssertEqual(topic.label,"足球")
+        XCTAssertTrue(app.staticTexts["daily-offline"].waitForExistence(timeout:5))
+        topic.tap()
+        XCTAssertTrue(football.waitForExistence(timeout:5))
+        music.tap()
+        football.tap()
+        let toggle = app.switches["interest-news"].firstMatch
+        if !toggle.isHittable { app.swipeUp() }
+        toggle.coordinate(withNormalizedOffset:CGVector(dx:0.9,dy:0.5)).tap()
+        done.tap()
+        XCTAssertTrue(topic.waitForExistence(timeout:6))
+        XCTAssertEqual(topic.label,"音乐")
+        let sentence = app.staticTexts["daily-line"].label
+        capture("MusicHome")
+        app.terminate()
+        app.launchArguments = ["-uiTesting"]
+        app.launch()
+        XCTAssertTrue(topic.waitForExistence(timeout:8))
+        XCTAssertEqual(topic.label,"音乐")
+        XCTAssertEqual(app.staticTexts["daily-line"].label,sentence)
+        topic.tap()
+        XCTAssertTrue(music.waitForExistence(timeout:5))
+        XCTAssertTrue(music.isSelected)
+        XCTAssertEqual(toggle.value as? String,"0")
+    }
+}
+
+extension QuattroUITests {
+    func testTableware() {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting","-resetTestDefaults","-legacyUtensils"]
+        app.launch()
+        openJournal()
+        app.buttons["by-topic"].tap()
+        XCTAssertTrue(app.buttons["topic-objects"].waitForExistence(timeout:6))
+        XCTAssertFalse(app.buttons["topic-other"].exists)
+        app.buttons["topic-tableware"].tap()
+        for word in ["刀","筷子","叉子"] {
+            XCTAssertTrue(app.buttons["review-zh:" + word].waitForExistence(timeout:5))
+        }
+        capture("Tableware")
+    }
+    func testReadAndLookUp() {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting","-resetTestDefaults","-previewThread"]
+        app.launch()
+        XCTAssertTrue(app.buttons["open-daily"].waitForExistence(timeout:15))
+        app.buttons["open-daily"].tap()
+        let article = app.descendants(matching:.any)["daily-reading"].firstMatch
+        XCTAssertTrue(article.waitForExistence(timeout:7))
+        let word = article.coordinate(withNormalizedOffset:CGVector(dx:0.23,dy:0.085))
+        if article.frame.minY > 470 { app.swipeUp(velocity:.slow) }
+        capture("ShortRead")
+        word.tap()
+        let done = app.buttons["return-reading"]
+        XCTAssertTrue(done.waitForExistence(timeout:5))
+        XCTAssertTrue(app.buttons["ask-word"].exists)
+        capture("QuickLookup")
+        done.tap()
+        XCTAssertTrue(article.waitForExistence(timeout:5))
+        word.press(forDuration:1.0)
+        let selection = app.buttons["lookup-selection"]
+        XCTAssertTrue(selection.waitForExistence(timeout:5))
+        capture("PressSelect")
+        app.buttons["clear-selection"].tap()
+        XCTAssertTrue(selection.waitForNonExistence(timeout:4))
+        XCTAssertFalse(app.buttons["clear-selection"].exists)
+        word.press(forDuration:1.0)
+        XCTAssertTrue(selection.waitForExistence(timeout:5))
+        selection.tap()
+        XCTAssertTrue(done.waitForExistence(timeout:6))
+        done.tap()
+        XCTAssertTrue(app.buttons["reading-term"].waitForExistence(timeout:6))
+        app.buttons["reading-term"].tap()
+        XCTAssertTrue(done.waitForExistence(timeout:5))
+        XCTAssertTrue(app.staticTexts["mercado al aire libre"].exists)
+        done.tap()
+        XCTAssertTrue(app.buttons["reading-pattern"].waitForExistence(timeout:5))
+    }
+}
+
+extension QuattroUITests {
+    func testBasketballBrief() {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting","-resetTestDefaults","-sampleNBA"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["daily-publisher"].waitForExistence(timeout:15))
+        app.buttons["open-daily"].tap()
+        XCTAssertTrue(app.buttons["brief-toggle"].waitForExistence(timeout:8))
+        XCTAssertFalse(app.staticTexts["brief-translation-0"].exists)
+        XCTAssertTrue(app.staticTexts["daily-title-gloss"].label.contains("your team"))
+        XCTAssertTrue(app.buttons["reading-term-1"].exists && app.buttons["reading-pattern-1"].exists)
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format:"label CONTAINS %@", "observe")).firstMatch.exists)
+        let tip = app.staticTexts["daily-usage-note"]
+        XCTAssertTrue(tip.label.contains("tres partidos seguidos"))
+        XCTAssertFalse(tip.label.contains("in a row"))
+        capture("Basketball")
+        app.buttons["brief-toggle"].tap()
+        XCTAssertTrue(app.staticTexts["brief-translation-0"].waitForExistence(timeout:5))
+        XCTAssertTrue(app.staticTexts["brief-translation-0"].label.contains("final quarter"))
+        XCTAssertTrue(app.staticTexts["brief-translation-1"].label.contains("Fans"))
+        capture("Bilingual")
+        let toggle = app.buttons["brief-toggle"]
+        for _ in 0..<2 {
+            toggle.tap()
+            XCTAssertFalse(app.staticTexts["brief-translation-0"].exists)
+            toggle.tap()
+            let line = app.descendants(matching:.any)["daily-reading"].firstMatch
+            let gloss = app.staticTexts["brief-translation-0"]
+            XCTAssertTrue(gloss.waitForExistence(timeout:4))
+            XCTAssertLessThanOrEqual(line.frame.maxY,gloss.frame.minY + 1)
+            XCTAssertLessThanOrEqual(gloss.frame.maxY,app.descendants(matching:.any)["daily-reading-1"].firstMatch.frame.minY + 1)
+        }
+        let menu = app.buttons["brief-language"]
+        menu.tap()
+        XCTAssertFalse(app.buttons["translate-es"].exists)
+        app.buttons["translate-it"].tap()
+        XCTAssertTrue(app.staticTexts["brief-translation-0"].waitForExistence(timeout:5))
+        XCTAssertTrue(app.staticTexts["brief-translation-0"].label.contains("ultimo quarto"))
+        XCTAssertTrue(app.staticTexts["daily-title-gloss"].label.contains("squadra"))
+        XCTAssertTrue(tip.label.contains("tres partidos seguidos"))
+        menu.tap()
+        app.buttons["translate-en"].tap()
+        app.buttons["brief-toggle"].tap()
+        XCTAssertTrue(app.staticTexts["brief-translation-0"].waitForNonExistence(timeout:5))
+        app.swipeUp(velocity:.slow)
+        capture("FocusNotes")
+        app.swipeUp(velocity:.slow)
+        capture("SampleDialogue")
+        app.buttons["ask-context"].tap()
+        XCTAssertTrue(app.staticTexts["quoted-example"].waitForExistence(timeout:5))
+        XCTAssertTrue(app.staticTexts["quoted-example"].label.contains("partidos seguidos"))
+    }
+}
+
+extension QuattroUITests {
+    func testCalendarStream() {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting","-resetTestDefaults","-journalSample"]
+        app.launch()
+        openJournal()
+        let today = Calendar.current.component(.day,from:Date())
+        let latest = app.buttons["journal-day-\(today)"]
+        XCTAssertTrue(latest.waitForExistence(timeout:8))
+        XCTAssertTrue(latest.isSelected)
+        let stream = app.scrollViews["journal-stream"]
+        XCTAssertTrue(stream.waitForExistence(timeout:5))
+        capture("Journal")
+        let start = app.staticTexts["visible-day"].label
+        let up = stream.coordinate(withNormalizedOffset:CGVector(dx:0.51,dy:0.69))
+        let end = stream.coordinate(withNormalizedOffset:CGVector(dx:0.54,dy:0.08))
+        let month = app.staticTexts["calendar-month"].label
+        // Three items share today's date, so a short swipe can stay on today.
+        for _ in 0..<4 where start == app.staticTexts["visible-day"].label {
+            up.press(forDuration:0.10,thenDragTo:end,withVelocity:.slow,thenHoldForDuration:0.25)
+        }
+        capture("StreamDay")
+        XCTAssertNotEqual(start,app.staticTexts["visible-day"].label)
+        XCTAssertFalse(latest.isSelected)
+        for _ in 0..<11 where app.staticTexts["calendar-month"].label == month {
+            up.press(forDuration:0.10,thenDragTo:end,withVelocity:.slow,thenHoldForDuration:0.24)
+        }
+        capture("StreamMonth")
+        XCTAssertNotEqual(app.staticTexts["calendar-month"].label,month)
+        app.buttons["journal-latest"].tap()
+        XCTAssertTrue(latest.wait(for:\.isSelected,toEqual:true,timeout:4))
+        XCTAssertTrue(app.buttons["review-es:pan"].wait(for:\.isHittable,toEqual:true,timeout:4))
+        let day = Calendar.current.date(byAdding:.day,value:-2,to:Date())!
+        if Calendar.current.isDate(day,equalTo:Date(),toGranularity:.month) {
+            app.buttons["journal-day-\(Calendar.current.component(.day,from:day))"].tap()
+            XCTAssertTrue(app.buttons["review-zh:花园"].wait(for:\.isHittable,toEqual:true,timeout:5))
+            XCTAssertTrue(app.buttons["journal-day-\(Calendar.current.component(.day,from:day))"].isSelected)
+        }
+    }
+
+    func testFolderSave() {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting","-resetTestDefaults"]
+        app.launch()
+        search("fork")
+        app.buttons["加入词迹"].tap()
+        XCTAssertTrue(app.buttons["choose-topic-tableware"].waitForExistence(timeout:6))
+        XCTAssertTrue(app.buttons["choose-topic-tableware"].isSelected)
+        XCTAssertTrue(app.buttons["choose-topic-objects"].isSelected)
+        capture("SaveSheet")
+        app.buttons["choose-topic-objects"].tap()
+        app.buttons["new-folder"].tap()
+        let field = app.alerts.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout:4))
+        field.typeText("Kitchen")
+        app.alerts.buttons["create-folder"].firstMatch.tap()
+        let folder = app.buttons["Kitchen"]
+        XCTAssertTrue(folder.waitForExistence(timeout:5))
+        XCTAssertTrue(folder.isSelected)
+        capture("NewFolder")
+        app.buttons["save-topics"].tap()
+        openJournal()
+        app.buttons["by-topic"].tap()
+        XCTAssertTrue(app.buttons["topic-tableware"].waitForExistence(timeout:5))
+        XCTAssertFalse(app.buttons["topic-objects"].exists)
+        capture("SavedFolders")
+        app.terminate()
+        app.launchArguments = ["-uiTesting"]
+        app.launch()
+        openJournal()
+        app.buttons["by-topic"].tap()
+        let custom = app.buttons.matching(NSPredicate(format:"identifier BEGINSWITH 'topic-folder-'")).firstMatch
+        XCTAssertTrue(custom.waitForExistence(timeout:6))
+        custom.tap()
+        XCTAssertTrue(app.buttons["review-en:fork"].waitForExistence(timeout:5))
+        app.buttons["编辑收藏"].firstMatch.tap()
+        app.buttons["auto-topics"].tap()
+        app.buttons["save-topics"].tap()
+        XCTAssertTrue(app.buttons["review-en:fork"].waitForNonExistence(timeout:6))
+    }
+}
+
+extension QuattroUITests {
+    func testCategoryRemoval() {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting","-resetTestDefaults"]
+        app.launch()
+        search("fork")
+        app.buttons["加入词迹"].tap()
+        app.buttons["new-folder"].tap()
+        app.alerts.textFields.firstMatch.typeText("Kitchen")
+        app.alerts.buttons["create-folder"].firstMatch.tap()
+        app.buttons["save-topics"].tap()
+        openJournal()
+        app.buttons["by-topic"].tap()
+        app.buttons["manage-topics"].tap()
+        let folder = app.buttons.matching(NSPredicate(format:"identifier BEGINSWITH 'topic-folder-'")).firstMatch
+        folder.tap()
+        XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout:4))
+        capture("DeleteFolder")
+        app.alerts.buttons["cancel-category-deletion"].firstMatch.tap()
+        XCTAssertTrue(folder.waitForExistence(timeout:4))
+        folder.tap()
+        app.alerts.buttons["confirm-category-deletion"].firstMatch.tap()
+        XCTAssertTrue(folder.waitForNonExistence(timeout:4))
+        app.buttons["topic-objects"].tap()
+        app.alerts.buttons["confirm-category-deletion"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["topic-objects"].waitForNonExistence(timeout:4))
+        app.terminate()
+        app.launchArguments = ["-uiTesting"]
+        app.launch()
+        openJournal()
+        app.buttons["by-topic"].tap()
+        XCTAssertTrue(app.buttons["topic-tableware"].waitForExistence(timeout:5))
+        XCTAssertFalse(folder.exists || app.buttons["topic-objects"].exists)
+        app.buttons["restore-topics"].tap()
+        app.buttons["restore-objects"].tap()
+        XCTAssertTrue(app.buttons["topic-objects"].waitForExistence(timeout:4))
+        app.buttons["by-date"].tap()
+        XCTAssertTrue(app.buttons["review-en:fork"].waitForExistence(timeout:6))
+    }
+}

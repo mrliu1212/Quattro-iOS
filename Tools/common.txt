@@ -1,0 +1,161 @@
+# part | 中文 | English | Italiano | Español
+n|水|water|acqua|agua
+n|咖啡|coffee|caffè|café
+n|阳光/日光|sunshine/sunlight|luce del sole|luz del sol
+n|日落/夕阳/落日|sunset|tramonto|atardecer/puesta de sol
+n|海/大海|sea|mare|mar
+n|微风|breeze|brezza|brisa
+n|旅程/旅行|journey/trip|viaggio|viaje
+n|书/书本|book|libro|libro
+n|苹果|apple|mela|manzana
+n|橘子/橙子|orange|arancia|naranja
+n|面包|bread|pane|pan
+n|牛奶|milk|latte|leche
+n|拿铁/拿铁咖啡|latte|caffè latte|café con leche
+n|茶|tea|tè|té
+n|米饭/大米|rice|riso|arroz
+n|奶酪/芝士|cheese|formaggio|queso
+n|早餐|breakfast|colazione|desayuno
+n|午餐|lunch|pranzo|almuerzo
+n|晚餐|dinner|cena|cena
+n|花|flower|fiore|flor
+n|花园|garden|giardino|jardín
+n|猫/猫咪|cat|gatto|gato
+n|狗/小狗|dog|cane|perro
+n|家|home|casa|casa/hogar
+n|房子|house|casa|casa
+n|朋友|friend|amico/amica|amigo/amiga
+n|爱/爱情|love|amore|amor
+n|生活/生命|life|vita|vida
+n|梦想/梦|dream|sogno|sueño
+n|快乐/幸福|happiness|felicità|felicidad
+n|自由|freedom|libertà|libertad
+n|希望|hope|speranza|esperanza
+n|勇气|courage|coraggio|valor
+n|思乡/怀旧|nostalgia|nostalgia|nostalgia
+n|耐心|patience|pazienza|paciencia
+n|天空|sky|cielo|cielo
+n|太阳|sun|sole|sol
+n|月亮|moon|luna|luna
+n|星星|star|stella|estrella
+n|雨|rain|pioggia|lluvia
+n|风|wind|vento|viento
+n|雪|snow|neve|nieve
+n|山|mountain|montagna|montaña
+n|沙滩/海滩|beach|spiaggia|playa
+n|春天|spring|primavera|primavera
+n|夏天|summer|estate|verano
+n|秋天|autumn/fall|autunno|otoño
+n|冬天|winter|inverno|invierno
+n|语言|language|lingua|idioma/lengua
+n|单词/词|word|parola|palabra
+n|词典/字典|dictionary|dizionario|diccionario
+n|英语/英文|English|inglese|inglés
+n|中文/汉语|Chinese|cinese|chino
+n|西班牙语/西语|Spanish|spagnolo|español
+n|意大利语/意语|Italian|italiano|italiano
+n|时间|time|tempo|tiempo
+n|天气|weather|tempo|tiempo
+n|钱|money|denaro/soldi|dinero
+n|银行|bank|banca|banco
+n|长凳|bench|panchina|banco
+n|城市|city|città|ciudad
+n|路/街道|street|strada|calle
+n|火车|train|treno|tren
+n|汽车/车|car|auto/macchina|coche/auto
+n|机场|airport|aeroporto|aeropuerto
+n|餐厅/餐馆|restaurant|ristorante|restaurante
+n|酒店/旅馆|hotel|albergo/hotel|hotel
+n|学校|school|scuola|escuela
+n|老师|teacher|insegnante|profesor/profesora
+n|学生|student|studente/studentessa|estudiante
+n|手机|mobile phone/cell phone|cellulare|móvil/celular
+n|电脑|computer|computer|ordenador/computadora
+n|音乐|music|musica|música
+n|电影|movie/film|film|película
+n|问题|question|domanda|pregunta
+n|答案|answer|risposta|respuesta
+v|理解/明白/懂|understand|capire/comprendere|entender/comprender/captar
+v|想要/要|want|volere|querer
+v|我想要/我要|I want|voglio|quiero
+v|我明白/我懂了|I understand|capisco|entiendo
+v|吃|eat|mangiare|comer
+v|喝|drink|bere|beber
+v|睡觉|sleep|dormire|dormir
+v|去|go|andare|ir
+v|看见|see|vedere|ver
+v|说/说话|speak/talk|parlare|hablar
+v|听|listen|ascoltare|escuchar
+v|读/阅读|read|leggere|leer
+v|写|write|scrivere|escribir
+v|学习|learn|imparare|aprender
+v|学习/钻研|study|studiare|estudiar
+v|工作|work|lavorare|trabajar
+v|跑/跑步|run|correre|correr
+v|走路/步行|walk|camminare|caminar
+v|喜欢|like|piacere|gustar
+v|热爱/爱|love|amare|amar
+v|知道|know|sapere|saber
+v|等/等待|wait|aspettare|esperar
+v|需要|need|avere bisogno di|necesitar
+v|打开|open|aprire|abrir
+v|买|buy|comprare|comprar
+v|翻译|translate|tradurre|traducir
+v|散步|take a walk|fare una passeggiata|dar un paseo
+a|美丽的/漂亮的/漂亮/美丽|beautiful|bello/bella|bonito/bonita/hermoso/hermosa
+a|好的/好|good|buono/buona|bueno/buena
+a|开心的/快乐的/开心|happy|felice|feliz
+a|小的|small/little|piccolo/piccola|pequeño/pequeña
+a|大的|big/large|grande|grande
+a|蓝色/蓝色的|blue|blu|azul
+a|红色/红色的|red|rosso/rossa|rojo/roja
+a|绿色/绿色的|green|verde|verde
+a|容易的/简单的|easy|facile|fácil
+a|困难的|difficult|difficile|difícil
+r|今天|today|oggi|hoy
+r|明天|tomorrow|domani|mañana
+r|昨天|yesterday|ieri|ayer
+r|现在|now|adesso/ora|ahora
+r|慢慢地|slowly|lentamente|despacio/lentamente
+p|你好/嗨/您好|hello/hi|ciao/salve|hola
+p|早上好/早安|good morning|buongiorno/buon giorno|buenos días
+p|晚上好|good evening|buonasera|buenas noches
+p|晚安|good night|buonanotte|buenas noches
+p|再见|goodbye/bye|arrivederci/ciao|adiós
+p|谢谢/感谢/谢谢你|thank you/thanks|grazie|gracias
+p|非常感谢|thank you very much|grazie mille|muchas gracias
+p|不客气|you're welcome|prego|de nada
+p|请|please|per favore|por favor
+p|对不起/抱歉|sorry/I'm sorry|mi dispiace/scusa|lo siento/perdón
+p|是的|yes|sì|sí
+p|不/不是|no|no|no
+p|你好吗|how are you|come stai|cómo estás
+p|我爱你|I love you|ti amo|te amo/te quiero
+p|我想你|I miss you|mi manchi|te extraño/te echo de menos
+p|我不知道|I don't know|non lo so|no lo sé
+p|慢慢来/一点一点地|little by little|poco a poco|poco a poco
+p|明天见|see you tomorrow|a domani|hasta mañana
+p|别着急/不着急|no rush|senza fretta|sin prisa
+p|一杯咖啡|a coffee|un caffè|un café
+p|一路顺风|have a good trip|buon viaggio|buen viaje
+p|没问题|no problem|nessun problema|no hay problema
+p|真漂亮|how beautiful|che bello|qué bonito
+r|少/一点|a little|poco|poco
+p|向/到|to|a|a
+a|好的/好|good|buon|buen
+p|一/一个|a/an|un|un
+p|没有/无|without|senza|sin
+n|匆忙|hurry|fretta|prisa
+p|直到|until|fino a|hasta
+r|怎样/怎么|how|come|cómo
+v|你是/你处于|you are|stai|estás
+p|什么|what|che cosa|qué
+n|向日葵|sunflower|girasole|girasol
+n|光/光线|light|luce|luz
+n|预约/預約/预约时间|appointment|appuntamento|cita
+v|预约/預約/约时间|make an appointment/schedule an appointment|prendere un appuntamento/fissare un appuntamento|pedir cita/pedir una cita/concertar una cita
+v|预订/订位/预定/预约/預約|reserve/book|prenotare/riservare|reservar
+n|预订/预订记录/订位|reservation/booking|prenotazione|reserva
+n|图书馆|library|biblioteca|biblioteca
+n|观赏鱼|ornamental fish|pesce ornamentale|pez ornamental
+n|垃圾/生活垃圾|garbage/trash/rubbish|spazzatura/immondizia|basura

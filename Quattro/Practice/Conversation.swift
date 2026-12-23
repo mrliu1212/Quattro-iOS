@@ -1,0 +1,752 @@
+import SwiftUI
+
+private extension Color {
+    static let iris = Color(red: 0.35, green: 0.24, blue: 0.67)
+    static let pine = Color(red: 0.02, green: 0.40, blue: 0.35)
+    static let clay = Color(red: 0.68, green: 0.26, blue: 0.10)
+    static let cream = Color(red: 1.0, green: 0.925, blue: 0.75)
+}
+
+struct ChatRequest: Identifiable {
+    let id = UUID()
+    var example: Example?
+}
+
+struct Conversation: View {
+    @Environment(Library.self) private var library
+    @Environment(\.dismiss) private var dismiss
+    let entry: Entry
+    let equivalent: String
+    let context: String
+    let language: Lang
+    let definition: String
+    let reading: Reading?
+    let tip: String?
+    let terms: [Lang:String]
+    let sense: Sense?
+    @State private var quotedLanguage: Lang?
+    @State private var selectedStudy: Lang?
+    private var study: Lang { selectedStudy ?? library.dailyLanguage }
+    private var promptLanguage: Lang { pageLanguage(for: study) }
+    private func pageLanguage(for selected: Lang) -> Lang {
+        if lesson != nil { return readerLanguage(for:selected) }
+        return QuestionLanguage.page(language, study: selected, source: entry.source, ui: ui)
+    }
+    private var defaultQuestion: String { prompt(.explain, in: study) }
+    private var examplePrompt: String { prompt(.example, in: study) }
+    let thread: String
+    let tense: String?
+    let initialExample: Example?
+    @State private var selectedExample: Example?
+    @State private var rolePlaying = false
+    @State private var passages: [UUID:[PracticePassage]] = [:]
+    @State private var selectedTranslation: Lang?
+    @State private var expandedBrief = false
+    private func readerLanguage(for chosen: Lang) -> Lang {
+        let preferred = selectedTranslation ?? lesson?.translationLanguage ?? language
+        if preferred != chosen { return preferred }
+        return Lang.targets(for:chosen,order:library.order)[0]
+    }
+    private var translationLanguage: Lang { lesson == nil ? language : readerLanguage(for:study) }
+    private var currentLesson: Lesson? {
+        lesson?.displaying(study:study,translation:translationLanguage,order:library.order)
+    }
+    @State private var restored = false
+    @State private var previous = Set<UUID>()
+    let lesson: Lesson?
+    let open: ((Entry) -> Void)?
+    @State private var draft = ""
+    @State private var turns: [DialogueTurn] = []
+    @State private var running: Task<Void,Never>?
+    @State private var error: String?
+    @State private var timeout: Task<Void,Never>?
+    @State private var activeID: UUID?
+    @FocusState private var focused: Bool
+    var ui: Lang { library.ui }
+
+    init(entry: Entry, equivalent: String, context: String, language: Lang,
+         definition: String = "", reading: Reading? = nil, tip: String? = nil,
+         thread: String? = nil, tense: String? = nil, example: Example? = nil, lesson: Lesson? = nil, open: ((Entry) -> Void)? = nil,
+         terms: [Lang:String] = [:], sense: Sense? = nil) {
+        self.terms = terms
+        self.sense = sense
+        self.entry = entry
+        self.equivalent = equivalent
+        self.context = context
+        self.language = language
+        self.definition = definition
+        self.reading = reading
+        self.tip = tip
+        self.lesson = lesson
+        self.open = open
+        self.thread = thread ?? entry.practiceThread(daily: lesson != nil)
+        self.tense = tense
+        self.initialExample = example
+        _selectedExample = State(initialValue: example)
+        #if DEBUG && targetEnvironment(simulator)
+        if lesson != nil, ProcessInfo.processInfo.arguments.contains("-previewThread") {
+            _turns = State(initialValue: [
+                DialogueTurn(question: "在旅途中怎么用这句？", answer: "你可以在朋友出发前说“Buon viaggio!”。"),
+                DialogueTurn(question: "如果是去上班呢？", answer: "可以说“Buon lavoro!”。同样用 buon 开头，祝对方工作顺利。")
+            ])
+            _draft = State(initialValue: "")
+        }
+        #endif
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollViewReader { proxy in
+                List {
+                    Group {
+                    VStack(alignment: .leading, spacing: 16) {
+                        if let currentLesson { breakdown(currentLesson) }
+                        else { original }
+                        if lesson == nil, let selectedExample {
+                            insight("正在讨论的例句", icon: "quote.opening", color: .pine, text: selectedExample.sentence,
+                                    translation: selectedExample.translation, audio: Entry(word: selectedExample.sentence, source: quotedLanguage ?? entry.source))
+                        } else if let sense {
+                            let local = library.dictionary.study(sense, in: promptLanguage)
+                            if let note = local.note ?? (promptLanguage == language && !definition.isEmpty ? definition : nil) {
+                                insight("释义", icon: "book.closed.fill", color: .clay, text: note)
+                            }
+                            if let row = local.examples?.first, let line = row.lines[study.rawValue] {
+                                insight("日常用法", icon: "quote.opening", color: .pine, text: line,
+                                        translation: study == promptLanguage ? nil : row.lines[promptLanguage.rawValue],
+                                        audio: Entry(word: line, source: study))
+                            }
+                        } else if !definition.isEmpty {
+                            insight(tense == nil ? "释义" : "动词变位", icon: "book.closed.fill", color: .clay, text: definition)
+                            if let example = reading?.examples.first {
+                                insight("日常用法", icon: "quote.opening", color: .pine, text: example.sentence,
+                                        translation: example.translation, audio: Entry(word: example.sentence, source: entry.source))
+                            }
+                        }
+                        threadHeader
+                        if turns.isEmpty {
+                            Text(ui.t("用学习语言示范，用你提问的语言解释。"))
+                                .font(.footnote).foregroundStyle(Color.soft)
+                        }
+                        if !previous.isEmpty {
+                            Label(ui.t("之前的对话 · 左滑折叠，右滑展开"), systemImage: "clock.arrow.circlepath")
+                                .font(.caption.weight(.medium)).foregroundStyle(Color.soft)
+                        }
+                    }.buttonStyle(.borderless).listRowInsets(chatInsets)
+                    ForEach(Array(turns.enumerated()), id: \.element.id) { index, turn in
+                        VStack(spacing: 10) {
+                            if !previous.isEmpty && !previous.contains(turn.id) && index == previous.count {
+                                Text(ui.t("本次对话")).font(.caption.bold()).foregroundStyle(Color.iris)
+                            }
+                            if turn.collapsed == true {
+                                Button { fold(turn, collapsed: false) } label: {
+                                    HStack(spacing: 10) {
+                                        Image(systemName: "chevron.right.circle.fill").foregroundStyle(Color.iris)
+                                        Text(String(format: "%02d", index + 1)).font(.caption.monospacedDigit().bold()).foregroundStyle(Color.iris)
+                                        Text(turn.question).font(.subheadline).lineLimit(1).foregroundStyle(Color.ink)
+                                        Spacer(minLength: 0)
+                                        Text(ui.t("展开")).font(.caption.bold()).foregroundStyle(Color.iris)
+                                    }.padding(14).panel(16)
+                                }.buttonStyle(.plain).accessibilityIdentifier("collapsed-\(index + 1)")
+                            } else {
+                                exchange(turn, number: index + 1)
+                            }
+                        }.listRowInsets(chatInsets)
+                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                            if activeID != turn.id {
+                                Button { fold(turn, collapsed: turn.collapsed != true) } label: {
+                                    Label(ui.t(turn.collapsed == true ? "展开" : "折叠"),
+                                          systemImage: turn.collapsed == true ? "chevron.down" : "chevron.up")
+                                }.tint(Color.iris).accessibilityIdentifier("fold-turn")
+                            }
+                        }
+                        .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                            if turn.collapsed == true {
+                                Button { fold(turn, collapsed: false) } label: {
+                                    Label(ui.t("展开"), systemImage: "chevron.down")
+                                }.tint(Color.pine).accessibilityIdentifier("unfold-turn")
+                            }
+                        }
+                    }
+                    if let error {
+                        Label(error, systemImage: "exclamationmark.circle.fill")
+                            .font(.subheadline).foregroundStyle(Color.clay)
+                            .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+                            .background(Color.orange.opacity(0.10), in: RoundedRectangle(cornerRadius: 16))
+                            .listRowInsets(chatInsets)
+                    }
+                    Color.clear.frame(height: 1).id("end").listRowInsets(EdgeInsets())
+                        .environment(\.defaultMinListRowHeight, 1)
+                    }.listRowSeparator(.hidden).listRowBackground(Color.clear)
+                }
+                .listStyle(.plain).scrollContentBackground(.hidden)
+                .environment(\.defaultMinListRowHeight, 1)
+                .scrollDismissesKeyboard(.interactively)
+                    .onChange(of: turns.last?.answer) {
+                        if let turn = turns.last, !previous.contains(turn.id) { proxy.scrollTo("end", anchor: .bottom) }
+                    }
+                    .onChange(of: error) { proxy.scrollTo("end", anchor: .bottom) }
+                    .onChange(of: previous) {
+                        if !previous.isEmpty { proxy.scrollTo("end", anchor: .bottom) }
+                    }
+                    .onChange(of: focused) { if focused { withAnimation { proxy.scrollTo("end", anchor: .bottom) } } }
+            }
+            .background(Color.paper)
+            .safeAreaInset(edge: .bottom, spacing: 0) { composer }
+            .navigationTitle(ui.t(lesson == nil ? "问 AI" : "每日一句")).navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) { studyMenu }
+                ToolbarItem(placement: .confirmationAction) { Button(ui.t("完成")) { dismiss() } }
+            }
+        }.onAppear {
+            guard !restored, turns.isEmpty else { return }
+            restored = true
+            draft = initialExample == nil ? defaultQuestion : examplePrompt
+            turns = library.log.turns(in: thread)
+            previous = Set(turns.map(\.id))
+            if !turns.isEmpty && initialExample == nil {
+                draft = ""
+                if let recent = turns.last?.focus, recent.entry == entry, recent.tense == tense,
+                   recent.spokenLanguage == study {
+                    rolePlaying = recent.dialogue
+                    if recent.language == translationLanguage {
+                        selectedExample = recent.quote
+                        quotedLanguage = recent.quoteLanguage
+                    }
+                }
+            }
+        }.onDisappear { activeID = nil; timeout?.cancel(); running?.cancel() }
+    }
+
+    private var chatInsets: EdgeInsets { EdgeInsets(top: 8, leading: 18, bottom: 8, trailing: 18) }
+
+    private func fold(_ turn: DialogueTurn, collapsed: Bool) {
+        guard let index = turns.firstIndex(where: { $0.id == turn.id }) else { return }
+        var copy = turn
+        copy.collapsed = collapsed
+        guard library.log.save(copy, in: thread) else { error = ui.t("无法保存记录"); return }
+        withAnimation(.easeInOut(duration: 0.18)) { turns[index] = copy }
+    }
+
+    private func discuss(_ example: Example, from source: Lang? = nil) {
+        quotedLanguage = source
+        selectedExample = example
+        rolePlaying = false
+        draft = examplePrompt
+        focused = true
+    }
+
+    private func save(_ turn: DialogueTurn) {
+        if !library.log.save(turn, in: thread) { error = ui.t("无法保存记录") }
+    }
+
+    private var heading: Entry {
+        guard study != entry.source, let word = terms[study], !word.isEmpty else { return entry }
+        return Entry(word: word, source: study)
+    }
+
+    private var original: some View {
+        let topic = heading
+        let gloss = topic == entry ? equivalent : entry.word
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                Image(systemName: lesson == nil ? "book.fill" : "sun.max.fill")
+                Text(topic.source.native)
+            }.font(.caption.bold()).foregroundStyle(Color.clay)
+            HStack(spacing: 6) {
+                TermTitle(topic.word).accessibilityIdentifier("study-term")
+                Listen(entry: topic)
+            }
+            if !gloss.isEmpty {
+                Text(gloss).font(.callout.weight(.medium)).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.vertical, 16).padding(.leading, 17).padding(.trailing, 80)
+        .frame(maxWidth: .infinity, minHeight: 125, alignment: .leading)
+        .background {
+            Image("Coast").resizable().scaledToFill()
+                .overlay(LinearGradient(colors: [.cream, .cream, .clear],
+                                       startPoint: .init(x: 0.25, y: 0.5), endPoint: .trailing))
+        }.clipShape(RoundedRectangle(cornerRadius: 22))
+    }
+
+    private func breakdown(_ lesson: Lesson) -> some View {
+        TimelineView(.everyMinute) { _ in
+            let story = lesson.bulletin.flatMap { $0.current(at:Date()) && library.dailyPlan.news ? $0 : nil }
+            ShortRead(lesson:lesson,story:story,expanded:$expandedBrief,choose:changeTranslation) { example in
+                discuss(example,from:lesson.entry.source)
+            }.id(lesson.id + (story?.url.absoluteString ?? "offline"))
+        }
+    }
+
+    private func changeTranslation(_ lang:Lang) {
+        guard lang != study, lang != translationLanguage else { return }
+        let starter = Starter.allCases.first { draft == prompt($0,in:study) }
+        selectedTranslation = lang
+        if let starter { draft = prompt(starter,in:study) }
+        if let quote = selectedExample, let original = quotedLanguage {
+            if quote.sentence == terms[original] {
+                selectedExample = Example(sentence:quote.sentence,translation:terms[lang] ?? "")
+            } else if quote.sentence == lesson?.examples[original] {
+                selectedExample = Example(sentence:quote.sentence,translation:lesson?.examples[lang] ?? "")
+            }
+        }
+    }
+
+    private func insight(_ title: String, icon: String, color: Color, text: String,
+                         translation: String? = nil, audio: Entry? = nil) -> some View {
+        HStack(spacing: 6) {
+            VStack(alignment: .leading, spacing: 5) {
+                Label(ui.t(title), systemImage: icon)
+                    .font(.caption.bold()).foregroundStyle(color)
+                Text(text).font(.callout.weight(audio == nil ? .regular : .semibold))
+                    .lineSpacing(3).fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
+                if let translation, !translation.isEmpty {
+                    Text(translation).font(.subheadline).foregroundStyle(Color.ink.opacity(0.74))
+                }
+            }
+            .contentShape(Rectangle()).onTapGesture {
+                if let audio { discuss(Example(sentence: audio.word, translation: translation ?? ""), from: audio.source) }
+            }
+            Spacer(minLength: 0)
+            if let audio {
+                VStack(spacing: 0) {
+                    Listen(entry: audio)
+                    Button { discuss(Example(sentence: audio.word, translation: translation ?? ""), from: audio.source) } label: {
+                        Image(systemName: "bubble.left.and.text.bubble.right.fill")
+                            .foregroundStyle(color).frame(width: 44, height: 38)
+                    }.accessibilityLabel(ui.t("问这句")).accessibilityIdentifier("ask-context")
+                }
+            }
+        }.padding(.horizontal, 15).padding(.vertical, 12)
+            .background(color.opacity(0.075), in: RoundedRectangle(cornerRadius: 17))
+    }
+
+    private var studyMenu: some View {
+        Menu {
+            Picker(ui.t("学习语言"), selection: Binding(get: { study }, set: changeStudy)) {
+                ForEach(library.order) { lang in Text(lang.native).tag(lang) }
+            }
+        } label: {
+            HStack(spacing: 7) {
+                Image(systemName: "globe").font(.body.weight(.medium))
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(ui.t("学习语言")).font(.caption2.weight(.medium)).foregroundStyle(Color.soft)
+                    Text(study.native).font(.subheadline.bold())
+                }.lineLimit(1).minimumScaleFactor(0.8)
+                Image(systemName: "chevron.down").font(.caption.bold())
+            }.foregroundStyle(study.tint)
+                .padding(.horizontal, 12).frame(minHeight: 40)
+                .background((study.tint).opacity(0.08), in: Capsule())
+        }
+        .accessibilityLabel(ui.t("学习语言") + " " + study.native)
+        .accessibilityHint(ui.t("学习语言跟随每日一句。本次可以临时切换。"))
+        .accessibilityIdentifier("study-language")
+        .disabled(running != nil)
+    }
+
+    private enum Starter: CaseIterable { case explain, example, dialogue, rephrase, quiz }
+
+    private func prompt(_ type: Starter, in chosen: Lang) -> String {
+        let page = pageLanguage(for: chosen)
+        let translate = page != chosen
+        switch type {
+        case .explain:
+            if lesson != nil {
+                return page.t(translate ? "这句话适合什么场合？请拆解关键表达，给出两组生活对话并翻译。" : "这句话适合什么场合？请解释关键表达，再举两段日常对话。")
+            }
+            if tense != nil {
+                return page.t(translate ? "请解释这个时态的用法和变位规律，指出不规则的部分，再给我两个带翻译的例句。" : "请解释这个时态的用法和变位规律，指出不规则的部分，再举两个例子。")
+            }
+            return page.t(translate ? "这个词怎么用？请解释常见搭配、容易犯的错误，并给出两个带翻译的例句。" : "这个表达怎么用？请解释常见搭配、容易犯的错误，并举两个例子。")
+        case .example:
+            return page.t(translate ? "请拆解这句例句，解释这里的语法和用词，再给一个带翻译的相似例句。" : "请拆解这句话的语法和用词，再举一个相似的例子。")
+        case .dialogue:
+            let target = page.t(chosen.name)
+            switch page {
+            case .zh: return "用这个表达和我模拟生活对话。请先用\(target)说一句，然后等我回答。"
+            case .en: return "Practice a conversation with me using this expression. Start with one line in \(target) and wait for my reply."
+            case .it: return "Simula un dialogo con me usando questa espressione. Inizia con una frase in \(target.lowercased()) e aspetta la mia risposta."
+            case .es: return "Simula un diálogo conmigo usando esta expresión. Empieza con una frase en \(target.lowercased()) y espera mi respuesta."
+            }
+        case .rephrase:
+            return page.t("请给两种更自然的说法，并比较语气。")
+        case .quiz:
+            return page.t("用这个表达出一道填空题，等我回答后再解释答案。")
+        }
+    }
+
+    private func changeStudy(_ chosen: Lang) {
+        guard chosen != study, running == nil else { return }
+        if let starter = Starter.allCases.first(where: { draft == prompt($0, in: study) }) {
+            draft = prompt(starter, in: chosen)
+        }
+        selectedStudy = chosen
+        error = nil
+    }
+
+    private func questionCode(_ question: String) -> String {
+        if Starter.allCases.contains(where: { question == prompt($0, in: study) }) {
+            return promptLanguage.rawValue
+        }
+        return QuestionLanguage.detect(question, page: promptLanguage, terms: [entry.word] + Array(terms.values))
+    }
+
+    private var threadHeader: some View {
+        HStack(spacing: 9) {
+            Image(systemName: "bubble.left.and.bubble.right.fill").foregroundStyle(Color.iris)
+            Text(ui.t("互动练习")).font(.headline).layoutPriority(1)
+            Rectangle().fill(Color.iris.opacity(0.2)).frame(height: 1)
+            Label(ui.t("解释") + " · " + ui.t("跟随提问"), systemImage: "text.bubble.fill")
+                .font(.caption.bold()).foregroundStyle(Color.iris).layoutPriority(1)
+                .accessibilityIdentifier("reply-language")
+        }.padding(.top, 3)
+    }
+
+    private var suggestions: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 7) {
+                Button {
+                    if rolePlaying {
+                        rolePlaying = false
+                        if draft == dialoguePrompt { draft = "" }
+                    } else {
+                        rolePlaying = true
+                        draft = dialoguePrompt
+                    }
+                } label: {
+                    Label(ui.t(rolePlaying ? "结束对练" : "模拟对话"), systemImage: rolePlaying ? "xmark.circle.fill" : "person.2.fill")
+                        .foregroundStyle(rolePlaying ? Color.white : Color.pine)
+                        .padding(.horizontal, 12).frame(height: 34)
+                        .background(rolePlaying ? Color.pine : Color.pine.opacity(0.10), in: Capsule())
+                }.accessibilityIdentifier("role-play")
+                suggestion("换种说法", icon: "arrow.triangle.2.circlepath", color: .iris, starter: .rephrase)
+                suggestion("考考我", icon: "pencil", color: .clay, starter: .quiz)
+                Button {
+                    rolePlaying = false
+                    draft = selectedExample == nil ? defaultQuestion : examplePrompt
+                } label: {
+                    Label(ui.t("讲解"), systemImage: "book.closed.fill").foregroundStyle(Color.cobalt)
+                        .padding(.horizontal, 12).frame(height: 34).background(Color.cobalt.opacity(0.08), in: Capsule())
+                }
+            }.font(.caption.bold()).labelStyle(.titleAndIcon).buttonStyle(.plain).disabled(running != nil)
+                .padding(.horizontal, 16)
+        }
+    }
+
+    private var dialoguePrompt: String { prompt(.dialogue, in: study) }
+
+    private func suggestion(_ title: String, icon: String, color: Color, starter: Starter) -> some View {
+        Button {
+            rolePlaying = false
+            draft = prompt(starter, in: study)
+            focused = true
+        } label: {
+            Label(ui.t(title), systemImage: icon)
+                .padding(.horizontal, 11).frame(height: 34)
+                .foregroundStyle(color).background(color.opacity(0.09), in: Capsule())
+        }
+    }
+
+    private func guidedAnswer(_ pair: Example, focus: PracticeFocus) -> some View {
+        let quoted = Example(sentence: pair.sentence, translation: focus.explanationCode == language.rawValue ? pair.translation : "")
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top, spacing: 5) {
+                Text(pair.sentence)
+                    .font(.system(focus.dialogue ? .headline : .body, design: .serif).weight(.semibold))
+                    .lineSpacing(3).fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+                    .onTapGesture { discuss(quoted, from: focus.spokenLanguage) }
+                    .accessibilityIdentifier(focus.dialogue ? "spoken-original" : "study-answer")
+                VStack(spacing: 0) {
+                    Listen(entry: Entry(word: pair.sentence, source: focus.spokenLanguage))
+                    Button { discuss(quoted, from: focus.spokenLanguage) } label: {
+                        Image(systemName: "bubble.left.fill").frame(width: 40, height: 36).contentShape(Rectangle())
+                    }.accessibilityLabel(ui.t("问这句"))
+                }.buttonStyle(.plain)
+            }
+            if !pair.translation.isEmpty {
+                Divider()
+                Label(ui.t("解释") + " · " + focus.explanationName, systemImage: "text.bubble")
+                    .font(.caption.weight(.bold)).foregroundStyle(Color.pine)
+                    .accessibilityIdentifier("explanation-language")
+                Text(pair.translation).font(.callout).lineSpacing(3)
+                    .foregroundStyle(Color.ink.opacity(0.9)).textSelection(.enabled)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier(focus.dialogue ? "spoken-translation" : "study-explanation")
+            }
+        }
+    }
+
+    private func exchange(_ turn: DialogueTurn, number: Int) -> some View {
+        VStack(spacing: 13) {
+            VStack(alignment: .trailing, spacing: 5) {
+                HStack(spacing: 7) {
+                    if turn.id != activeID {
+                        Button { fold(turn, collapsed: true) } label: {
+                            Label(ui.t("折叠"), systemImage: "chevron.up")
+                                .font(.caption2.weight(.semibold)).foregroundStyle(Color.iris)
+                                .padding(.horizontal, 10).frame(minHeight: 30)
+                                .background(Color.iris.opacity(0.08), in: Capsule())
+                        }.buttonStyle(.plain).accessibilityIdentifier("collapse-\(number)")
+                    }
+                    Text(turn.date, format: .dateTime.month().day().hour().minute())
+                        .font(.caption2).foregroundStyle(Color.soft)
+                    Text(ui.t("我") + "  ·  " + String(format: "%02d", number))
+                        .font(.caption.bold()).foregroundStyle(Color.pine)
+                }
+                if let focus = turn.focus {
+                    if let key = focus.tense, let mode = VerbTense(rawValue: key) {
+                        Text(focus.entry.word + " · " + ui.t(mode.name(focus.entry.source)))
+                            .font(.caption.bold()).foregroundStyle(Color.soft)
+                    }
+                    if let quote = focus.quote {
+                        Text("“" + quote.sentence + "”").font(.subheadline.italic()).lineLimit(3)
+                            .foregroundStyle(Color.pine).multilineTextAlignment(.trailing)
+                    }
+                }
+                Text(turn.question).lineSpacing(3).textSelection(.enabled)
+                    .foregroundStyle(.white).padding(.vertical, 12).padding(.horizontal, 15)
+                    .background(Color.pine, in: UnevenRoundedRectangle(topLeadingRadius: 20,
+                        bottomLeadingRadius: 20, bottomTrailingRadius: 5, topTrailingRadius: 20))
+            }.frame(maxWidth: .infinity, alignment: .trailing).padding(.leading, 36)
+            if turn.answer.isEmpty {
+                HStack(spacing:10) {
+                    ProgressView().tint(Color.iris)
+                    Text(ui.t("本机 AI 正在回答…")).font(.footnote.weight(.medium)).foregroundStyle(Color.iris)
+                }.padding(.horizontal,18).padding(.vertical,13).background(Color.iris.opacity(0.08),in:Capsule())
+                    .frame(maxWidth:.infinity).accessibilityIdentifier("ai-thinking")
+            } else {
+            HStack(alignment: .top, spacing: 9) {
+                Image(systemName: turn.isReference ? "book.fill" : "sparkles").font(.subheadline.bold()).foregroundStyle(.white)
+                    .frame(width: 32, height: 32).background(Color.iris.gradient, in: Circle())
+                VStack(alignment: .leading, spacing: 7) {
+                    HStack(spacing: 6) {
+                        Text(turn.isReference ? ui.t(turn.focus?.dialogue != true ? "离线词典讲解" : "离线对练示例") : "Quattro AI")
+                            .foregroundStyle(Color.iris)
+                        if let study = turn.focus?.study {
+                            Text(study.native).foregroundStyle(study.tint)
+                        }
+                    }.font(.caption.bold())
+                    if turn.isReference {
+                        Text(ui.t(turn.focus?.dialogue != true ? "本次未生成 AI 回答，以下内容来自本机词典。" : "本机 AI 暂未作答。这是预设的练习开场白。"))
+                            .font(.caption).foregroundStyle(Color.soft)
+                    }
+                    if let pair = turn.spoken, let focus = turn.focus {
+                        guidedAnswer(pair, focus: focus)
+                    } else {
+                        ForEach(Array((passages[turn.id] ?? [.text(turn.answer)]).enumerated()), id: \.offset) { i, part in
+                            switch part {
+                            case .text(let content):
+                                Text(content).lineSpacing(5).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                            case .example(let sample):
+                                HStack(spacing: 5) {
+                                    VStack(alignment: .leading, spacing: 5) {
+                                        Text(sample.sentence).font(.system(.body, design: .serif).weight(.semibold))
+                                            .fixedSize(horizontal: false, vertical: true)
+                                        Text(sample.translation).font(.subheadline).foregroundStyle(Color.soft)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }.fixedSize(horizontal: false, vertical: true)
+                                        .frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+                                        .onTapGesture { discuss(sample) }
+                                    ExampleTools(row: sample, language: entry.source,
+                                                 id: "reply-\(number)-example-\(i)") { discuss(sample) }
+                                }.padding(.leading, 10).padding(.vertical, 7)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .background(.white.opacity(0.7), in: RoundedRectangle(cornerRadius: 12))
+                            }
+                        }
+                    }
+                }.padding(14).background(Color.iris.opacity(0.085), in: UnevenRoundedRectangle(
+                    topLeadingRadius: 5, bottomLeadingRadius: 20, bottomTrailingRadius: 20, topTrailingRadius: 20))
+                Spacer(minLength: 2)
+            }
+            }
+        }.task(id: turn.answer.isEmpty || activeID == turn.id) {
+            guard activeID != turn.id, turn.spoken == nil, !turn.answer.isEmpty,
+                  turn.focus?.study == nil, turn.focus?.entry.source == entry.source, passages[turn.id] == nil else { return }
+            passages[turn.id] = PracticePassage.parse(turn.answer, from: entry.source, to: turn.focus?.language ?? language)
+        }
+    }
+
+    private var composer: some View {
+        VStack(spacing: 5) {
+            if let selectedExample {
+                HStack(spacing: 8) {
+                    Image(systemName: "quote.opening").foregroundStyle(Color.pine)
+                    Text(selectedExample.sentence).font(.subheadline.weight(.medium)).lineLimit(2)
+                        .accessibilityIdentifier("quoted-example")
+                    Spacer(minLength: 0)
+                    Button {
+                        self.selectedExample = nil
+                        quotedLanguage = nil
+                        if draft == examplePrompt { draft = "" }
+                    } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Color.soft).frame(width: 34, height: 34) }
+                    .accessibilityLabel(ui.t("取消引用"))
+                }.padding(.horizontal, 17)
+            }
+            suggestions
+            input
+        }.padding(.top, 8).background(.ultraThinMaterial)
+    }
+
+    private var input: some View {
+        HStack(alignment: .bottom, spacing: 10) {
+            TextField(ui.t(rolePlaying ? "轮到你了" : "继续提问"), text: $draft, axis: .vertical)
+                .focused($focused).lineLimit(1...4).font(.callout).padding(.vertical, 10)
+                .accessibilityIdentifier("prompt")
+                .onChange(of: draft) { if draft.count > 700 { draft = String(draft.prefix(700)) } }
+            Button {
+                if running != nil { finishFailure("已停止", allowReading: false) } else { send() }
+            } label: {
+                Image(systemName: running == nil ? "arrow.up" : "stop.fill").font(.headline)
+                    .foregroundStyle(.white).frame(width: 44,height: 44)
+                    .background(Color.iris.gradient, in: Circle())
+            }.accessibilityLabel(ui.t(running == nil ? "发送" : "停止"))
+                .accessibilityIdentifier("send")
+                .disabled(running == nil && draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        }
+        .padding(.leading, 16).padding(.trailing, 9).padding(.vertical, 8)
+        .panel(24).overlay(RoundedRectangle(cornerRadius: 24).stroke(Color.iris.opacity(focused ? 0.75 : 0.2)))
+        .padding(.horizontal, 15).padding(.vertical, 5)
+    }
+
+    private var studyExample: String? {
+        guard let selectedExample else { return nil }
+        let source = quotedLanguage ?? entry.source
+        if let sense, let rows = library.dictionary.study(sense, in: study).examples {
+            return rows.first { $0.lines[source.rawValue] == selectedExample.sentence }?.lines[study.rawValue]
+        }
+        if let lesson {
+            if selectedExample.sentence == lesson.examples[source] { return lesson.examples[study] }
+            if selectedExample.sentence == lesson.terms[source] { return lesson.terms[study] }
+        }
+        return nil
+    }
+
+    private func send() {
+        focused = false
+        let question = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !question.isEmpty, running == nil else { return }
+        let playing = rolePlaying || PracticePlan.wantsDialogue(question)
+        rolePlaying = playing
+        let focus = PracticeFocus(entry: entry, language: translationLanguage, tense: tense,
+                                  quote: selectedExample, dialogue: playing, study: study,
+                                  equivalent: terms[study], quoteLanguage: quotedLanguage,
+                                  studyExample: studyExample, questionCode: questionCode(question))
+        let plan = PracticePlan(focus: focus, context: currentLesson?.context ?? context, history: turns, question: question)
+            .withVerbGuide(library.dictionary.verbs, sense: sense)
+        let message = DialogueTurn(question: question, answer: "", focus: focus)
+        turns.append(message)
+        activeID = message.id
+        draft = ""
+        error = nil
+        guard Tutor.issue == nil, #available(iOS 26.0, *) else {
+            finishFailure(Tutor.issue ?? "本机模型暂不可用。")
+            return
+        }
+        monitor(message.id)
+        running = Task { @MainActor in
+            do {
+                let spoken = try await Tutor.converse(plan) { value in
+                    guard activeID == message.id else { return }
+                    turns[turns.count-1].answer = value
+                    monitor(message.id)
+                }
+                guard activeID == message.id else { return }
+                if let spoken {
+                    turns[turns.count-1].answer = spoken.text
+                    turns[turns.count-1].spoken = spoken
+                }
+                if let completed = turns.last { save(completed) }
+                activeID = nil
+                timeout?.cancel()
+                running = nil
+            } catch {
+                guard activeID == message.id else { return }
+                finishFailure(Tutor.problem(error) ?? ((error as? CocoaError)?.code == .formatting
+                    ? "本机 AI 未能用所需语言回答，请重试。" : "回答失败，请缩短问题后重试。"))
+            }
+        }
+    }
+
+    private func monitor(_ id: UUID) {
+        timeout?.cancel()
+        timeout = Task { @MainActor in
+            do { try await Task.sleep(for: .seconds(30)) } catch { return }
+            if activeID == id { finishFailure("本机模型响应超时，请重试。") }
+        }
+    }
+
+    private func referenceAnswer(_ focus: PracticeFocus) -> Example? {
+        guard let help = Lang(rawValue: focus.explanationCode) else { return nil }
+        let target = focus.spokenLanguage
+        var main: [String] = []
+        var notes: [String] = []
+        if let sentence = focus.selectedLine { main.append(sentence) }
+        if let sense {
+            let local = library.dictionary.study(sense, in: help)
+            let usage = library.dictionary.study(sense, in: target).tip.map(help.t)
+            if let note = usage ?? local.note { notes.append(note) }
+            for row in local.examples ?? [] {
+                guard let sentence = row.lines[target.rawValue] else { continue }
+                if focus.quote != nil, let selected = focus.selectedLine, sentence != selected { continue }
+                if !main.contains(sentence) { main.append(sentence) }
+                if target != help, let meaning = row.lines[help.rawValue] { notes.append(meaning) }
+                if main.count >= 2 { break }
+            }
+        }
+        if let lesson, let line = lesson.examples[target] {
+            if main.isEmpty { main.append(line) }
+            notes.append(lesson.displaying(study:target,translation:help,order:library.order).note)
+            if help != target, let translation = lesson.examples[help] { notes.append(translation) }
+        }
+        if target == entry.source, help == language {
+            if notes.isEmpty, let tip = tip ?? reading?.note { notes.append(tip) }
+            if let sample = focus.quote, !sample.translation.isEmpty, !notes.contains(sample.translation) {
+                notes.append(sample.translation)
+            } else if main.isEmpty, let reading {
+                for sample in reading.examples.prefix(2) {
+                    main.append(sample.sentence)
+                    if help != target { notes.append(sample.translation) }
+                }
+            }
+        }
+        if main.isEmpty, let term = focus.term, !notes.isEmpty { main.append(term) }
+        guard !main.isEmpty, !notes.isEmpty else { return nil }
+        if target == help {
+            return Example(sentence: (main + notes).joined(separator:"\n\n"), translation:"")
+        }
+        return Example(sentence: main.joined(separator:"\n\n"), translation: notes.joined(separator:"\n\n"))
+    }
+
+    private func finishFailure(_ reason: String, allowReading: Bool = true) {
+        guard let last = turns.last, activeID == last.id else { return }
+        activeID = nil
+        timeout?.cancel()
+        running?.cancel()
+        running = nil
+        if last.answer.isEmpty {
+            turns.removeLast()
+            if allowReading, let focus = last.focus, let opener = PracticePlan(focus: focus, context: context, history: turns, question: last.question).offlineStarter {
+                let reference = DialogueTurn(question: last.question, answer: opener.text,
+                                             isReference: true, focus: focus, spoken: opener)
+                turns.append(reference)
+                save(reference)
+                return
+            }
+            if allowReading, let focus = last.focus, !focus.dialogue,
+               last.question == defaultQuestion || last.question == examplePrompt,
+               let pair = referenceAnswer(focus) {
+                let reference = DialogueTurn(question: last.question, answer: pair.text, isReference: true,
+                                             focus: focus, spoken: pair)
+                turns.append(reference)
+                save(reference)
+                return
+            }
+            if draft.isEmpty { draft = last.question }
+        } else {
+            save(last)
+        }
+        error = ui.t(reason)
+    }
+}

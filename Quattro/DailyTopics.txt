@@ -1,0 +1,191 @@
+football;goal;goals;score;scored;scores;winner;equaliser;penalty;gol;goles;marcó
+zh;你|看到|最后|一分钟|的|那个|进球|了|吗？;看到了，我还以为要打平了呢！;用「你看到……了吗」和朋友聊刚刚发生的事。
+en;Did you see that last-minute goal?;Yes, I thought it was going to be a draw!;Use “Did you see…?” to bring up a moment you both watched.
+it;Hai visto quel gol all’ultimo minuto?;Sì, pensavo che finisse in pareggio!;Usa «Hai visto…?» per commentare un momento della partita.
+es;¿Viste ese gol en el último minuto?;¡Sí, pensé que iban a empatar!;Usa «¿Viste…?» para comentar una jugada con alguien.
+
+football;team;support;fans;club;derby;cup;league;champions;final;equipo;copa;liga
+zh;今晚|的|决赛|你|支持|哪支|球队？;我支持穿红球衣的那一队。;问球迷支持谁时，可以说「你支持哪支球队」。
+en;Who are you rooting for in tonight’s final?;I’m rooting for the team in red.;Use “root for” to say which side you want to win.
+it;Per chi fai il tifo nella finale di stasera?;Faccio il tifo per la squadra in rosso.;«Fare il tifo per» significa sostenere una squadra.
+es;¿A quién animas en la final de esta noche?;Animo al equipo de rojo.;Pon «a» delante del equipo al que animas.
+
+football;match;game;stadium;ticket;tickets;pitch;partido;estadio;entradas;football
+zh;周末|要不要|一起|去|现场|看球？;好啊，我来买票。;「要不要一起」可以用来轻松地邀请朋友。
+en;Want to see the match in person this weekend?;Sure, I’ll get the tickets.;“In person” means being there instead of watching on a screen.
+it;Ti va di andare allo stadio questo weekend?;Volentieri, prendo io i biglietti.;«Ti va di» con l’infinito è un invito informale.
+es;¿Te apetece ir al estadio este fin de semana?;Claro, yo compro las entradas.;«¿Te apetece…?» con infinitivo sirve para hacer una invitación.
+
+football;transfer;player;signs;signing;striker;midfielder;coach;manager;contract;fichaje;entrenador
+zh;你|觉得|新来|的|球员|会|首发|吗？;我觉得他会在下半场上场。;「首发」指从比赛开始就上场。
+en;Do you think the new player will start?;I think he’ll come on in the second half.;In football, “start” means play from the first minute.
+it;Secondo te il nuovo giocatore partirà titolare?;Penso che entrerà nel secondo tempo.;«Partire titolare» significa giocare dal primo minuto.
+es;¿Crees que el nuevo jugador será titular?;Creo que saldrá en la segunda parte.;«Ser titular» significa jugar desde el inicio del partido.
+
+sport;tennis;racquet;set;wimbledon;open;court;tenis
+zh;你|想不想|周六|一起|打|网球？;行啊，我带球拍。;「想不想」放在动词前就可以发出邀请。
+en;Do you fancy a game of tennis on Saturday?;Sure, I’ll bring the rackets.;“Fancy a game?” is an informal British invitation.
+it;Ti va una partita a tennis sabato?;Certo, porto io le racchette.;«Ti va» può essere seguito direttamente da un nome.
+es;¿Te apetece jugar al tenis el sábado?;Claro, yo llevo las raquetas.;Para deportes se suele decir «jugar a» y el nombre del deporte.
+
+sport;race;runner;running;marathon;record;training;cycling;athlete;olympics;olympic
+zh;你|上次|跑完|五|公里|用|了|多久？;差不多半个小时。;用「用了多久」询问完成一件事花的时间。
+en;How long did it take you to run five kilometres?;It took me about half an hour.;Use “How long did it take…?” to ask about duration.
+it;Quanto ci hai messo a correre cinque chilometri?;Ci ho messo circa mezz’ora.;«Metterci» esprime il tempo necessario per fare qualcosa.
+es;¿Cuánto tardaste en correr cinco kilómetros?;Tardé más o menos media hora.;Usa «tardar en» con un infinitivo para hablar de duración.
+
+sport;basketball;rugby;cricket;nba;season;win;wins;team;victory;game;sport;final
+zh;你们|队|这|赛季|打得|怎么样？;我们已经连赢三场了。;「怎么样」让对方评价一段时间的表现。
+en;How’s your team doing this season?;We’ve won three games in a row.;“In a row” describes a series without a break.
+it;Come sta andando la tua squadra questa stagione?;Abbiamo vinto tre partite di fila.;«Di fila» indica una serie senza interruzioni.
+es;¿Cómo le va a tu equipo esta temporada?;Hemos ganado tres partidos seguidos.;«¿Cómo le va a…?» sirve para preguntar por el rendimiento.
+
+music;concert;tickets;live;tour;festival;stage;shows;show;gigs;gig;concierto;gira
+zh;你|听过|这支|乐队|的|现场|吗？;听过，现场比录音还好听。;「听过」询问对方有没有这种经历。
+en;Have you ever seen this band live?;Yes, they sound even better in person.;Use “Have you ever…?” to ask about an experience.
+it;Hai mai visto questa band dal vivo?;Sì, dal vivo suonano ancora meglio.;«Dal vivo» si usa per un’esibizione a cui si assiste di persona.
+es;¿Has visto alguna vez a este grupo en directo?;Sí, suenan aún mejor en directo.;«En directo» describe una actuación que escuchas mientras ocurre.
+
+music;album;albums;record;debut;disco;álbum
+zh;新|专辑|里|你|最喜欢|哪首|歌？;我一直在循环播放第二首。;问歌曲时，量词用「首」。
+en;Which song on the new album do you like best?;I’ve had the second track on repeat.;“On repeat” means you keep listening to the same song.
+it;Qual è il tuo brano preferito del nuovo album?;Continuo ad ascoltare la seconda traccia.;Usa «preferito» dopo il nome per esprimere una preferenza.
+es;¿Qué canción del nuevo disco te gusta más?;No paro de escuchar la segunda.;«No parar de» con infinitivo indica una acción repetida.
+
+music;song;songs;single;track;video;hit;pop;shares;playlist;canción;dance
+zh;你|能|把|这首|歌|的|链接|发给|我|吗？;当然，我现在就发。;「能……吗」让请求听起来更自然。
+en;Could you send me the link to this song?;Of course, I’ll send it right now.;Start with “Could you…?” to make a polite request.
+it;Mi manderesti il link di questa canzone?;Certo, te lo mando subito.;Il condizionale «manderesti» rende la richiesta più gentile.
+es;¿Me podrías enviar el enlace de esta canción?;Claro, te lo envío ahora mismo.;El condicional «podrías» suaviza una petición.
+
+music;jazz;rock;classical;musician;guitar;piano;music;artists;artist;band;música
+zh;你|小时候|学过|什么|乐器？;我学过两年钢琴。;「小时候」放在句首或主语后，表示童年时期。
+en;Did you play an instrument when you were little?;I played the piano for two years.;“When you were little” is a casual way to talk about childhood.
+it;Da piccolo suonavi uno strumento?;Ho studiato pianoforte per due anni.;Usa «da piccola» se parli con una donna.
+es;¿Tocabas algún instrumento cuando eras pequeño?;Estudié piano durante dos años.;El imperfecto «tocabas» pregunta por una costumbre del pasado.
+
+travel;beach;desert;holiday;christmas;playa;desierto;navidad;viajes;destinos
+zh;你|能|想象|在|沙漠|里|过|圣诞节|吗？;我倒是很想试试！;用「你能想象……吗」邀请对方设想一个特别的场景。
+en;Can you imagine spending Christmas in the desert?;I’d love to try it!;Use an -ing form after “imagine”.
+it;Ti immagini di passare il Natale nel deserto?;Mi piacerebbe provarci!;«Ti immagini di» introduce una situazione insolita.
+es;¿Te imaginas pasar la Navidad en el desierto?;¡Me encantaría probarlo!;Después de «¿Te imaginas…?» puedes poner un infinitivo.
+
+travel;city;cities;town;museum;art;walking;guide;trip;ciudad;museo;pueblo;ruta
+zh;在|这座|城市|迷路|会|发现|什么？;说不定会发现一家老书店。;「说不定」表示一种有趣的可能性。
+en;What might we discover if we got lost here?;We might find an old bookshop.;“Might” expresses a possibility you are imagining.
+it;Cosa scopriremmo se ci perdessimo qui?;Magari troveremmo una vecchia libreria.;«Magari» può indicare una possibilità.
+es;¿Qué descubriríamos si nos perdiéramos por aquí?;Quizá encontraríamos una librería antigua.;Usa «si» y el imperfecto de subjuntivo para imaginar una situación.
+
+travel;train;rail;flight;airport;weekend;travel;island;coast;viaje;tren;avión
+zh;要不|我们|坐|火车|去|海边|吧？;好，还能一路看风景。;「要不……吧」用来征求对方对建议的看法。
+en;How about taking the train to the coast?;Great, we can enjoy the view on the way.;“How about” followed by an -ing form makes a suggestion.
+it;Che ne dici di andare al mare in treno?;Ottimo, possiamo goderci il panorama.;«Che ne dici di…?» introduce una proposta.
+es;¿Qué te parece si vamos en tren a la costa?;Genial, así disfrutamos del paisaje.;«¿Qué te parece si…?» sirve para proponer un plan.
+
+food;recipe;recipes;dinner;cook;cooking;easy;dish;kitchen;meal;food
+zh;今晚|我们|试试|这道|新菜|怎么样？;好啊，冰箱里还有什么？;在建议后加「怎么样」可以询问对方的想法。
+en;Shall we try this new recipe tonight?;Sure, what’s left in the fridge?;Use “Shall we…?” to suggest doing something together.
+it;Proviamo questa nuova ricetta stasera?;Certo, cosa ci resta in frigo?;Un verbo alla prima persona plurale può esprimere un invito.
+es;¿Probamos esta receta nueva esta noche?;Claro, ¿qué nos queda en la nevera?;El presente en primera persona del plural sirve para hacer propuestas.
+
+food;coffee;tea;morning;breakfast;cafe;drink;chocolate;bread
+zh;你|早上|习惯|先|喝|咖啡|吗？;我一般先喝杯水。;「一般」用来介绍日常习惯。
+en;Do you usually have coffee first thing in the morning?;I usually start with a glass of water.;“First thing” means before doing anything else.
+it;Di solito prendi subito il caffè al mattino?;Di solito inizio con un bicchiere d’acqua.;«Di solito» introduce un’abitudine.
+es;¿Sueles tomar café nada más levantarte?;Normalmente empiezo con un vaso de agua.;«Soler» con infinitivo describe una costumbre.
+
+food;restaurant;restaurants;chef;menu;eat;lunch;best;review
+zh;这家|餐厅|最|值得|点|什么？;我每次都点那道烤鱼。;「值得」可以放在动词前，表示做某事有价值。
+en;What’s worth ordering at this restaurant?;I always get the grilled fish.;After “worth”, use a verb ending in -ing.
+it;Cosa vale la pena ordinare in questo ristorante?;Prendo sempre il pesce alla griglia.;«Vale la pena» esprime che qualcosa merita di essere fatto.
+es;¿Qué merece la pena pedir en este restaurante?;Siempre pido el pescado a la plancha.;«Merece la pena» expresa que algo vale el esfuerzo.
+
+nature;bird;birds;migration;forest;trees;parrot;owl;eagle
+zh;你|能|听出|是|什么|鸟|在|叫|吗？;好像是只小麻雀。;「听出」强调通过声音辨认出来。
+en;Can you tell which bird is singing?;It sounds like a sparrow.;“Can you tell…?” asks whether someone can identify something.
+it;Riesci a capire quale uccello sta cantando?;Sembra un passero.;«Riuscire a» significa essere in grado di fare qualcosa.
+es;¿Sabes qué pájaro está cantando?;Parece un gorrión.;En una pregunta indirecta «qué» también lleva tilde.
+
+nature;sea;fish;turtle;turtles;shark;coral;ocean;whale;water;marine;dolphins
+zh;你|在|海里|见过|海龟|吗？;见过一次，离岸边很近。;「见过」询问之前的经历。
+en;Have you ever spotted a turtle in the sea?;Once, very close to the shore.;“Spot” suggests noticing something that is hard to see.
+it;Hai mai visto una tartaruga in mare?;Una volta, molto vicino alla riva.;Usa «mai» in una domanda per chiedere di un’esperienza.
+es;¿Has visto alguna vez una tortuga en el mar?;Una vez, muy cerca de la orilla.;«Alguna vez» se usa para preguntar por experiencias.
+
+nature;wild;wildlife;nature;animals;animal;species;habitat;bear;fox;cats;dogs
+zh;你家|附近|能|见到|什么|野生动物？;天黑以后偶尔能看到狐狸。;「偶尔」用来表示频率很低。
+en;What wild animals do you see near your home?;We sometimes see foxes after dark.;“After dark” means after the sun has gone down.
+it;Quali animali selvatici vedi vicino a casa tua?;Ogni tanto vediamo delle volpi dopo il tramonto.;«Ogni tanto» significa qualche volta.
+es;¿Qué animales salvajes ves cerca de tu casa?;De vez en cuando vemos zorros al anochecer.;«De vez en cuando» indica poca frecuencia.
+
+science;space;stars;star;telescope;moon;planet;mars;nasa;luna;espacio;galaxy
+zh;今晚|不用|望远镜|也|能|看到|星星|吗？;如果天晴的话，应该可以。;「如果……的话」引出条件。
+en;Can we see the stars tonight without a telescope?;We should be able to if the sky is clear.;“Without” introduces something you do not need.
+it;Possiamo vedere le stelle stasera senza telescopio?;Se il cielo è sereno, direi di sì.;«Direi di sì» è un modo prudente di rispondere.
+es;¿Podemos ver las estrellas esta noche sin telescopio?;Si está despejado, diría que sí.;«Diría que sí» expresa una respuesta afirmativa con cierta duda.
+
+science;ai;artificial;intelligence;technology;robot;robots;ia;tecnología;machine
+zh;你|会|让|机器人|帮|你|做|什么？;我会让它每天洗碗。;用「会」来谈论假设中的选择。
+en;What would you ask a robot to do for you?;I’d ask it to do the dishes every day.;Use “would” to talk about an imaginary choice.
+it;Cosa chiederesti a un robot di fare per te?;Gli chiederei di lavare i piatti ogni giorno.;Usa il condizionale per immaginare una scelta.
+es;¿Qué le pedirías a un robot que hiciera por ti?;Le pediría que lavara los platos todos los días.;Después de «le pediría que» se usa el imperfecto de subjuntivo.
+
+science;phone;smartphone;screen;app;digital;internet;social;video;móvil
+zh;你|能|一天|不|看|手机|吗？;也许可以，但我会想念地图软件。;「一天不……」表示一整天不做某件事。
+en;Could you go a day without checking your phone?;Maybe, but I’d miss my maps app.;“Go a day without” means spend a whole day avoiding something.
+it;Riusciresti a stare un giorno senza guardare il telefono?;Forse, ma mi mancherebbe l’app delle mappe.;«Senza» seguito dall’infinito indica un’azione che non si compie.
+es;¿Podrías pasar un día sin mirar el móvil?;Quizá, pero echaría de menos la aplicación de mapas.;«Echar de menos» significa sentir la falta de alguien o algo.
+
+screen;movie;film;cinema;review;premiere;films;movies;director
+zh;你|想|看|原声|电影|还是|配音版？;我更喜欢原声加字幕。;用「还是」列出两个选择。
+en;Would you rather watch it with subtitles or dubbed?;I prefer the original version with subtitles.;“Would you rather…?” lets someone choose between two options.
+it;Preferisci vederlo con i sottotitoli o doppiato?;Preferisco la versione originale con i sottotitoli.;Usa «o» per offrire una scelta fra due opzioni.
+es;¿Prefieres verla con subtítulos o doblada?;Prefiero la versión original con subtítulos.;«La» en «verla» se refiere a la película.
+
+screen;series;tv;episode;episodes;show;season;netflix;streaming
+zh;你|已经|看到|第几|集|了？;我刚看完第三集，别剧透！;「第几」用来询问顺序。
+en;Which episode are you on now?;I’ve just finished the third one. No spoilers!;“Be on” can describe how far you have got in a series.
+it;A che puntata sei arrivato?;Ho appena finito la terza. Niente spoiler!;Con una donna puoi dire «A che puntata sei arrivata?».
+es;¿Por qué capítulo vas ya?;Acabo de terminar el tercero. ¡No me cuentes nada!;«Ir por» indica hasta dónde has avanzado en una serie.
+
+screen;actors;actor;actress;award;awards;star;oscars;cast;best
+zh;你|觉得|谁|最|应该|拿奖？;我会选那个演老师的演员。;「你觉得」可以引出对方的看法。
+en;Who do you think deserves the award?;I’d pick the actor who played the teacher.;Use “deserve” when you believe someone has earned something.
+it;Secondo te chi merita il premio?;Sceglierei l’attore che ha interpretato l’insegnante.;«Secondo te» invita una persona a esprimere un’opinione.
+es;¿Quién crees que se merece el premio?;Yo elegiría al actor que hizo de profesor.;«Hacer de» puede indicar el papel de un actor.
+
+curiosities;history;first;ancient;old;discovered;found;archaeologists;remains;roman
+zh;你|猜|这件|东西|有|多少|年|了？;看起来至少有一百年了。;「你猜」可以把一个小知识变成有趣的问题。
+en;How old do you think this object is?;It looks at least a hundred years old.;“At least” introduces the lowest estimate you think is possible.
+it;Secondo te quanti anni ha questo oggetto?;Sembra che abbia almeno cento anni.;«Almeno» indica un limite minimo.
+es;¿Cuántos años crees que tiene este objeto?;Parece que tiene por lo menos cien años.;«Por lo menos» indica una cantidad mínima.
+
+curiosities;sleep;brain;memory;mind;dream;dreams;people;study;research;human
+zh;你|醒来|以后|还|记得|做过|的|梦|吗？;只记得一点点，很快就忘了。;「还记得」询问一段记忆是否仍然清楚。
+en;Do you remember your dreams when you wake up?;Only a little. I soon forget them.;Use the simple present for things that happen regularly.
+it;Ti ricordi i sogni quando ti svegli?;Solo un po’, poi li dimentico subito.;«Quando» introduce il momento in cui succede qualcosa.
+es;¿Te acuerdas de tus sueños cuando te despiertas?;Solo un poco, luego se me olvidan.;El verbo «acordarse» lleva la preposición «de».
+
+curiosities;earth;sun;sky;image;light;blue;color;colours;cloud;clouds;photos
+zh;你|有没有|想过|天空|为什么|是|蓝色|的？;想过，但我一直解释不清。;「有没有想过」可以用来引出一个有趣的问题。
+en;Have you ever wondered why the sky is blue?;Yes, but I’ve never managed to explain it.;Keep statement word order after “wondered why”.
+it;Ti sei mai chiesto perché il cielo è azzurro?;Sì, ma non sono mai riuscito a spiegarlo.;«Chiedersi» significa fare una domanda a se stessi.
+es;¿Te has preguntado alguna vez por qué el cielo es azul?;Sí, pero nunca he conseguido explicarlo.;Usa «por qué» en dos palabras para introducir una pregunta.
+
+travel;journey;departure;airport;adventure;viajar;viajeros
+zh;一路|顺风！;谢谢！到了我给你发消息。;送朋友出发时，用「一路顺风」祝福对方旅途平安。
+en;Have a good trip!;Thanks! I’ll text you when I arrive.;Say this to a friend about to leave on a journey.
+it;Buon viaggio!;Grazie! Ti scrivo quando arrivo.;Usa «Buon viaggio!» per salutare qualcuno che sta partendo.
+es;¡Buen viaje!;¡Gracias! Te escribo al llegar.;Usa «¡Buen viaje!» para despedirte de alguien que va a viajar.
+
+football;world cup;mundial
+zh;世界杯|期间|你|一般|和|谁|一起|看球？;我喜欢和朋友们一起看淘汰赛。;「期间」放在活动或时间段后，意思是在这段时间里。
+en;Who do you usually watch the World Cup with?;I like watching the knockout rounds with friends.;Ending a question with “with” sounds natural in conversation.
+it;Con chi guardi di solito i Mondiali di calcio?;Mi piace guardare le partite a eliminazione diretta con gli amici.;«Con chi» si usa per chiedere con quali persone si fa qualcosa.
+es;¿Con quién sueles ver los partidos del Mundial?;Me gusta ver las eliminatorias con mis amigos.;«¿Con quién…?» pregunta por la compañía. «Sueles» indica una costumbre.
+
+music;ep;new ep;mini album
+zh;你|听过|他们|刚出|的|那张|迷你专辑|吗？;听过，我最喜欢开头那首歌。;「刚出」表示作品是最近发行的。
+en;Have you heard their new EP yet?;Yes, the opening track is my favourite.;Use “yet” at the end of a question about a recent release.
+it;Hai già ascoltato il loro nuovo EP?;Sì, il mio brano preferito è il primo.;«Già» chiede se qualcuno ha avuto il tempo di fare qualcosa.
+es;¿Ya has escuchado su nuevo EP?;Sí, la primera canción es mi favorita.;«¿Ya has…?» pregunta si alguien ha hecho algo recientemente.

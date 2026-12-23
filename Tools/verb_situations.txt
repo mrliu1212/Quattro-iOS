@@ -1,0 +1,57 @@
+# Four additional activities per common verb. No conjugated forms are constructed here.
+ir al cine|andare al cinema|go to the movies|去看电影
+ir al trabajo en bici|andare al lavoro in bici|go to work by bike|骑车上班
+ir a la playa|andare in spiaggia|go to the beach|去海边
+ir a Roma en tren|andare a Roma in treno|go to Rome by train|坐火车去罗马
+querer una mesa junto a la ventana|volere un tavolo vicino alla finestra|want a table by the window|想要一张靠窗的桌子
+querer cambiar de trabajo|volere cambiare lavoro|want to change jobs|想换工作
+querer viajar juntos|volere viaggiare insieme|want to travel together|想一起旅行
+querer aprender a bailar|volere imparare a ballare|want to learn to dance|想学跳舞
+entender el mensaje|capire il messaggio|understand the message|看懂留言
+entender la explicación|capire la spiegazione|understand the explanation|听懂解释
+entender las instrucciones|capire le istruzioni|understand the instructions|看懂操作说明
+entender la diferencia|capire la differenza|understand the difference|明白区别
+hablar con el médico|parlare con il medico|speak with the doctor|跟医生谈谈
+hablar de trabajo|parlare di lavoro|speak about work|聊工作
+hablar en italiano|parlare in italiano|speak in Italian|用意大利语交流
+hablar con los vecinos|parlare con i vicini|speak to the neighbors|跟邻居聊天
+comer en casa|mangiare a casa|eat at home|在家吃饭
+comer una ensalada|mangiare un’insalata|eat a salad|吃沙拉
+comer juntos|mangiare insieme|eat together|一起吃饭
+comer pescado fresco|mangiare pesce fresco|eat fresh fish|吃新鲜的鱼
+beber café sin azúcar|bere il caffè senza zucchero|drink coffee without sugar|喝不加糖的咖啡
+beber agua con gas|bere acqua frizzante|drink sparkling water|喝气泡水
+beber té después de cenar|bere tè dopo cena|drink tea after dinner|晚饭后喝茶
+beber zumo de naranja|bere succo d’arancia|drink orange juice|喝橙汁
+tener una reserva|avere una prenotazione|have a reservation|有预约
+tener una reunión en Milán|avere una riunione a Milano|have a meeting in Milan|在米兰有个会
+tener dos días libres|avere due giorni liberi|have two days off|有两天假
+tener tiempo para descansar|avere tempo per riposare|have time to rest|有时间休息
+hacer una pregunta|fare una domanda|ask a question|提问题
+hacer la compra|fare la spesa|do the grocery shopping|去买菜
+hacer una lista|fare una lista|make a list|列清单
+hacer ejercicio en casa|fare esercizio a casa|exercise at home|在家锻炼
+venir a cenar|venire a cena|come for dinner|来吃晚饭
+venir en autobús|venire in autobus|come by bus|坐公交车来
+venir con amigos|venire con amici|come with friends|和朋友一起来
+venir a la fiesta|venire alla festa|come to the party|来参加聚会
+leer las noticias|leggere le notizie|read the news|看新闻
+leer un libro de cocina|leggere un libro di cucina|read a cookbook|看食谱
+leer en voz alta|leggere ad alta voce|read aloud|大声朗读
+leer la carta de Ana|leggere la lettera di Anna|read Ana’s letter|读安娜的信
+escribir en español|scrivere in spagnolo|write in Spanish|用西班牙语写作
+escribir un correo al hotel|scrivere un’email all’albergo|write an email to the hotel|给酒店写邮件
+escribir la dirección|scrivere l’indirizzo|write the address|写地址
+escribir un cuento|scrivere un racconto|write a short story|写短篇故事
+trabajar desde casa|lavorare da casa|work from home|居家办公
+trabajar en el centro|lavorare in centro|work downtown|在市中心工作
+trabajar juntos|lavorare insieme|work together|一起工作
+trabajar los domingos|lavorare la domenica|work on Sundays|周日上班
+decir que sí|dire di sì|say yes|答应下来
+decir algo importante|dire qualcosa di importante|say something important|说重要的事
+decir la verdad|dire la verità|tell the truth|说实话
+decir lo mismo|dire la stessa cosa|say the same thing|说同样的话
+aprender a cocinar|imparare a cucinare|learn to cook|学做饭
+aprender italiano en Roma|imparare l’italiano a Roma|learn Italian in Rome|在罗马学意大利语
+aprender palabras nuevas|imparare parole nuove|learn new words|学习新词
+aprender a nadar|imparare a nuotare|learn to swim|学游泳

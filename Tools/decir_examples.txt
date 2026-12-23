@@ -1,0 +1,46 @@
+# tense | Spanish | Italian | English | Chinese
+present|¿Qué dices cuando alguien te da las gracias?|Cosa dici quando qualcuno ti ringrazia?|What do you say when someone thanks you?|别人感谢你时，你怎么说？
+present|Mi abuela siempre dice que hay que tener paciencia.|Mia nonna dice sempre che bisogna avere pazienza.|My grandmother always says we need to be patient.|我奶奶总说我们要有耐心。
+present|En casa decimos «buen provecho» antes de comer.|A casa diciamo «buon appetito» prima di mangiare.|At home we say “enjoy your meal” before we eat.|我们家吃饭前会说“请慢用”。
+present|Dicen que mañana va a llover.|Dicono che domani pioverà.|They say it’s going to rain tomorrow.|听说明天会下雨。
+past|¿Qué le dijiste al médico?|Che cosa hai detto al medico?|What did you tell the doctor?|你跟医生说了什么？
+past|Ana me dijo que llegaría tarde.|Anna mi ha detto che sarebbe arrivata tardi.|Ana told me she would be late.|安娜跟我说她会迟到。
+past|Al final, dijimos que sí.|Alla fine abbiamo detto di sì.|In the end we said yes.|我们最后答应了。
+past|Nos dijeron que la tienda estaba cerrada.|Ci hanno detto che il negozio era chiuso.|They told us the shop was closed.|他们说商店已经关门了。
+imperfect|De niño, decía que quería ser piloto.|Da bambino dicevo che volevo fare il pilota.|As a child I used to say I wanted to be a pilot.|小时候我常说自己想当飞行员。
+imperfect|¿Qué decías antes de que sonara el teléfono?|Che cosa stavi dicendo prima che squillasse il telefono?|What were you saying before the phone rang?|电话响之前你在说什么？
+imperfect|Siempre decíamos lo mismo.|Dicevamo sempre la stessa cosa.|We always used to say the same thing.|我们以前总说同样的话。
+imperfect|Mis padres me decían que descansara más.|I miei genitori mi dicevano di riposare di più.|My parents used to tell me to rest more.|爸妈以前常叫我多休息。
+perfect|¿Has dicho que vienes mañana?|Hai detto che vieni domani?|Did you say you’re coming tomorrow?|你刚说你明天来吗？
+perfect|El médico me ha dicho que descanse.|Il medico mi ha detto di riposare.|The doctor has told me to rest.|医生嘱咐我多休息。
+perfect|Ya hemos dicho todo lo necesario.|Abbiamo già detto tutto il necessario.|We’ve already said everything we needed to say.|该说的我们都说了。
+perfect|Me han dicho que aquí se come bien.|Mi hanno detto che qui si mangia bene.|I’ve heard the food here is good.|我听说这里的菜很好吃。
+future|Te diré la hora exacta esta noche.|Ti dirò l’ora esatta stasera.|I’ll tell you the exact time tonight.|我今晚告诉你具体时间。
+future|¿Qué le dirás a tu jefe?|Che cosa dirai al tuo capo?|What will you tell your boss?|你打算怎么跟老板说？
+future|Ella nos dirá dónde esperar.|Lei ci dirà dove aspettare.|She’ll tell us where to wait.|她会告诉我们在哪儿等。
+future|Se lo diremos después de cenar.|Glielo diremo dopo cena.|We’ll tell them after dinner.|我们晚饭后再告诉他们。
+conditional|Yo diría que falta un poco de sal.|Direi che manca un po’ di sale.|I’d say it needs a little more salt.|我觉得还差一点盐。
+conditional|¿Qué dirías en mi lugar?|Cosa diresti al mio posto?|What would you say in my place?|换作你，你会怎么说？
+conditional|Mi madre diría que es demasiado caro.|Mia madre direbbe che è troppo caro.|My mother would say it’s too expensive.|我妈妈会说这太贵了。
+conditional|Sin más datos, no diríamos eso.|Senza altri dati non diremmo una cosa del genere.|Without more information we wouldn’t say that.|没有更多信息，我们不会这么说。
+subPresent|Quiero que me digas lo que piensas.|Voglio che tu mi dica cosa pensi.|I want you to tell me what you think.|我想让你告诉我你的想法。
+subPresent|No creo que diga que no.|Non credo che dica di no.|I don’t think she’ll say no.|我觉得她不会拒绝。
+subPresent|Es mejor que lo digamos ahora.|È meglio che lo diciamo adesso.|We’d better say it now.|我们最好现在就说。
+subPresent|Espero que nos digan el precio hoy.|Spero che ci dicano il prezzo oggi.|I hope they tell us the price today.|希望他们今天能告诉我们价格。
+subPast|Si me dijeras la hora, podría organizarme.|Se mi dicessi l’ora, potrei organizzarmi.|If you told me the time, I could make plans.|要是你告诉我时间，我就能安排了。
+subPast|Le pedí que no dijera nada.|Le ho chiesto di non dire niente.|I asked her not to say anything.|我请她什么也别说。
+subPast|Querían que dijéramos la verdad.|Volevano che dicessimo la verità.|They wanted us to tell the truth.|他们想让我们说实话。
+subPast|Me sorprendió que dijeran que sí.|Mi ha sorpreso che abbiano detto di sì.|I was surprised they said yes.|他们居然答应了，我很意外。
+command|Di tu nombre en voz alta.|Di’ il tuo nome ad alta voce.|Say your name out loud.|大声说出你的名字。
+command|Diga su dirección, por favor.|Dica il suo indirizzo, per favore.|Please state your address.|请说一下您的地址。
+command|Digamos algo bonito para empezar.|Diciamo qualcosa di bello per iniziare.|Let’s start by saying something nice.|我们先说句好听的吧。
+command|Digan juntos la última palabra.|Dite insieme l’ultima parola.|Say the last word together.|大家一起说最后一个词。
+gerund|¿Qué estás diciendo?|Che cosa stai dicendo?|What are you saying?|你在说什么？
+gerund|Sigue diciendo que no tiene tiempo.|Continua a dire che non ha tempo.|He keeps saying he has no time.|他一直说自己没时间。
+gerund|Llevo meses diciendo lo mismo.|Sono mesi che dico la stessa cosa.|I’ve been saying the same thing for months.|这话我说了好几个月了。
+gerund|Entró diciendo que tenía buenas noticias.|È entrata dicendo che aveva buone notizie.|She came in saying she had good news.|她一进来就说有好消息。
+gerund|Terminó la llamada diciendo «hasta mañana».|Ha concluso la chiamata dicendo «a domani».|He ended the call by saying “see you tomorrow.”|他最后说了句“明天见”，然后挂了电话。
+participle|Dicho esto, podemos empezar.|Detto questo, possiamo cominciare.|That said, we can begin.|话说到这里，我们可以开始了。
+participle|Lo dicho, nos vemos a las ocho.|Come detto, ci vediamo alle otto.|As agreed, see you at eight.|说好了，八点见。
+participle|Nunca había dicho eso antes.|Non avevo mai detto una cosa del genere.|I had never said that before.|我以前从没说过这种话。
+participle|Ya está todo dicho.|È già stato detto tutto.|Everything has been said.|该说的都说了。

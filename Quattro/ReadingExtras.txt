@@ -1,0 +1,53 @@
+football
+门将;goalkeeper;portiere;portero
+看台上的人;crowd;pubblico;público
+大家准备离开;everyone was getting ready to leave;tutti si preparavano ad andare via;todos se preparaban para irse
+说某人正准备做一件事。;Describe what someone was getting ready to do.;Descrivi ciò che qualcuno si preparava a fare.;Describe lo que alguien se disponía a hacer.
+
+sport
+比赛;race;gara;carrera
+纪录;record;record;récord
+我跑得太快;I started my first race too fast;sono partito troppo veloce;salí demasiado rápido
+描述起步太快，可把速度换成别的程度。;Describe starting too fast. Adjust the pace to fit the story.;Descrivi una partenza troppo veloce. Puoi cambiare il ritmo.;Describe una salida demasiado rápida. Puedes variar el ritmo.
+
+music
+麦克风;microphone;microfono;micrófono
+歌手;singer;cantante;cantante
+演唱会中途;Halfway through the concert;A metà concerto;A mitad del concierto
+把事件放在某个活动进行到一半的时候。;Place an event halfway through an activity.;Colloca un fatto a metà di un’attività.;Sitúa un hecho a mitad de una actividad.
+
+travel
+小镇;small town;paesino;pueblo
+火车;train;treno;tren
+回家的路上;On the way home;Al ritorno;De camino a casa
+用回程作时间背景，再讲发生的事。;Introduce something that happened on the way back.;Introduci un fatto accaduto durante il ritorno.;Introduce algo que pasó durante la vuelta.
+
+food
+鸡蛋;eggs;uova;huevos
+早餐;Breakfast;colazione;desayuno
+昨天的面包;yesterday’s bread;pane di ieri;pan de ayer
+替换食物名称，说明它是哪天留下的。;Change the food to say what was left from yesterday.;Cambia l’alimento per parlare degli avanzi di ieri.;Cambia el alimento para hablar de lo que sobró ayer.
+
+nature
+阳台;balcony;balcone;balcón
+窗帘;curtain;tenda;cortina
+在窗边;by the window;accanto alla finestra;junto a la ventana
+换一个参照物，介绍人或物所在的位置。;Swap the landmark to describe a location.;Cambia il riferimento per indicare una posizione.;Cambia el punto de referencia para describir una ubicación.
+
+science
+自行车;bike;bici;bici
+光线;light;luce;luz
+第一次;for the first time;per la prima volta;por primera vez
+强调某个经历是第一次发生。;Mark a first experience.;Segnala una prima esperienza.;Señala una primera experiencia.
+
+screen
+电影;film;film;película
+结局;ending;finale;final
+片尾字幕后面;after the credits;dopo i titoli di coda;después de los créditos
+说明一件事紧接着什么发生。;Say what one event followed.;Indica dopo cosa è avvenuto un fatto.;Explica después de qué ocurrió algo.
+
+curiosities
+旧书;old book;vecchio libro;libro viejo
+喷泉;fountain;fontana;fuente
+三十年前;thirty years ago;trent’anni fa;hace treinta años
+替换时间长度，说一件事距今有多久。;Change the time interval to say how long ago something happened.;Cambia l’intervallo per indicare quanto tempo fa è successo qualcosa.;Cambia el plazo para decir cuánto tiempo hace que ocurrió algo.

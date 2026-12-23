@@ -1,0 +1,602 @@
+import Foundation
+import NaturalLanguage
+import SQLite3
+
+enum Lang: String, Codable, Identifiable, CaseIterable {
+    case zh, en, it, es
+    var id: String { rawValue }
+    var name: String {
+        switch self {
+        case .zh: "中文"
+        case .en: "英语"
+        case .it: "意大利语"
+        case .es: "西班牙语"
+        }
+    }
+    var native: String {
+        switch self {
+        case .zh: "简体中文"
+        case .en: "English"
+        case .it: "Italiano"
+        case .es: "Español"
+        }
+    }
+    var voice: String {
+        switch self {
+        case .zh: "zh-CN"
+        case .en: "en-US"
+        case .it: "it-IT"
+        case .es: "es-ES"
+        }
+    }
+    var language: Locale.Language { .init(identifier: self == .zh ? "zh-Hans" : rawValue) }
+    static func restored(_ codes: [String]) -> [Lang] {
+        let values = codes.compactMap(Lang.init)
+        return values.count == 4 && Set(values).count == 4 ? values : allCases
+    }
+    static func targets(for source: Lang, order: [Lang]) -> [Lang] {
+        order.filter { $0 != source }
+    }
+}
+
+extension String {
+    var cleaned: String {
+        trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: "¡!¿?。，、？！，.")))
+            .split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
+            .replacingOccurrences(of: "’", with: "'").precomposedStringWithCanonicalMapping
+    }
+}
+
+struct Entry: Identifiable, Codable, Hashable {
+    let word: String
+    let source: Lang
+    var id: String { source.rawValue + ":" + word.lowercased() }
+}
+
+struct Sense: Identifiable {
+    let id: String
+    let gloss: String
+    var terms: [Lang: [String]]
+    var verbLemma: String?
+    var usage: [Lang:Study]?
+    var equivalentIDs: Set<String> = []
+    var supplements: [Lang:String] = [:]
+    var part: String {
+        switch id.last {
+        case "v": "动词"
+        case "n": "名词"
+        case "a": "形容词"
+        case "r": "副词"
+        case "p": "常用表达"
+        default: "翻译"
+        }
+    }
+    var credit: String { id.isEmpty ? "系统翻译" : id.hasPrefix("q") ? "Quattro 词库" : (id.hasPrefix("verb|") || id.hasPrefix("k")) ? "Wiktionary · Kaikki" : "Open Multilingual WordNet" }
+}
+
+struct Lookup {
+    let entry: Entry
+    let alternatives: [Lang]
+    let senses: [Sense]
+    let lemma: String?
+}
+
+final class Lexicon {
+    private var db: OpaquePointer?
+    private var atlas: OpaquePointer?
+    let verbs: VerbBook
+    private var usage: [String:[String:UsageGroup]] = [:]
+    private var tableware: [Utensil] = []
+    init(path: String? = Bundle.main.path(forResource: "Lexicon", ofType: "sqlite")) {
+        verbs = VerbBook(path: path.map {
+            URL(fileURLWithPath: $0).deletingLastPathComponent().appendingPathComponent("Verbs.sqlite").path
+        })
+        if let path {
+            let folder = URL(fileURLWithPath:path).deletingLastPathComponent()
+            if let text = try? String(contentsOf:folder.appendingPathComponent("Tableware.txt"), encoding:.utf8) {
+                tableware = text.components(separatedBy:"\n\n").compactMap(Utensil.init)
+            }
+            if let text = try? String(contentsOf:folder.appendingPathComponent("UsageNotes.txt"), encoding:.utf8) {
+                for block in text.components(separatedBy:"\n\n") {
+                    guard let page = UsageGroup(block) else { continue }
+                    for ref in page.ids { usage[page.headword,default:[:]][ref] = page }
+                }
+            }
+            sqlite3_open_v2(path, &db, SQLITE_OPEN_READONLY, nil)
+            let other = URL(fileURLWithPath: path).deletingLastPathComponent().appendingPathComponent("Atlas.sqlite")
+            if sqlite3_open_v2(other.path, &atlas, SQLITE_OPEN_READONLY, nil) != SQLITE_OK {
+                sqlite3_close(atlas)
+                atlas = nil
+            }
+        }
+    }
+    deinit { sqlite3_close(db); sqlite3_close(atlas) }
+
+    private func matches(_ text: String) -> [(Lang, Sense)] {
+        var key = text
+        if text.range(of: #"\p{Han}"#, options: .regularExpression) != nil {
+            key = text.applyingTransform(.init("Traditional-Simplified"), reverse: false) ?? text
+        }
+        var rows = search(text, in: db, supplement: false)
+        if key != text {
+            let simplified = search(key, in: db, supplement: false)
+            rows += simplified.filter { item in !rows.contains(where: { $0.1.id == item.1.id }) }
+        }
+        guard let atlas else { return rows }
+        let extra = search(key, in: atlas, supplement: true)
+        let needle = key.lowercased()
+        func direct(_ row: (Lang,Sense)) -> Bool {
+            guard let primary = row.1.terms[row.0]?.first, primary.lowercased() == needle else { return false }
+            return primary.count > 1 && primary == primary.uppercased() && key != primary && row.0 != .zh ? false : true
+        }
+        // Retain original sense identifiers for saved words, cached examples and topics.
+        // Match only a unique candidate of the same part of speech with agreement
+        // in every shared language, including at least one other than the query.
+        for (lang, entry) in extra {
+            let candidates = rows.indices.filter { index in
+                let existing = rows[index]
+                guard existing.0 == lang, existing.1.id.last == entry.id.last else { return false }
+                let shared = entry.terms.keys.filter { existing.1.terms[$0] != nil }
+                guard shared.count >= 2 else { return false }
+                return shared.allSatisfy { code in
+                    let words = Set(existing.1.terms[code, default: []].map { $0.lowercased() })
+                    return entry.terms[code, default: []].contains { words.contains($0.lowercased()) }
+                }
+            }
+            if candidates.count == 1, let i = candidates.first {
+                let origin = Lang(rawValue: String(entry.id.dropFirst().prefix(2)))
+                if let origin, rows[i].1.supplements[origin] == nil,
+                   rows[i].1.id.prefix(3) != entry.id.prefix(3) {
+                    rows[i].1.supplements[origin] = entry.id
+                    if !rows[i].1.id.hasPrefix("q") {
+                        // Prefer a common equivalent when both dictionaries list it.
+                        for (language, values) in entry.terms {
+                            if var existing = rows[i].1.terms[language] {
+                                if origin == .en, language != lang, let preferred = values.first,
+                                   let position = existing.firstIndex(of: preferred), position > 0 {
+                                    existing.insert(existing.remove(at: position), at: 0)
+                                    rows[i].1.terms[language] = existing
+                                }
+                            } else { rows[i].1.terms[language] = values }
+                        }
+                    }
+                    continue
+                }
+            }
+            rows.append((lang,entry))
+        }
+        // Keep curated meanings first. For other lookups prefer a direct headword
+        // over abbreviations, taxonomic names, and a match buried in a synonym list.
+        for language in Lang.allCases {
+            guard let first = rows.firstIndex(where: { $0.0 == language }),
+                  !rows[first].1.id.hasPrefix("q") else { continue }
+            let top = rows[first]
+            let preferable = rows.indices.first { i in
+                let candidate = rows[i]
+                guard candidate.0 == language, direct(candidate), candidate.1.terms.count == 4 else { return false }
+                if !direct(top) { return true }
+                let sameEnglish = candidate.1.terms[.en]?.first == top.1.terms[.en]?.first
+                return candidate.1.id.hasPrefix("ken") && sameEnglish && candidate.1.part == top.1.part
+            }
+            if let i = preferable, i != first { rows.insert(rows.remove(at: i), at: first) }
+        }
+        if let first = rows.first, !first.1.id.hasPrefix("q"), !direct(first),
+           let index = rows.firstIndex(where: { direct($0) && $0.1.terms.count >= max(3,first.1.terms.count) }) {
+            rows.insert(rows.remove(at: index), at: 0)
+        }
+        return rows
+    }
+
+    private func search(_ text: String, in db: OpaquePointer?, supplement: Bool) -> [(Lang, Sense)] {
+        guard let db else { return [] }
+        let sql = """
+        SELECT DISTINCT lang, ref, gloss, zh, en, it, es, score
+        FROM item JOIN sense ON senseID = id WHERE word = ?
+        ORDER BY \(supplement ? "score / 10 DESC, id" : "score DESC, ref"), lang
+        """
+        var query: OpaquePointer?
+        guard sqlite3_prepare_v2(db, sql, -1, &query, nil) == SQLITE_OK else { return [] }
+        defer { sqlite3_finalize(query) }
+        sqlite3_bind_text(query, 1, text.lowercased(), -1, unsafeBitCast(-1, to: sqlite3_destructor_type.self))
+        func field(_ index: Int32) -> String { String(cString: sqlite3_column_text(query, index)) }
+        var result: [(Lang, Sense)] = []
+        while sqlite3_step(query) == SQLITE_ROW {
+            guard let lang = Lang(rawValue: field(0)) else { continue }
+            var terms: [Lang:[String]] = [:]
+            for (i, code) in [Lang.zh, .en, .it, .es].enumerated() {
+                let value = field(Int32(i + 3))
+                let words = value.components(separatedBy: " · ").filter { !$0.isEmpty && $0 != "GAP!" }
+                if !words.isEmpty { terms[code] = words }
+            }
+            result.append((lang, Sense(id: field(1), gloss: field(2), terms: terms)))
+        }
+        return result
+    }
+
+    private func guess(_ word: String) -> Lang {
+        if word.range(of: #"\p{Han}"#, options: .regularExpression) != nil { return .zh }
+        let recognizer = NLLanguageRecognizer()
+        recognizer.languageConstraints = [.english, .italian, .spanish]
+        recognizer.processString(word)
+        return Lang(rawValue: recognizer.dominantLanguage?.rawValue ?? "") ?? .en
+    }
+
+    func lookup(_ text: String, from explicit: Lang? = nil) -> Lookup {
+        let word = text.cleaned
+        var rows = matches(word)
+        var forms: [Lang: String] = [:]
+        // Preserve distinct homonyms, e.g. a fork in the road or a knife as a weapon.
+        for utensil in tableware {
+            guard let language = utensil.words.first(where:{ $0.value == word.lowercased() })?.key else { continue }
+            let matches = rows.filter { $0.0 == language && utensil.ids.contains($0.1.id) }
+            var primary = matches.first?.1 ?? Sense(id:utensil.ref, gloss:utensil.notes["en"]!, terms:[:])
+            for (lang, value) in utensil.words {
+                primary.terms[lang] = [value] + primary.terms[lang,default:[]].filter { $0 != value }
+            }
+            primary.equivalentIDs = utensil.ids
+            rows.removeAll { $0.0 == language && utensil.ids.contains($0.1.id) }
+            rows.insert((language,primary), at:0)
+        }
+        let hits = verbs.lookup(word)
+        let core = hits.first { !$0.lessons.isEmpty }
+        let direct = rows.first
+        let priority = direct.map { row in row.1.id.hasPrefix("q") || tableware.contains { $0.ids.contains(row.1.id) } } ?? false
+        let source = explicit ?? (priority ? direct?.0 : core?.lang)
+            ?? direct?.0 ?? hits.first?.lang ?? guess(word)
+        let verbsInLanguage = hits.filter { $0.lang == source }
+        var entries: [(Lang,Sense)] = []
+        for hit in verbsInLanguage {
+            let base = hit.lemma
+            let original = rows.filter { $0.0 == source && $0.1.id.last == "v" }
+            let exact = base == word.lowercased() || (verbsInLanguage.count == 1 && original.first?.1.id.hasPrefix("q") == true)
+            let definitions = exact ? original : matches(base).filter { $0.0 == source && $0.1.id.last == "v" }
+            var item = definitions.first?.1 ?? Sense(id: "verb|" + hit.id + "|v", gloss: hit.gloss, terms: [source:[base]])
+            item.verbLemma = base
+            for lang in Lang.allCases where lang != source && item.terms[lang] == nil {
+                if let translation = hit.equivalents[lang.rawValue] { item.terms[lang] = [translation] }
+            }
+            if let i = rows.firstIndex(where: { $0.0 == source && $0.1.id == item.id }) {
+                rows[i].1 = item
+            } else if !entries.contains(where: { $0.1.id == item.id }) {
+                entries.append((source, item))
+            }
+        }
+        let top = rows.first { $0.0 == source }
+        if top?.1.id.hasPrefix("q") != true, let first = entries.first,
+           verbsInLanguage.contains(where: { $0.lemma == first.1.verbLemma && !$0.lessons.isEmpty }) {
+            rows.insert(contentsOf: entries, at: 0)
+        } else {
+            rows += entries
+        }
+        if !rows.contains(where: { $0.0 == source }), !word.contains(" "), source != .zh, !word.isEmpty {
+            let tagger = NLTagger(tagSchemes: [.lemma])
+            tagger.string = word.lowercased()
+            let range = word.lowercased().startIndex..<word.lowercased().endIndex
+            tagger.setLanguage(NLLanguage(rawValue: source.rawValue), range: range)
+            if let base = tagger.tag(at: range.lowerBound, unit: .word, scheme: .lemma).0?.rawValue,
+               base.lowercased() != word.lowercased() {
+                let more = matches(base).filter { $0.0 == source }
+                if !more.isEmpty {
+                    rows += more
+                    forms[source] = base
+                }
+            }
+        }
+        let options = Lang.allCases.filter { l in
+            l != source && (rows.contains { $0.0 == l } || hits.contains { $0.lang == l })
+        }
+        var senses = rows.filter { $0.0 == source }.map { $0.1 }
+        if source == .es, let groups = usage[word.lowercased()] {
+            var included = Set<String>()
+            senses = senses.compactMap { sense in
+                // The English homonyms dating (geology) and appointment (a position)
+                // are not senses of the Spanish noun cita.
+                if word.lowercased() == "cita", ["00992331-n","ken617ccbf4456c9c86bbn"].contains(sense.id) { return nil }
+                guard let group = groups[sense.id] else { return sense }
+                guard included.insert(group.primary).inserted else { return nil }
+                var item = senses.first { $0.id == group.primary } ?? sense
+                item.equivalentIDs = group.ids
+                if let pages = group.pages {
+                    item.usage = pages
+                    for (lang,term) in group.terms { item.terms[lang] = [term] }
+                }
+                return item
+            }
+        }
+        // A direct common use can appear below a distant synonym from another
+        // dictionary. Reorder only reviewed homographs and retain every sense.
+        if let preferred = Self.commonUses[source]?[word.lowercased()],
+           let index = senses.firstIndex(where:{ $0.id == preferred }), index > 0 {
+            senses.insert(senses.remove(at:index),at:0)
+        }
+        if senses.isEmpty { senses = [Sense(id: "", gloss: "", terms: [source: [word]])] }
+        return Lookup(entry: Entry(word: word, source: source), alternatives: options,
+                      senses: senses, lemma: senses.first?.verbLemma ?? forms[source])
+    }
+}
+
+struct Example: Codable, Equatable {
+    let sentence: String
+    let translation: String
+    var text: String { translation.isEmpty ? sentence : sentence + "\n" + translation }
+}
+
+struct Reading: Codable {
+    let note: String
+    let examples: [Example]
+
+    func explanation(tip: String?) -> String {
+        let lines = examples.prefix(2).map { $0.sentence + "\n" + $0.translation }
+        return ([tip ?? note] + lines).joined(separator: "\n\n")
+    }
+}
+
+struct Study: Decodable {
+    struct Aligned: Decodable {
+        let scene: String
+        let lines: [String:String]
+    }
+    var label: String?
+    var note: String?
+    var tip: String?
+    var examples: [Aligned]?
+    var quotes: [String]?
+    var related: [String]?
+    var opposite: String?
+
+    func translations(from source: Lang, to target: Lang) -> [String:String] {
+        var values: [String:String] = [:]
+        for pair in examples ?? [] {
+            if let text = pair.lines[source.rawValue], let translation = pair.lines[target.rawValue] {
+                values[text] = translation
+            }
+        }
+        return values
+    }
+
+    func reading(from source: Lang, to target: Lang) -> Reading? {
+        guard let note, let examples else { return nil }
+        return Reading(note: note, examples: examples.compactMap { row in
+            guard let text = row.lines[source.rawValue], let gloss = row.lines[target.rawValue] else { return nil }
+            return Example(sentence: text, translation: gloss)
+        })
+    }
+}
+
+extension Lexicon {
+    func study(_ sense: Sense, in language: Lang) -> Study {
+        if let page = sense.usage?[language] { return page }
+        if let item = tableware.first(where: { $0.ids.contains(sense.id) && $0.words.allSatisfy { sense.terms[$0.key]?.first == $0.value } }) {
+            return Study(note:item.notes[language.rawValue], examples:item.examples)
+        }
+        var result = material(sense.id, in: language)
+        if let ref = sense.supplements[language] {
+            let more = material(ref, in: language)
+            result.quotes = result.quotes ?? more.quotes
+            result.examples = result.examples ?? more.examples
+            result.related = result.related ?? more.related
+            result.opposite = result.opposite ?? more.opposite
+        }
+        return result
+    }
+
+    private func material(_ ref: String, in language: Lang) -> Study {
+        guard let db = ref.hasPrefix("k") ? atlas : db else { return Study() }
+        var query: OpaquePointer?
+        let sql = "SELECT data FROM study WHERE ref=? AND lang=?"
+        guard sqlite3_prepare_v2(db, sql, -1, &query, nil) == SQLITE_OK else { return Study() }
+        defer { sqlite3_finalize(query) }
+        let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
+        sqlite3_bind_text(query, 1, ref, -1, transient)
+        sqlite3_bind_text(query, 2, language.rawValue, -1, transient)
+        guard sqlite3_step(query) == SQLITE_ROW else { return Study() }
+        let json = String(cString: sqlite3_column_text(query, 0))
+        return (try? JSONDecoder().decode(Study.self, from: Data(json.utf8))) ?? Study()
+    }
+}
+
+struct LessonRequest {
+    let entry: Entry
+    let sense: Sense
+    let target: Lang
+    let word: String
+
+    var sourceKey: String { "original-v4|" + entry.id + "|" + sense.id }
+    var synonyms: [String] {
+        (sense.terms[entry.source] ?? []).filter { $0.lowercased() != entry.word.lowercased() }
+    }
+    var context: String {
+        """
+        Original (\(entry.source.native)): «\(entry.word)»
+        Equivalent (\(target.native)): «\(word)»
+        Sense: \(sense.gloss.prefix(200)) \(sense.terms[.en]?.first ?? "")
+        """
+    }
+    var cacheKey: String {
+        let fields = [entry.id, sense.id, target.rawValue, word]
+        return "lesson-v4|" + fields.map { "\($0.utf8.count):" + $0 }.joined()
+    }
+
+    // Reject blank, duplicated, untranslated or off-topic examples before caching.
+    func accepts(_ value: String, language: Lang) -> Bool {
+        let text = value.cleaned
+        guard !text.isEmpty, text.count < 320 else { return false }
+        let hasHan = text.range(of: #"\p{Han}"#, options: .regularExpression) != nil
+        if language == .zh { return hasHan }
+        return !hasHan && text.range(of: #"\p{Latin}"#, options: .regularExpression) != nil
+    }
+    func acceptsTranslation(_ value: String, of original: String) -> Bool {
+        accepts(value, language: target) && value.cleaned.lowercased() != original.cleaned.lowercased()
+    }
+
+    func validDefinition(_ value: String) -> Bool {
+        let cleaned = value.cleaned.lowercased()
+        guard accepts(value, language: target), cleaned != word.cleaned.lowercased() else { return false }
+        let remainder = cleaned.replacingOccurrences(of: word.cleaned.lowercased(), with: "").cleaned
+        if target == .zh { return remainder.count >= 5 }
+        return remainder.split(whereSeparator: { $0.isWhitespace }).count >= 3
+    }
+
+    func selectSentences(_ candidates: [String]) -> [String] {
+        var used = Set<String>()
+        let needle = NSRegularExpression.escapedPattern(for: entry.word.cleaned.lowercased())
+        let pattern = entry.source == .zh ? needle : "(?<![\\p{L}\\p{N}])" + needle + "(?![\\p{L}\\p{N}])"
+        return candidates.filter {
+            let text = $0.cleaned.lowercased()
+            return accepts($0, language: entry.source) && text != entry.word.cleaned.lowercased()
+                && text.range(of: pattern, options: .regularExpression) != nil
+                && used.insert(text).inserted
+        }
+    }
+}
+
+extension Lexicon {
+    // Only collapse dictionary records linked by an editorial mapping for this
+    // headword. Equal translations alone do not imply equal senses.
+    private struct UsageGroup {
+        let headword: String
+        let primary: String
+        let ids: Set<String>
+        var pages: [Lang:Study]?
+        var terms: [Lang:String] = [:]
+        init?(_ block: String) {
+            let lines = block.split(separator:"\n").map { $0.components(separatedBy:";") }
+            guard let header = lines.first, header.count == 3 else { return nil }
+            headword = header[0]
+            primary = header[1]
+            ids = Set(header[2].split(separator:",").map(String.init)).union([header[1]])
+            if lines.count == 1 { return }
+            guard (5...8).contains(lines.count), lines.dropFirst().allSatisfy({ $0.count == 4 }) else { return nil }
+            let order: [Lang] = [.zh,.en,.it,.es]
+            terms = Dictionary(uniqueKeysWithValues:zip(order,lines[1]))
+            let codes = order.map(\.rawValue)
+            let examples = lines.dropFirst(3).map { Study.Aligned(scene:"",lines:Dictionary(uniqueKeysWithValues:zip(codes,$0))) }
+            pages = Dictionary(uniqueKeysWithValues:zip(order,lines[2]).map { ($0,Study(note:$1,examples:examples)) })
+        }
+    }
+
+    private struct Utensil {
+        var ids: Set<String>
+        let ref: String
+        let words: [Lang:String]
+        let notes: [String:String]
+        let examples: [Study.Aligned]
+
+        init?(_ block: String) {
+            let lines = block.split(separator:"\n").map { $0.components(separatedBy:";") }
+            guard lines.count == 8, lines[0].count == 2, lines.dropFirst().allSatisfy({$0.count == 4}) else { return nil }
+            ref = "q-table-" + lines[0][0] + "-n"
+            ids = Set(lines[0][1].components(separatedBy:",")).union([ref])
+            let order: [Lang] = [.zh,.en,.it,.es]
+            words = Dictionary(uniqueKeysWithValues:zip(order,lines[1]))
+            let codes = order.map(\.rawValue)
+            notes = Dictionary(uniqueKeysWithValues:zip(codes,lines[2]))
+            examples = lines.dropFirst(3).map { Study.Aligned(scene:"",lines:Dictionary(uniqueKeysWithValues:zip(codes,$0))) }
+        }
+    }
+
+    private static let commonUses: [Lang:[String:String]] = [
+        .es:["estadio":"04295881-n"],
+        .it:["cappuccino":"ken632c090e96bce5d3f0n"],
+        .en:["charger":"kend5fed0b3b2e6b74be4n"]
+    ]
+
+    // Only borrow a topic from a second dictionary when all plausible senses agree.
+    func topics(for sense: Sense, entry:Entry? = nil) -> [String] {
+        let terms = Set(sense.terms.values.compactMap { $0.first?.lowercased() })
+        let specific: Set<String> = ["餐具","刀叉","餐刀","筷子","筷","调羹","汤匙","汤勺","碗","盘子","碟子","茶匙",
+            "cutlery","tableware","flatware","chopsticks","chopstick","teaspoon","dinner plate","soup spoon",
+            "posate","stoviglie","cucchiaino","bacchette cinesi","cubertería","vajilla","palillos chinos","cucharita"]
+        let table = tableware.contains { $0.ids.contains(sense.id) } ||
+            (sense.id.last == "n" && (!specific.isDisjoint(with:terms) ||
+            ["cutlery","tableware","eating utensil","utensil for eating"].contains(where:{ sense.gloss.lowercased().contains($0) })))
+        var labels = storedTopics(sense).filter { $0 != "other" }
+        if table {
+            for label in ["objects","tableware"] where !labels.contains(label) { labels.append(label) }
+        } else if labels.isEmpty, sense.id.hasPrefix("k"), let word = sense.terms[.en]?.first {
+            let candidates = search(word, in:db, supplement:false).filter { row in
+                row.0 == .en && row.1.id.last == sense.id.last && row.1.terms[.en]?.first?.lowercased() == word.lowercased()
+            }.map { $0.1 }
+            let aligned = candidates.filter { match in
+                Lang.allCases.contains { lang in
+                    lang != .en && !Set(match.terms[lang,default:[]]).isDisjoint(with:sense.terms[lang,default:[]])
+                }
+            }
+            let possible = (aligned.isEmpty ? candidates : aligned).map { storedTopics($0) }
+            if let first = possible.first {
+                labels = first.filter { label in label != "other" && possible.allSatisfy { $0.contains(label) } }
+            }
+        }
+        let english = sense.terms[.en]?.first?.lowercased() ?? ""
+        let gloss = sense.gloss.lowercased()
+        let input = entry?.word.cleaned.lowercased() ?? ""
+        func include(_ tags:String...) {
+            for tag in tags where !labels.contains(tag) { labels.append(tag) }
+        }
+        // Acronyms and topical phrases are often absent from the source databases.
+        if ["nba","wnba","fifa","uefa","nfl","nhl","mlb","champions league","world cup","copa del mundo","世界杯","欧冠","serie a","la liga"].contains(input) {
+            include("sport")
+        }
+        if sense.id.last == "n" {
+            if ["footballer","basketball player","soccer player","tennis player","athlete","goalkeeper","midfielder","striker","referee"].contains(english),
+               !gloss.contains("strike action") && !gloss.contains("labor") && !gloss.contains("labour") {
+                if english != "striker" || gloss.contains("player") || gloss.contains("football") { include("sport","people") }
+            }
+            if ["stadium","ballpark","tennis court","football field","basketball court","soccer field"].contains(english) {
+                include("sport","places")
+            }
+            if ["soccer","football","baseball","basketball","volleyball","tennis","playoffs","playoffs series","penalty kick","hat-trick","world cup","grand slam","touchdown"].contains(english)
+                || (["team","ball","goal","match","league","coach","score","run","tournament","season","final"].contains(english)
+                    && ["scoring","sport","football","basketball","baseball","teams","in games","tournament"].contains(where:{gloss.contains($0)})) {
+                include("sport")
+            }
+            if ["napkin","dinner napkin","table napkin","saucer","teacup","mug","coffee cup","wineglass","wine glass","salad bowl","teapot","soup bowl","serving dish","butter knife","chopsticks"].contains(english)
+                && !["face","robbery","arrest","photograph","victim"].contains(where:{ gloss.contains($0) })
+                || (["cup","glass","bowl","plate"].contains(english) &&
+                    ["drinking","drink from","holding food","eating","dish on which"].contains(where:{gloss.contains($0)})) {
+                include("objects","tableware")
+            }
+            if ["smartphone","headphones","earphones","earbuds","laptop","mobile phone","tablet computer","wireless router","smartwatch","computer mouse","power bank","usb cable"].contains(english)
+               || (["charger","mouse","keyboard"].contains(english) &&
+                   ["charging","recharge","battery","batteries","computer","electronic"].contains(where:{gloss.contains($0)})) {
+                include("tech","objects")
+            }
+            if ["singer","violinist","pianist","musician","guitarist","composer","songwriter"].contains(english) {
+                include("arts","people")
+            }
+            if ["piano","guitar","violin","cello","trumpet","flute","saxophone","drum"].contains(english),
+               ["musical","instrument","strings","music"].contains(where:{gloss.contains($0)}) {
+                include("arts","objects")
+            }
+            if ["cappuccino","espresso","lemonade","orange juice","iced tea","herbal tea"].contains(english) {
+                include("drinks","food")
+            }
+        }
+        return labels.isEmpty ? ["other"] : labels
+    }
+
+    private func storedTopics(_ sense: Sense) -> [String] {
+        var statement: OpaquePointer?
+        let sql = "SELECT labels FROM topics WHERE ref=?"
+        guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK else { return ["other"] }
+        defer { sqlite3_finalize(statement) }
+        sqlite3_bind_text(statement, 1, sense.id, -1, unsafeBitCast(-1, to: sqlite3_destructor_type.self))
+        guard sqlite3_step(statement) == SQLITE_ROW else { return ["other"] }
+        return String(cString: sqlite3_column_text(statement, 0)).split(separator: ",").map(String.init)
+    }
+}
+
+extension Lexicon {
+    func dailyWords(_ language: Lang) -> [String] {
+        var query: OpaquePointer?
+        let sql = "SELECT \(language.rawValue) FROM sense WHERE score > 99000 AND ref LIKE 'q%'"
+        guard sqlite3_prepare_v2(db, sql, -1, &query, nil) == SQLITE_OK else { return [] }
+        defer { sqlite3_finalize(query) }
+        var words = [String]()
+        while sqlite3_step(query) == SQLITE_ROW {
+            let row = String(cString: sqlite3_column_text(query, 0))
+            if let word = row.components(separatedBy: " · ").first, !word.isEmpty { words.append(word) }
+        }
+        return words
+    }
+}

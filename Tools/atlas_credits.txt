@@ -1,0 +1,17 @@
+Quattro Atlas.sqlite · CC BY-SA 4.0
+https://creativecommons.org/licenses/by-sa/4.0/
+English Wiktionary contributors, English, Spanish, Italian and Chinese entries
+https://en.wiktionary.org/wiki/Wiktionary:Copyrights
+Source and contributor history by headword
+https://en.wiktionary.org/wiki/{headword}
+https://en.wiktionary.org/w/index.php?title={headword}&action=history
+Extracted with Wiktextract by Tatu Ylonen and contributors via Kaikki.org
+https://kaikki.org/dictionary/English/
+https://kaikki.org/dictionary/Spanish/
+https://kaikki.org/dictionary/Italian/
+https://kaikki.org/dictionary/Chinese/
+Adaptations include selection, conversion to simplified Chinese, grouping by
+meaning, shortened English glosses and indexing for lookup in both directions
+where translations are provided. Quotations from external works are excluded
+by selecting usage examples. See Tools/build_offline.py and Tools/index_offline.py.
+The adapted database is provided separately under CC BY-SA 4.0 without warranty.

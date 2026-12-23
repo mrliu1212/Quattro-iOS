@@ -1,0 +1,152 @@
+# lemma and sentence tail in es, it, en, plus the corresponding Chinese predicate
+querer un café|volere un caffè|want a coffee|想喝杯咖啡
+entender la pregunta|capire la domanda|understand the question|听懂这个问题
+comprender la situación|comprendere la situazione|understand the situation|理解这个情况
+ir al mercado|andare al mercato|go to the market|去市场
+ser el primero en llegar|essere il primo ad arrivare|be the first to arrive|第一个到
+estar en casa|essere a casa|be at home|在家
+tener tiempo para leer|avere tempo per leggere|have time to read|有时间读书
+hacer una pausa|fare una pausa|take a break|休息一下
+hacer los deberes|fare i compiti|do the homework|做作业
+hablar con Ana|parlare con Anna|speak with Anna|跟安娜说话
+comer una manzana|mangiare una mela|eat an apple|吃一个苹果
+beber un vaso de agua|bere un bicchiere d’acqua|drink a glass of water|喝一杯水
+vivir cerca del mar|vivere vicino al mare|live near the sea|住在海边
+dormir ocho horas|dormire otto ore|sleep for eight hours|睡八个小时
+ver el mar desde aquí|vedere il mare da qui|see the sea from here|从这里看到大海
+escuchar la radio|ascoltare la radio|listen to the radio|听广播
+leer una novela|leggere un romanzo|read a novel|读一本小说
+escribir una carta|scrivere una lettera|write a letter|写一封信
+aprender algo nuevo|imparare qualcosa di nuovo|learn something new|学点新东西
+estudiar historia|studiare storia|study history|学历史
+trabajar en una librería|lavorare in una libreria|work in a bookstore|在书店工作
+correr hacia casa|correre verso casa|run home|跑回家
+caminar por la playa|camminare sulla spiaggia|walk along the beach|沿着海滩散步
+amar la música|amare la musica|love music|热爱音乐
+saber la respuesta|sapere la risposta|know the answer|知道答案
+esperar el autobús|aspettare l’autobus|wait for the bus|等公交车
+abrir la ventana|aprire la finestra|open the window|打开窗户
+comprar pan|comprare il pane|buy bread|买面包
+traducir este texto|tradurre questo testo|translate this text|翻译这段文字
+reservar una mesa|prenotare un tavolo|reserve a table|预订一张餐桌
+venir en tren|venire in treno|come by train|坐火车来
+decir la verdad|dire la verità|tell the truth|说实话
+dar un paseo|fare una passeggiata|take a walk|去散步
+salir de casa temprano|uscire di casa presto|leave home early|早早出门
+volver a casa|tornare a casa|return home|回家
+tomar el tren|prendere il treno|take the train|坐火车
+poner la mesa|apparecchiare la tavola|set the table|摆好餐具
+pedir un café|ordinare un caffè|order a coffee|点一杯咖啡
+conocer bien la ciudad|conoscere bene la città|know the city well|熟悉这座城市
+jugar al tenis|giocare a tennis|play tennis|打网球
+viajar en tren|viaggiare in treno|travel by train|坐火车旅行
+encontrar las llaves|trovare le chiavi|find the keys|找到钥匙
+buscar las llaves|cercare le chiavi|look for the keys|找钥匙
+llevar una mochila|portare uno zaino|carry a backpack|背一个背包
+traer el postre|portare il dolce|bring dessert|带甜点来
+pensar en la familia|pensare alla famiglia|think about the family|想念家人
+preferir el té|preferire il tè|prefer tea|更喜欢喝茶
+sentir el viento|sentire il vento|feel the wind|感受到风
+oír la música|sentire la musica|hear the music|听到音乐
+empezar la clase|iniziare la lezione|start the lesson|开始上课
+terminar el trabajo|finire il lavoro|finish the job|完成工作
+cerrar la puerta|chiudere la porta|close the door|关上门
+llamar a un amigo|chiamare un amico|call a friend|给朋友打电话
+mirar las estrellas|guardare le stelle|watch the stars|看星星
+perder el tren|perdere il treno|miss the train|错过火车
+repetir la frase|ripetere la frase|repeat the sentence|重复这句话
+cocinar para dos|cucinare per due|cook for two|做两人份的饭
+bailar con amigos|ballare con gli amici|dance with friends|和朋友跳舞
+cantar una canción|cantare una canzone|sing a song|唱一首歌
+pagar la cuenta|pagare il conto|pay the bill|付账
+usar el teléfono|usare il telefono|use the phone|用手机
+ayudar a un vecino|aiutare un vicino|help a neighbor|帮助邻居
+vender fruta|vendere frutta|sell fruit|卖水果
+elegir un libro|scegliere un libro|choose a book|挑选一本书
+llegar a tiempo|arrivare in orario|arrive on time|准时到达
+contar una historia|raccontare una storia|tell a story|讲一个故事
+ganar el partido|vincere la partita|win the game|赢得比赛
+enviar un mensaje|mandare un messaggio|send a message|发一条消息
+recibir una carta|ricevere una lettera|receive a letter|收到一封信
+enseñar español|insegnare lo spagnolo|teach Spanish|教西班牙语
+conducir con cuidado|guidare con prudenza|drive carefully|小心开车
+nadar en el mar|nuotare in mare|swim in the sea|在海里游泳
+visitar el museo|visitare il museo|visit the museum|参观博物馆
+limpiar la cocina|pulire la cucina|clean the kitchen|打扫厨房
+cambiar de opinión|cambiare idea|change my mind|改变主意
+preparar la cena|preparare la cena|prepare dinner|准备晚饭
+regresar a casa|rientrare a casa|return home|回家
+recordar ese día|ricordare quel giorno|remember that day|记得那一天
+creer en ti|credere in te|believe in you|相信你
+explicar el problema|spiegare il problema|explain the problem|解释这个问题
+dejar una nota|lasciare un biglietto|leave a note|留一张字条
+quedarse en casa|restare a casa|stay at home|待在家里
+habitar esta casa|abitare in questa casa|live in this house|住在这栋房子里
+hablar con un amigo|parlare con un amico|talk to a friend|和朋友聊天
+preparar café|preparare il caffè|make coffee|煮咖啡
+mostrar el mapa|mostrare la mappa|show the map|展示地图
+reír con los amigos|ridere con gli amici|laugh with friends|和朋友一起笑
+subir al tren|salire sul treno|get on the train|登上火车
+romper el hielo|rompere il ghiaccio|break the ice|打破僵局
+devolver el libro|restituire il libro|return the book|还书
+cortar el pan|tagliare il pane|cut the bread|切面包
+lavar los platos|lavare i piatti|wash the dishes|洗碗
+aprender italiano|studiare italiano|study Italian|学意大利语
+aceptar la oferta|accettare l’offerta|accept the offer|接受提议
+crear una cuenta|creare un account|create an account|创建账号
+probar la sopa|assaggiare la zuppa|taste the soup|尝尝汤
+desear un cambio|desiderare un cambiamento|want a change|想要改变
+comenzar el proyecto|cominciare il progetto|begin the project|开始这个项目
+necesitar ayuda|avere bisogno di aiuto|need help|需要帮助
+practicar el piano|suonare il pianoforte|practice the piano|练琴
+pasar por la oficina|passare per l’ufficio|stop by the office|顺路去一下办公室
+servir la cena|servire la cena|serve dinner|端上晚饭
+mantener la calma|mantenere la calma|keep calm|保持冷静
+conseguir entradas|ottenere i biglietti|get tickets|买到票
+separar la basura|separare i rifiuti|sort the garbage|给垃圾分类
+sacar la basura|portare fuori la spazzatura|take out the garbage|把垃圾拿出去
+partir al amanecer|partire all’alba|leave at dawn|黎明时出发
+visitar a mi abuela|visitare mia nonna|visit my grandmother|去看奶奶
+viajar por Europa|viaggiare per l’Europa|travel around Europe|游历欧洲
+pasear por el parque|passeggiare nel parco|walk through the park|去公园散步
+decir que sí|dire di sì|say yes|答应下来
+escribir en mi diario|scrivere nel mio diario|write in my diary|写日记
+ver una película|vedere un film|watch a film|看电影
+empezar a leer|cominciare a leggere|start reading|开始阅读
+preguntar la hora|chiedere l’ora|ask the time|问时间
+responder a tu mensaje|rispondere al tuo messaggio|reply to your message|回复你的消息
+tocar la guitarra|suonare la chitarra|play the guitar|弹吉他
+canturrear una canción|canticchiare una canzone|hum a song|哼一首歌
+echar la carta al buzón|imbucare la lettera|mail the letter|寄信
+sonreír a los niños|sorridere ai bambini|smile at the children|对孩子们微笑
+parar aquí|fermarsi qui|stop here|在这里停下
+decidir el precio|decidere il prezzo|decide the price|决定价格
+firmar el contrato|firmare il contratto|sign the contract|签合同
+saludar a María|salutare Maria|greet Maria|跟玛丽亚打招呼
+escoger un regalo|scegliere un regalo|pick a gift|挑一份礼物
+observar las estrellas|osservare le stelle|observe the stars|观察星星
+mover la silla|spostare la sedia|move the chair|挪椅子
+coger el autobús|prendere l’autobus|catch the bus|赶公交车
+intentar otra vez|provare di nuovo|try again|再试一次
+cuidar el jardín|curare il giardino|tend the garden|打理花园
+guardar una copia|salvare una copia|save a copy|保存副本
+cruzar la calle|attraversare la strada|cross the street|过马路
+seguir el mapa|seguire la mappa|follow the map|按地图走
+caer al agua|cadere in acqua|fall into the water|掉进水里
+entregar el paquete|consegnare il pacco|deliver the package|送包裹
+proponer otra fecha|proporre un’altra data|suggest another date|建议换个日期
+arreglar la bici|riparare la bici|fix the bike|修自行车
+deber dinero al banco|dovere soldi alla banca|owe money to the bank|欠银行钱
+volar a Roma|volare a Roma|fly to Rome|坐飞机去罗马
+acabar el libro|finire il libro|finish the book|读完这本书
+dibujar un gato|disegnare un gatto|draw a cat|画一只猫
+acordar una fecha|concordare una data|agree on a date|商定日期
+utilizar el ordenador|utilizzare il computer|use the computer|使用电脑
+planear el viaje|pianificare il viaggio|plan the trip|规划行程
+bajar del tren|scendere dal treno|get off the train|下火车
+construir una casa|costruire una casa|build a house|盖房子
+reparar el coche|riparare la macchina|repair the car|修车
+llevar una camisa azul|indossare una camicia blu|wear a blue shirt|穿蓝衬衫
+conseguir un trabajo|trovare un lavoro|find a job|找到工作
+echar de menos a mis amigos|sentire la mancanza dei miei amici|miss my friends|想念朋友
+reducir el precio|ridurre il prezzo|reduce the price|降低价格

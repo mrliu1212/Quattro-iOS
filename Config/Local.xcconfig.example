@@ -1,0 +1,3 @@
+// Pick a unique identifier and replace the example. Keep the same ID for updates.
+QUATTRO_APP_ID = com.example.myquattro
+// DEVELOPMENT_TEAM[sdk=iphoneos*] = YOURTEAMID

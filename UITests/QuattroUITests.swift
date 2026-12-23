@@ -73,6 +73,8 @@ final class QuattroUITests: XCTestCase {
         XCTAssertTrue(app.buttons["chat-lookup-0"].wait(for: \.isHittable, toEqual: true, timeout: 6))
         app.buttons["chat-lookup-0"].tap()
         XCTAssertTrue(app.buttons["编辑收藏"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["chat-saved-note"].label.contains("天气"))
+        XCTAssertTrue(app.staticTexts["word-headword"].label.contains("¿Qué tiempo hace hoy?"))
         capture("ChatSaved")
         app.terminate()
         app.launchArguments = ["-uiTesting"]

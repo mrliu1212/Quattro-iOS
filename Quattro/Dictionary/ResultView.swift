@@ -5,13 +5,17 @@ struct ResultView: View {
     @Environment(Library.self) private var library
     let entry: Entry
     var savedSense: String? = nil
+    var chatExample: Example?
     @State private var recorded: String?
     @State private var override: Lang?
 
     var body: some View {
         let result = library.dictionary.lookup(entry.word, from: override ?? entry.source)
         let current = result.entry
-        SenseList(result:result, savedSense:savedSense) { override = $0 }
+        let saved = library.favorites.first { $0.id == current.id }
+        let source = current.id == entry.id ? chatExample : nil
+        let example = source ?? saved?.savedSentence.map { Example(sentence: $0, translation: saved?.chatNote ?? "") }
+        SenseList(result:result, savedSense:savedSense, chatExample:example) { override = $0 }
             .id(current.id)
             .background(Color.paper).navigationTitle(library.ui.t("词卡")).navigationBarTitleDisplayMode(.inline)
             .onChange(of: current.id, initial: true) {
@@ -26,6 +30,7 @@ private struct SenseList: View {
     @Environment(Library.self) private var library
     let result: Lookup
     let savedSense: String?
+    let chatExample: Example?
     let use: (Lang) -> Void
     @State private var scroll = ScrollPosition(edge:.top)
     @State private var showTop = false
@@ -129,14 +134,14 @@ private struct SenseList: View {
 
     private var heading: some View {
         let table = inflection
-        let title = table?.lemma ?? entry.word
+        let title = table?.lemma ?? chatExample?.sentence ?? entry.word
         return VStack(alignment:.leading,spacing:14) {
             VStack(alignment:.leading,spacing:3) {
                 HStack(spacing:10) {
                     TermTitle(title,size:36).textSelection(.enabled).accessibilityIdentifier("word-headword")
                     Spacer(minLength:0)
                     Listen(entry:Entry(word:title,source:entry.source))
-                    Bookmark(entry:entry,sense:focus)
+                    Bookmark(entry:entry,sense:focus,chatExample:chatExample)
                 }
                 if let table {
                     HStack(alignment:.firstTextBaseline,spacing:8) {
@@ -169,6 +174,16 @@ private struct SenseList: View {
                     ForEach(result.alternatives) { lang in Button(ui.t(lang.name)) { use(lang) } }
                 }
             }.font(.subheadline.weight(.semibold)).padding(.top,-6)
+            if let note = chatExample?.translation, !note.isEmpty {
+                // A tutor's usage note can contain more than a translation.
+                // Keep it independent of the selected dictionary tab.
+                VStack(alignment: .leading, spacing: 6) {
+                    Label(ui.t("聊天") + " · " + ui.t("解释"), systemImage: "bubble.left.fill")
+                        .font(.caption.bold()).foregroundStyle(Lang.zh.tint)
+                    Text(note).font(.callout).lineSpacing(3).textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("chat-saved-note")
+                }.padding(14).frame(maxWidth: .infinity, alignment: .leading).panel(16)
+            }
             let multiline = targets.contains { TermTitle.width(term(focus,$0) ?? "",size:17) > 145 }
             HStack(spacing:7) {
                 ForEach(targets) { lang in tab(lang,multiline:multiline) }

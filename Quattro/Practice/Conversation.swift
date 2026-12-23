@@ -37,7 +37,12 @@ struct Conversation: View {
     private var examplePrompt: String { prompt(.example, in: study) }
     private static let chatThread = "chat|general"
     private var freeChat: Bool { thread == Self.chatThread }
-    @State private var lookup: Entry?
+    private struct ChatLookup: Identifiable {
+        let entry: Entry
+        let example: Example?
+        var id: String { entry.id }
+    }
+    @State private var lookup: ChatLookup?
     @State private var contactingAPI = false
     let thread: String
     let tense: String?
@@ -215,7 +220,7 @@ struct Conversation: View {
             }
             .sheet(item: $lookup) { item in
                 NavigationStack {
-                    ResultView(entry: item).toolbar {
+                    ResultView(entry: item.entry, chatExample: item.example).toolbar {
                         ToolbarItem(placement: .confirmationAction) {
                             Button(ui.t("完成")) { lookup = nil }.accessibilityIdentifier("return-chat")
                         }
@@ -564,7 +569,7 @@ struct Conversation: View {
                     }
                     if let pair = turn.spoken, let focus = turn.focus {
                         if freeChat {
-                            ChatReply(pair: pair, focus: focus) { lookup = $0 }
+                            ChatReply(pair: pair, focus: focus) { lookup = ChatLookup(entry: $0, example: $1) }
                         } else {
                             guidedAnswer(pair, focus: focus)
                         }
@@ -865,7 +870,7 @@ private struct ChatReply: View {
     @Environment(Library.self) private var library
     let pair: Example
     let focus: PracticeFocus
-    let open: (Entry) -> Void
+    let open: (Entry, Example?) -> Void
 
     var body: some View {
         let ui = library.ui
@@ -874,19 +879,20 @@ private struct ChatReply: View {
             let lines = PracticePlan.sentences(pair.sentence, language: lang)
             ForEach(Array(lines.enumerated()), id: \.offset) { index, text in
                 let item = Entry(word: text.cleaned, source: lang)
+                let example = Example(sentence: text, translation: lines.count == 1 ? pair.translation : "")
                 if index > 0 { Divider() }
                 LookupText(text: text, language: lang, identifier: "chat-answer-\(index)", allowSave: true) {
-                    open(Entry(word: $0, source: lang))
+                    open(Entry(word: $0, source: lang), nil)
                 }
                 HStack(spacing: 2) {
-                    Button { open(item) } label: {
+                    Button { open(item, example) } label: {
                         Label(ui.t("查整句"), systemImage: "magnifyingglass").font(.footnote.bold())
                             .padding(.horizontal, 12).frame(minHeight: 34)
                             .foregroundStyle(lang.tint).background(lang.tint.opacity(0.10), in: Capsule())
                     }.accessibilityIdentifier("chat-lookup-\(index)")
                     Spacer(minLength: 0)
                     Listen(entry: Entry(word: text, source: lang))
-                    Bookmark(entry: item, chatExample: Example(sentence: text, translation: lines.count == 1 ? pair.translation : ""))
+                    Bookmark(entry: item, chatExample: example)
                         .accessibilityIdentifier("chat-save-\(index)")
                 }.buttonStyle(.plain)
             }
@@ -896,7 +902,7 @@ private struct ChatReply: View {
                     .font(.caption.bold()).foregroundStyle(Color.pine)
                 if let language = Lang(rawValue: focus.explanationCode) {
                     LookupText(text: pair.translation, language: language, identifier: "chat-explanation", allowSave: true) {
-                        open(Entry(word: $0, source: language))
+                        open(Entry(word: $0, source: language), nil)
                     }
                 } else {
                     Text(pair.translation).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)

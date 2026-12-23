@@ -11,5 +11,9 @@ for name in Atlas Lexicon Verbs; do
     gzip -dc "$work/$db.gz" | cmp - "Quattro/$db"
     (cd Quattro && shasum -a 256 "$db") >> "$work/SHA256SUMS"
 done
-mv "$work"/*.gz "$work/SHA256SUMS" Data/
+size=$(stat -f%z "$work/Atlas.sqlite.gz")
+split -a 1 -b $(((size+2)/3)) "$work/Atlas.sqlite.gz" "$work/Atlas.sqlite.gz."
+cat "$work"/Atlas.sqlite.gz.? | cmp - "$work/Atlas.sqlite.gz"
+mv "$work"/Atlas.sqlite.gz.? "$work"/Lexicon.sqlite.gz "$work"/Verbs.sqlite.gz "$work/SHA256SUMS" Data/
+unlink "$work/Atlas.sqlite.gz"
 rmdir "$work"

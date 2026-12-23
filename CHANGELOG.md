@@ -1,0 +1,16 @@
+# Release notes
+
+## 2.3 · Build 14
+
+- **Bilingual reading** — Show and hide translation now replace the layout in one transaction. Repeated toggles no longer cross-fade a full paragraph over its selectable sentence views.
+- **Journal** — Long-press a category or tap Manage. A confirmation shows the affected bookmark count. Deleting a personal folder detaches its links. Removing a built-in topic suppresses suggestions until restored. Words, timestamps and other categories are preserved.
+- **Inflected words** — The active verb sense now leads with its lemma. A short annotation keeps the typed form, matching tenses and applicable grammatical persons. Alternate lemmas remain accessible. Pronunciation follows the displayed headword. Bookmarks and lookup counts retain the original query.
+- **Distribution** — Xcode expands the three bundled data archives locally and verifies their checksums. Personal signing overrides are separate from the shared project.
+
+## 2.2
+
+Added bilingual daily reading, phrase selection and cancellation, vocabulary and pattern notes, a scrolling calendar timeline, suggested categories and multi-folder bookmarks.
+
+## Earlier milestones
+
+The dictionary grew from four-way lookup into a local learning journal with verb tables, topic-based reading and contextual practice. Existing activity logs and saved senses are migrated on device. Old bookmarks without a date remain undated.

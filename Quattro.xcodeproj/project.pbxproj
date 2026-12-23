@@ -57,7 +57,7 @@
    buildActionMask = 2147483647;
    files = ();
    name = "Unpack offline dictionaries";
-   inputPaths = ("$(SRCROOT)/Scripts/restore-data.sh","$(SRCROOT)/Data/SHA256SUMS","$(SRCROOT)/Data/Atlas.sqlite.gz","$(SRCROOT)/Data/Lexicon.sqlite.gz","$(SRCROOT)/Data/Verbs.sqlite.gz",);
+   inputPaths = ("$(SRCROOT)/Scripts/restore-data.sh","$(SRCROOT)/Data/SHA256SUMS","$(SRCROOT)/Data/Atlas.sqlite.gz.a","$(SRCROOT)/Data/Atlas.sqlite.gz.b","$(SRCROOT)/Data/Atlas.sqlite.gz.c","$(SRCROOT)/Data/Lexicon.sqlite.gz","$(SRCROOT)/Data/Verbs.sqlite.gz",);
    outputPaths = ("$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Atlas.sqlite","$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Lexicon.sqlite","$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Verbs.sqlite",);
    runOnlyForDeploymentPostprocessing = 0;
    shellPath = /bin/sh;

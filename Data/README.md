@@ -1,11 +1,11 @@
 # Offline data
 
-All three archives are ordinary Git files. The app can be built from a clone or GitHub’s source ZIP. There is no separate download service or Git LFS step. [The build script](../Scripts/restore-data.sh) unpacks them into the app bundle, then checks the uncompressed bytes against [SHA256SUMS](SHA256SUMS).
+The three databases use ordinary Git files. Atlas is split into three consecutive segments. The build joins them in order before decompression. The app can be built from a clone or GitHub’s source ZIP. There is no separate download service or Git LFS step. [The build script](../Scripts/restore-data.sh) unpacks them into the app bundle, then checks the uncompressed bytes against [SHA256SUMS](SHA256SUMS).
 
 | File | Role | Attribution |
 | --- | --- | --- |
 | `Lexicon.sqlite.gz` | Core senses, translations, examples and topic labels | Princeton WordNet, Open Multilingual WordNet, selected language modules and original additions |
-| `Atlas.sqlite.gz` | Additional multilingual lookup keys and meanings | English Wiktionary contributors, extracted via Wiktextract and Kaikki |
+| `Atlas.sqlite.gz.a` through `.c` | Additional multilingual lookup keys and meanings | English Wiktionary contributors, extracted via Wiktextract and Kaikki |
 | `Verbs.sqlite.gz` | Verb tables, reverse lookup, marked changes and multilingual examples | English Wiktionary contributors via Kaikki, WordNet equivalents and original examples |
 
 ## Distribution

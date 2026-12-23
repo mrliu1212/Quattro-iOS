@@ -11,6 +11,14 @@ final class QuattroUITests: XCTestCase {
         XCTAssertTrue(app.buttons["by-topic"].waitForExistence(timeout: 8))
     }
 
+    private func showTopics() {
+        let topics = app.buttons["by-topic"]
+        XCTAssertTrue(topics.wait(for: \.isHittable, toEqual: true, timeout: 5))
+        topics.tap()
+        if !topics.wait(for: \.isSelected, toEqual: true, timeout: 3) { topics.tap() }
+        XCTAssertTrue(topics.wait(for: \.isSelected, toEqual: true, timeout: 5))
+    }
+
     func capture(_ name: String) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = name
@@ -291,7 +299,7 @@ final class QuattroUITests: XCTestCase {
         let cell = app.buttons["timeline-es:pan"]
         XCTAssertTrue(cell.waitForExistence(timeout: 5))
         XCTAssertTrue(cell.label.contains("× 0"))
-        app.buttons["by-topic"].tap()
+        showTopics()
         XCTAssertTrue(app.buttons["topic-food"].waitForExistence(timeout: 5))
         app.terminate()
         app.launchArguments = ["-uiTesting"]
@@ -319,7 +327,7 @@ final class QuattroUITests: XCTestCase {
         app.buttons["完成"].tap()
         app.buttons["previous-month"].tap()
         app.buttons["next-month"].tap()
-        app.buttons["by-topic"].tap()
+        showTopics()
         XCTAssertTrue(app.buttons["topic-food"].waitForExistence(timeout: 5))
         capture("Topics")
         app.buttons["topic-baking"].tap()
@@ -330,7 +338,7 @@ final class QuattroUITests: XCTestCase {
         app.launchArguments = ["-uiTesting"]
         app.launch()
         openJournal()
-        app.buttons["by-topic"].tap()
+        showTopics()
         app.buttons["topic-food"].tap()
         XCTAssertTrue(visits.waitForExistence(timeout: 6))
         XCTAssertTrue(visits.label.contains("6"))
@@ -735,7 +743,7 @@ extension QuattroUITests {
         app.launchArguments = ["-uiTesting","-resetTestDefaults","-legacyUtensils"]
         app.launch()
         openJournal()
-        app.buttons["by-topic"].tap()
+        showTopics()
         XCTAssertTrue(app.buttons["topic-objects"].waitForExistence(timeout:6))
         XCTAssertFalse(app.buttons["topic-other"].exists)
         app.buttons["topic-tableware"].tap()
@@ -899,7 +907,7 @@ extension QuattroUITests {
         capture("NewFolder")
         app.buttons["save-topics"].tap()
         openJournal()
-        app.buttons["by-topic"].tap()
+        showTopics()
         XCTAssertTrue(app.buttons["topic-tableware"].waitForExistence(timeout:5))
         XCTAssertFalse(app.buttons["topic-objects"].exists)
         capture("SavedFolders")
@@ -907,7 +915,7 @@ extension QuattroUITests {
         app.launchArguments = ["-uiTesting"]
         app.launch()
         openJournal()
-        app.buttons["by-topic"].tap()
+        showTopics()
         let custom = app.buttons.matching(NSPredicate(format:"identifier BEGINSWITH 'topic-folder-'")).firstMatch
         XCTAssertTrue(custom.waitForExistence(timeout:6))
         custom.tap()
@@ -931,7 +939,7 @@ extension QuattroUITests {
         app.alerts.buttons["create-folder"].firstMatch.tap()
         app.buttons["save-topics"].tap()
         openJournal()
-        app.buttons["by-topic"].tap()
+        showTopics()
         app.buttons["manage-topics"].tap()
         let folder = app.buttons.matching(NSPredicate(format:"identifier BEGINSWITH 'topic-folder-'")).firstMatch
         folder.tap()
@@ -949,11 +957,16 @@ extension QuattroUITests {
         app.launchArguments = ["-uiTesting"]
         app.launch()
         openJournal()
-        app.buttons["by-topic"].tap()
+        showTopics()
         XCTAssertTrue(app.buttons["topic-tableware"].waitForExistence(timeout:5))
         XCTAssertFalse(folder.exists || app.buttons["topic-objects"].exists)
-        app.buttons["restore-topics"].tap()
-        app.buttons["restore-objects"].tap()
+        let menu = app.buttons["restore-topics"]
+        let restore = app.buttons["restore-objects"]
+        XCTAssertTrue(menu.wait(for: \.isHittable, toEqual: true, timeout: 5))
+        menu.tap()
+        if !restore.waitForExistence(timeout: 3) { menu.tap() }
+        XCTAssertTrue(restore.wait(for: \.isHittable, toEqual: true, timeout: 5))
+        restore.tap()
         XCTAssertTrue(app.buttons["topic-objects"].waitForExistence(timeout:4))
         app.buttons["by-date"].tap()
         XCTAssertTrue(app.buttons["review-en:fork"].waitForExistence(timeout:6))

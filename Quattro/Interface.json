@@ -229,10 +229,10 @@
     "Fine",
     "Listo"
   ],
-  "优先使用离线词典，缺少的译文由系统翻译补齐，首次可能需要下载语言包。查询记录、收藏和讲解仅保存在本机。": [
-    "Offline dictionary first. System translation may require language downloads. History, saved words and explanations stay on this device.",
-    "Il dizionario funziona offline. La traduzione di sistema può richiedere il download delle lingue. Cronologia, parole salvate e spiegazioni restano sul dispositivo.",
-    "Se prioriza el diccionario sin conexión. La traducción del sistema puede requerir descargar idiomas. El historial, las palabras guardadas y las explicaciones se quedan en este dispositivo."
+  "优先使用离线词典，缺少的译文由系统翻译补齐，首次可能需要下载语言包。查询记录和收藏保存在本机。使用云端模型时会发送当前问题、学习材料和本对话的近期问答。": [
+    "Offline dictionary first. System translation may require language downloads. Search history and bookmarks are stored on this device. Cloud requests include your question, study material and recent turns from this chat.",
+    "Il dizionario funziona offline. La traduzione di sistema può richiedere il download delle lingue. La cronologia delle ricerche e i preferiti sono salvati sul dispositivo. I modelli cloud ricevono la domanda, il materiale di studio e i messaggi recenti della conversazione.",
+    "Se prioriza el diccionario sin conexión. La traducción del sistema puede requerir descargar idiomas. El historial de búsquedas y los favoritos se guardan en este dispositivo. Los modelos en la nube reciben la pregunta, el material de estudio y los mensajes recientes de esta conversación."
   ],
   "切换来源": [
     "Change input language",

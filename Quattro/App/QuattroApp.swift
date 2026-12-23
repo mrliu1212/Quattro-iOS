@@ -354,7 +354,7 @@ struct Settings: View {
                     }
                     Text(ui.t("选择默认模型可查看今日用量。每次发送前也可以临时切换。"))
                         .font(.footnote).foregroundStyle(Color.soft)
-                }.sheet(item: $keyProvider) { ChatConfiguration(provider: $0) }
+                }
                 Section(ui.t("端侧 AI")) {
                     Label(ui.t("Apple 智能"), systemImage: "sparkles")
                         .badge(Text(ui.t(issue == nil ? "可用" : "未就绪")).foregroundStyle(Color.soft))
@@ -372,7 +372,7 @@ struct Settings: View {
                         .toolbar { Button(ui.t("完成")) { showCredits = false } }
                         }
                     }
-                    Text(ui.t("优先使用离线词典，缺少的译文由系统翻译补齐，首次可能需要下载语言包。查询记录、收藏和讲解仅保存在本机。"))
+                    Text(ui.t("优先使用离线词典，缺少的译文由系统翻译补齐，首次可能需要下载语言包。查询记录和收藏保存在本机。使用云端模型时会发送当前问题、学习材料和本对话的近期问答。"))
                         .font(.subheadline).foregroundStyle(Color.soft)
                 }
             }.navigationTitle(ui.t("设置")).navigationBarTitleDisplayMode(.inline)
@@ -381,5 +381,6 @@ struct Settings: View {
                 .environment(\.editMode, .constant(.active))
                 .onChange(of: phase) { if phase == .active { issue = Tutor.issue } }
         }
+        .sheet(item: $keyProvider) { ChatConfiguration(provider: $0) }
     }
 }

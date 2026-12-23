@@ -194,14 +194,18 @@ final class QuattroUITests: XCTestCase {
         let configure = app.buttons["configure-OpenRouter"]
         if !configure.isHittable { app.swipeUp() }
         XCTAssertTrue(configure.wait(for: \.isHittable, toEqual: true, timeout: 6))
+        XCTAssertTrue(configure.label.contains("管理密钥"))
         configure.tap()
-        XCTAssertTrue(app.buttons["移除密钥"].waitForExistence(timeout: 5))
-        app.buttons["移除密钥"].tap()
+        let delete = app.buttons["移除密钥"].firstMatch
+        if !delete.waitForExistence(timeout: 4), configure.isHittable { configure.tap() }
+        XCTAssertTrue(delete.wait(for: \.isHittable, toEqual: true, timeout: 7))
+        delete.tap()
         let remove = app.buttons["confirm-remove-key"].firstMatch
         if remove.waitForExistence(timeout: 2) { remove.tap() }
         else { app.buttons["移除密钥"].firstMatch.tap() }
         XCTAssertTrue(app.secureTextFields.firstMatch.waitForNonExistence(timeout: 5))
         XCTAssertTrue(configure.waitForExistence(timeout: 5))
+        XCTAssertTrue(configure.label.contains("配置密钥"))
         tab("聊天")
         XCTAssertTrue(app.staticTexts["next-destination"].waitForExistence(timeout: 6))
         XCTAssertTrue(app.staticTexts["next-destination"].label.contains("仅在本机"))

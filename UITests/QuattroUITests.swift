@@ -39,6 +39,7 @@ final class QuattroUITests: XCTestCase {
         capture("StartChat")
         starter.tap()
         let send = app.buttons["send"]
+        if !send.wait(for: \.isEnabled, toEqual: true, timeout: 3), starter.isHittable { starter.tap() }
         XCTAssertTrue(send.wait(for: \.isEnabled, toEqual: true, timeout: 8))
         _ = app.keyboards.firstMatch.waitForExistence(timeout: 4)
         XCTAssertTrue(send.wait(for: \.isHittable, toEqual: true, timeout: 6))

@@ -184,6 +184,9 @@ struct LookupText: View {
                     }.accessibilityLabel(library.ui.t("取消选中")).accessibilityIdentifier("clear-selection")
                     Spacer(minLength:0)
                 }.buttonStyle(.plain).foregroundStyle(language.tint)
+                    // For a one-line answer iOS can place its edit menu directly
+                    // below the handles. Keep the selection actions tappable.
+                    .padding(.top, allowSave ? 58 : 0)
             }
         }
         .onChange(of:text) { clear() }

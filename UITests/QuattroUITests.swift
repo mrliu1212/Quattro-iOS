@@ -202,7 +202,8 @@ final class QuattroUITests: XCTestCase {
         if !origin.waitForExistence(timeout: 4), send.isEnabled, send.label == "发送" { send.tap() }
         XCTAssertTrue(origin.waitForExistence(timeout: 6))
         XCTAssertTrue(origin.label.contains("Qwen"))
-        XCTAssertTrue(current.label.contains("Qwen") && route.label.contains("Qwen"))
+        XCTAssertTrue(current.label.contains("Qwen"))
+        XCTAssertTrue(route.label.contains("Groq"))
         capture("ModelReply")
         openModels()
         XCTAssertTrue(app.buttons["model-qwen"].label.contains("97"))

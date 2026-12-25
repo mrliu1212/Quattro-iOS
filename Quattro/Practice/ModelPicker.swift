@@ -23,11 +23,11 @@ private extension ChatModel {
 
 struct ChatEnginePicker: View {
     @Environment(Library.self) private var library
-    @State private var choosing = false
+    let choose: () -> Void
     var body: some View {
         let ui = library.ui
         let model = library.chat.preferred
-        Button { choosing = true } label: {
+        Button(action: choose) {
             HStack(spacing: 6) {
                 Image(systemName: model.symbol)
                 Text(ui.t(model.title)).lineLimit(1).minimumScaleFactor(0.82)
@@ -39,9 +39,6 @@ struct ChatEnginePicker: View {
         }.buttonStyle(.plain)
             .accessibilityLabel(ui.t("默认模型") + " · " + ui.t(model.title))
             .accessibilityIdentifier("choose-model")
-            .sheet(isPresented: $choosing) {
-                ModelPicker(selection: model, choosingDefault: true) { library.chat.preferred = $0 }
-            }
     }
 }
 

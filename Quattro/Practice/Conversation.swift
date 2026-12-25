@@ -44,6 +44,7 @@ struct Conversation: View {
     }
     @State private var lookup: ChatLookup?
     @State private var contactingAPI = false
+    @State private var choosingModel = false
     private var choice: ChatModel { library.chat.preferred }
     private var destination: ChatModel { library.chat.resolved(choice) }
     let thread: String
@@ -219,6 +220,11 @@ struct Conversation: View {
                 ToolbarItem(placement: .topBarLeading) { studyMenu }
                 if !freeChat {
                     ToolbarItem(placement: .confirmationAction) { Button(ui.t("完成")) { dismiss() } }
+                }
+            }
+            .sheet(isPresented: $choosingModel) {
+                ModelPicker(selection: library.chat.preferred, choosingDefault: true) {
+                    library.chat.preferred = $0
                 }
             }
             .sheet(item: $lookup) { item in
@@ -660,7 +666,10 @@ struct Conversation: View {
                 }.padding(.horizontal, 17)
             }
             HStack(spacing: 8) {
-                ChatEnginePicker().disabled(running != nil)
+                ChatEnginePicker {
+                    focused = false
+                    choosingModel = true
+                }.disabled(running != nil)
                 if freeChat {
                     Spacer(minLength: 0)
                     let label = destination == .device ? ui.t("仅在本机回答") :

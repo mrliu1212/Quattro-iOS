@@ -1,0 +1,34 @@
+Wasser	水	water	acqua	agua	Water for drinking or general use.	n
+Brot	面包	bread	pane	pan	Food made from baked dough.	n
+Kaffee	咖啡	coffee	caffè	café	A drink made from roasted coffee beans.	n
+Milch	牛奶	milk	latte	leche	Milk as a drink or ingredient.	n
+Apfel	苹果	apple	mela	manzana	The edible fruit of an apple tree.	n
+Buch	书	book	libro	libro	A written work published as a volume.	n
+Haus	房子	house	casa	casa	A building for people to live in.	n
+Tisch	桌子	table	tavolo	mesa	A piece of furniture with a flat top.	n
+Stuhl	椅子	chair	sedia	silla	A seat for one person, usually with a back.	n
+Bahnhof	火车站	train station	stazione ferroviaria	estación de tren	A place where passengers board or leave trains.	n
+Zug	火车	train	treno	tren	A series of railway vehicles traveling together.	n
+Fahrkarte	车票	ticket	biglietto	billete	A ticket that entitles someone to travel.	n
+Schule	学校	school	scuola	escuela	A place where students receive instruction.	n
+Bibliothek	图书馆	library	biblioteca	biblioteca	A place where books are available for reading or borrowing.	n
+Hund	狗	dog	cane	perro	A domesticated animal commonly kept as a pet.	n
+Katze	猫	cat	gatto	gato	A small domesticated feline.	n
+Wetter	天气	weather	tempo	tiempo	Outdoor conditions such as temperature, wind and rain.	n
+Regen	雨	rain	pioggia	lluvia	Water falling from clouds as drops.	n
+Müll	垃圾	garbage	spazzatura	basura	Things thrown away as waste.	n
+Messer	刀	knife	coltello	cuchillo	A tool with a blade for cutting.	n
+Gabel	叉子	fork	forchetta	tenedor	An eating utensil with prongs.	n
+Essstäbchen	筷子	chopsticks	bacchette	palillos	Two slender sticks used together to eat food.	n
+Termin	预约	appointment	appuntamento	cita	A planned meeting at an agreed time.	n
+hallo	你好	hello	ciao	hola	A friendly greeting.	p
+danke	谢谢	thank you	grazie	gracias	An expression of gratitude.	p
+Guten Morgen	早上好	good morning	buongiorno	buenos días	A greeting used in the morning.	p
+Gute Nacht	晚安	good night	buonanotte	buenas noches	A farewell or wish before sleep.	p
+Bis morgen	明天见	see you tomorrow	a domani	hasta mañana	A farewell when you expect to meet the next day.	p
+Wie geht’s?	你好吗	how are you	come stai	cómo estás	An informal way of asking how someone is doing.	p
+auf Wiedersehen	再见	goodbye	arrivederci	adiós	A polite farewell.	p
+sprechen	说话	speak	parlare	hablar	To communicate by talking.	v
+verstehen	理解	understand	capire	entender	To grasp the meaning of something.	v
+lernen	学习	learn	imparare	aprender	To gain knowledge or become able to do something.	v
+reservieren	预订	reserve	prenotare	reservar	To arrange for something to be held for you.	v

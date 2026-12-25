@@ -1,6 +1,6 @@
-# Quattro contributor handoff
+# Lingora contributor handoff
 
-The app is a native iPhone project. Start with [the README](README.md), [the architecture guide](Docs/Development.md) and [the current changes](CHANGELOG.md). The public upstream is https://github.com/mrliu1212/Quattro-iOS. Run commands from the directory containing `Quattro.xcodeproj`.
+The app is a native iPhone project. Start with [the current handoff](Docs/Handoff.md), [the README](README.md), [the architecture guide](Docs/Development.md) and [the current changes](CHANGELOG.md). The public upstream is https://github.com/mrliu1212/Quattro-iOS. Run commands from the directory containing `Quattro.xcodeproj`.
 
 ## Quick orientation
 

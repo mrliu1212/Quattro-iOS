@@ -1,4 +1,4 @@
-# Working on Quattro
+# Working on Lingora
 
 [Home](../README.md) · [Device setup](Install.md) · [Data pipeline](../Data/README.md) · [Change log](../CHANGELOG.md)
 
@@ -51,6 +51,8 @@ The app folder is an Xcode synchronized group. Add Swift files in the relevant s
 Preserve existing saved timestamps and IDs across upgrades. Unknown dates remain unknown. In `JournalWord`, `chosenTopics == nil` means automatic classification and an empty array means the last manual label was removed. Use `Library.topicIDs` to apply the built-in topic exclusions. Deleting a custom folder removes its UUID from manual memberships. Deleting a built-in topic filters it from lists and suggestions until restored. Neither operation should delete words or activity.
 
 ### Chat and recent searches
+
+`LookupText` in `Daily/ReadingText.swift` distinguishes daily reading, chat sentences and chat explanations. Keep search actions conditional on selection and route chat bookmarks through `ResultView`. A partial selection should never inherit a full-sentence explanation. Run `bash Scripts/test-ui.sh Chat24 CollapseEnglish ReadAndLookUp` after changing those interactions.
 
 The general conversation uses the thread ID `chat|general`. A model change does not change thread IDs. `PracticePlan.transcript` selects up to 12 complete exchanges within a character budget. It includes local, folded and previous-provider replies. If the language or mode changes, or the learner asks about a previous message, replay the notes once inside the current prompt. Keep instructions for explicit translation requests separate from ordinary follow-ups. The device and cloud paths share the plan. Topic, word and lesson boundaries remain independent.
 

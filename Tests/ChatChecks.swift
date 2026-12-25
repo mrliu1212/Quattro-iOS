@@ -14,6 +14,15 @@ struct ChatChecks {
         precondition(history.last?.provider == "OpenRouter" && history.first?.provider == nil)
         let plan = PracticePlan(focus: focus, context: "", history: history, question: "今天天气怎么样怎么说？")
         precondition(plan.asksForTranslation && plan.prompt.contains("Translate") && plan.prompt.contains("Español"))
+        let immersive = PracticePlan(focus: focus, context: "", history: history, question: "陪我练习点咖啡", template: .immersion)
+        precondition(!immersive.needsExplanation && immersive.valid(Example(sentence: "¿Qué te sirvo?", translation: "")))
+        let translation = PracticePlan(focus: focus, context: "", history: history, question: plan.question, template: .immersion)
+        precondition(translation.needsExplanation)
+        let free = PracticePlan(focus: focus, context: "", history: history, question: "Answer in English", template: .free)
+        precondition(free.valid(Example(sentence: "Here is an English reply.", translation: "")) && !free.needsExplanation)
+        let custom = PracticePlan(focus: focus, context: "", history: history, question: "Let's chat", template: .custom,
+                                  customInstructions: "Respond with one short sentence.")
+        precondition(custom.instructions.contains("Respond with one short sentence.") && custom.transcript().count == 2)
         let routerKey = "sk-or-ignored-test-key"
         let groqKey = "gsk_ignored-test-key"
         let req = try ChatAPI.request(for: plan, model: .router, key: routerKey)

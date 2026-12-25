@@ -12,6 +12,7 @@ extension Lang {
         switch self {
         case .en: .cobalt
         case .it: Color(red: 0, green: 0.45, blue: 0.35)
+        case .de: Color(red: 0.51, green: 0.24, blue: 0.16)
         case .es: Color(red: 0.8, green: 0.29, blue: 0.10)
         case .zh: Color(red: 0.53, green: 0.30, blue: 0.67)
         }
@@ -99,16 +100,18 @@ struct Bookmark: View {
 struct Listen: View {
     @Environment(Library.self) private var library
     let entry: Entry
+    var compact = false
     @State private var count = 0
     var body: some View {
         Button {
             count += 1
             library.pronounce(entry.word, entry.source)
         } label: {
-            Image(systemName: "speaker.wave.2.fill").font(.system(size: 17))
+            Image(systemName: "speaker.wave.2.fill").font(.system(size: compact ? 14 : 17))
                 .symbolEffect(.bounce, value: count)
-                .foregroundStyle(Color.cobalt).frame(width: 42, height: 42)
+                .foregroundStyle(Color.cobalt).frame(width: compact ? 30 : 42, height: compact ? 30 : 42)
                 .background(Color.cobalt.opacity(0.07), in: Circle())
+                .frame(width: 42, height: 42).contentShape(Rectangle())
         }.buttonStyle(.plain).accessibilityLabel(library.ui.t("朗读") + " " + entry.word)
     }
 }

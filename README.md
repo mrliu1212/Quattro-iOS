@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="Quattro/Assets.xcassets/AppIcon.appiconset/Icon.png" width="82" alt="Quattro app icon">
+  <img src="Quattro/Assets.xcassets/AppIcon.appiconset/Icon.png" width="82" alt="Lingora app icon">
 </p>
-<h1 align="center">Quattro</h1>
-<p align="center"><b>A pocket dictionary for moving between four languages.</b><br>
+<h1 align="center">Lingora</h1>
+<p align="center"><b>A pocket dictionary and AI practice app for iPhone.</b><br>
 Español · Italiano · English · 简体中文</p>
 <p align="center">
   <a href="Docs/Guide.zh-Hans.md">中文使用指南</a> ·
@@ -11,11 +11,13 @@ Español · Italiano · English · 简体中文</p>
   <a href="CHANGELOG.md">What’s new</a>
 </p>
 
-Search for **quiero**. Quattro finds **querer**, identifies the first-person singular present, and opens the conjugation table on the matching row. Switch the explanation to Italian, read the Spanish examples, then save the word to revisit later. This whole sequence works offline with the bundled data.
+Search for **quiero**. Lingora finds **querer**, identifies the first-person singular present, and opens the conjugation table on the matching row. Switch the explanation to Italian, read the Spanish examples, then save the word to revisit later. This whole sequence works offline with the bundled data.
 
 | Look up a word | See it in context | Review your journal |
 |:---:|:---:|:---:|
 | <img src="Docs/Images/VerbCard.png" width="255" alt="The Spanish word quiero traced to querer"> | <img src="Docs/Images/Bilingual.png" width="255" alt="A Spanish sports brief with translations under each sentence"> | <img src="Docs/Images/Journal.png" width="255" alt="Journal timeline linked to a calendar"> |
+
+[Development handoff / 开发交接](Docs/Handoff.md) · [Version history](CHANGELOG.md)
 
 ## Try it on your Mac
 
@@ -38,7 +40,7 @@ open Quattro.xcodeproj
 | `fui` or `sono` | Inspect multiple possible verbs or persons. Scroll through tense tabs and see which letters diverge from the regular form. |
 | `fork` | Accept **Tableware**, or add a custom folder. Revisit saved words by date, time or topic. |
 | Daily phrase | Pick interests such as football and music. Open **Explore**, expand the translation and tap a word or select a phrase to look it up. |
-| Chat | Select Spanish and ask “How do you say ‘What’s the weather like today?’” Tap a word in the answer, hold to select a phrase or save a sentence to the Journal. |
+| Chat | Select Spanish and ask “How do you say ‘What’s the weather like today?’” Tap a word or hold to select a phrase. Hold a word and choose **Look up sentence** for the full sentence. Save from the word card. |
 | Search history | Open the clock in Search. Filter by 3, 7 or 30 days, find a term or swipe left to remove its visits. |
 
 <details>
@@ -64,15 +66,15 @@ Simulator previews use sample bookmarks, simulated replies and usage, a demo new
 
 ### Optional online chat
 
-**Auto** uses Groq GPT-OSS 120B when enabled, then OpenRouter Free when only that service is enabled, and otherwise Apple’s on-device model. Select the model button above the keyboard for a single reply, or open **Settings → Chat & Ask AI → Default model** to change the default and see usage. You can also pick Groq Qwen 3.8 27B (preview) or GPT-OSS 20B. If the chosen service fails or runs out of quota, Quattro tries the on-device model.
+**Auto** uses Groq GPT-OSS 120B when enabled, then OpenRouter Free when only that service is enabled, and otherwise Apple’s on-device model. The model button above the keyboard and **Settings → Chat & Ask AI → Default model** share one saved choice. Choose a chat template there as well. You can also pick Groq Qwen 3.8 27B (preview) or GPT-OSS 20B. If the chosen service fails or runs out of quota, Lingora tries the on-device model.
 
-For cloud access, open the provider in Settings and save your own [Groq Free key](https://console.groq.com/keys) or [OpenRouter key](https://openrouter.ai/settings/keys). Paid Groq accounts may incur charges. Quattro cannot check the billing plan. The two credentials stay separate in this device’s Keychain. Existing 2.4 keys require confirmation of the new sharing behavior.
+For cloud access, open the provider in Settings and save your own [Groq Free key](https://console.groq.com/keys) or [OpenRouter key](https://openrouter.ai/settings/keys). Paid Groq accounts may incur charges. Lingora cannot check the billing plan. The two credentials stay separate in this device’s Keychain. Existing 2.4 keys require confirmation of the new sharing behavior.
 
 **Shared history** stays within each conversation. Cloud sends include the current question, study material and a bounded selection of recent exchanges, including on-device, other-provider and folded turns. OpenRouter forwards the request to its selected provider. Local answers, automatic dictionary enrichment and the Journal do not initiate cloud AI requests.
 
 The meter counts reported token usage on this device. Remaining amounts are estimates against [Groq free-plan limits](https://console.groq.com/docs/rate-limits) or [OpenRouter’s free request cap](https://openrouter.ai/pricing). Provider reset times and use elsewhere may differ. Apple’s local model has no cloud token balance.
 
-Fresh news requires a network connection. When enabled, the app requests public RSS feeds for the selected interest and filters by the local day. Disable news in settings for offline exercises. Quattro has no hosted AI backend, advertising SDK or app account. [Architecture, storage and testing](Docs/Development.md)
+Fresh news requires a network connection. When enabled, the app requests public RSS feeds for the selected interest and filters by the local day. Disable news in settings for offline exercises. Lingora has no hosted AI backend, advertising SDK or app account. [Architecture, storage and testing](Docs/Development.md)
 
 ## Code and data
 

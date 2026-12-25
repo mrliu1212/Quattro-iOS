@@ -41,7 +41,7 @@ struct VerbChecks {
         for word in ["quiero","capisco","went"] {
             let table = dictionary.verbs.lookup(word).first!
             for tense in table.tenses {
-                for target in Lang.allCases where target != table.lang {
+                for target in Lang.editorial where target != table.lang {
                     guard let page = table.example(tense, to:target) else { fatalError(word + tense.rawValue + target.rawValue) }
                     precondition(table.contains(page.sentence, tense:tense) && page.sentence != page.translation, page.sentence)
                 }

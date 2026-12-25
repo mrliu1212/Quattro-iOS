@@ -75,6 +75,7 @@ struct SearchHome: View {
     @State private var history = false
     @State private var lesson: Lesson?
     @State private var suggestions: [Entry] = []
+    @State private var completions: [Entry] = []
     @FocusState private var typing: Bool
     private func refreshPicks(rotate: Bool = false) {
         suggestions = WordPicks.select(language: library.dailyLanguage, dictionary: library.dictionary,
@@ -97,7 +98,7 @@ struct SearchHome: View {
                 VStack(spacing: 0) {
                     HStack(spacing: 9) {
                         Image("Mark").resizable().frame(width: 34, height: 34)
-                        Text("Quattro").font(.system(size: 34, weight: .bold, design: .serif)).tracking(-1.3)
+                        Text("Lingora").font(.system(size: 34, weight: .bold, design: .serif)).tracking(-1.3)
                         Spacer()
                         Button { history = true } label: {
                             Image(systemName: "clock.arrow.circlepath").font(.system(size: 21, weight: .medium))
@@ -141,10 +142,29 @@ struct SearchHome: View {
                             }.font(.subheadline.weight(.medium)).frame(minHeight: 44)
                         }.accessibilityLabel(ui.t("输入语言") + " " + ui.t(source?.name ?? "自动识别"))
                         Spacer()
-                        Text(library.order.filter { $0 != source }.map { $0 == .zh && ui == .zh ? "中" : $0.rawValue.uppercased() }.joined(separator: "  ·  "))
+                        Text(library.order.filter { $0 != source && !library.hiddenResultLanguages.contains($0) }.map { $0 == .zh && ui == .zh ? "中" : $0.rawValue.uppercased() }.joined(separator: "  ·  "))
                             .font(.system(size: 12, weight: .semibold)).foregroundStyle(Color.soft)
                     }.padding(.horizontal, 6).padding(.bottom, 10)
-                    if typing && !library.history.isEmpty {
+                    if typing && !query.cleaned.isEmpty {
+                        if !completions.isEmpty {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(ui.t("输入建议")).font(.caption.weight(.semibold)).foregroundStyle(Color.soft)
+                                ForEach(completions) { item in
+                                    Button {
+                                        query = item.word
+                                        open(item)
+                                    } label: {
+                                        HStack {
+                                            Text(item.word).lineLimit(1)
+                                            Spacer()
+                                            Text(item.source.native).font(.caption).foregroundStyle(item.source.tint)
+                                            Image(systemName: "arrow.up.left").font(.caption2)
+                                        }.padding(.vertical, 8).contentShape(Rectangle())
+                                    }.buttonStyle(.plain)
+                                }
+                            }.padding(14).panel(18)
+                        }
+                    } else if typing && !library.history.isEmpty {
                         heading("最近查询", action: "全部记录", symbol: "clock") { history = true }
                         WordList(entries: Array(library.history.prefix(5)), showStats: true, open: open)
                     } else {
@@ -156,7 +176,13 @@ struct SearchHome: View {
                     }
                 }.padding(.horizontal, 20).padding(.bottom, 22)
             }
-            .scrollDismissesKeyboard(.immediately)
+            .onChange(of: query) { completions = [] }
+            .task(id: SuggestionInput(text: query, source: source, editing: typing)) {
+                guard typing, !query.cleaned.isEmpty else { completions = []; return }
+                do { try await Task.sleep(for: .milliseconds(130)) } catch { return }
+                completions = library.dictionary.suggestions(for: query, from: source, history: library.history)
+            }
+            .scrollDismissesKeyboard(.interactively)
             .background(Color.paper.ignoresSafeArea().onTapGesture { typing = false })
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Entry.self) { ResultView(entry: $0) }
@@ -166,6 +192,11 @@ struct SearchHome: View {
             .onChange(of: library.history) { if path.isEmpty { refreshPicks() } }
             .sheet(item: $lesson) { LessonView(lesson: $0, open: open) }
         }
+    }
+    private struct SuggestionInput: Equatable {
+        let text: String
+        let source: Lang?
+        let editing: Bool
     }
     func heading(_ title: String, action: String, symbol: String, perform: @escaping () -> Void) -> some View {
         HStack {
@@ -253,7 +284,7 @@ struct Settings: View {
                     else { Text(ui.t("跟随界面")) }
                 }
             }
-            ForEach(Lang.allCases) { option in
+            ForEach(Lang.editorial) { option in
                 Button { change(option) } label: {
                     if option == value { Label(option.native,systemImage:"checkmark") }
                     else { Text(option.native) }
@@ -270,6 +301,8 @@ struct Settings: View {
     }
 
     var body: some View {
+        @Bindable var library = library
+        @Bindable var chat = library.chat
         NavigationStack {
             List {
                 Section {
@@ -285,7 +318,19 @@ struct Settings: View {
                 } header: {
                     Text(ui.t("语言优先级"))
                 } footer: {
-                    Text(ui.t("拖动右侧手柄调整顺序。查词时会跳过输入语言，依次显示另外三种语言。"))
+                    Text(ui.t("拖动调整顺序。查词会跳过输入语言和已隐藏的语言。"))
+                }
+                Section(ui.t("查词显示")) {
+                    ForEach(library.order) { lang in
+                        Toggle(isOn: Binding(get: { !library.hiddenResultLanguages.contains(lang) }, set: { show in
+                            if show { library.hiddenResultLanguages.remove(lang) }
+                            else { library.hiddenResultLanguages.insert(lang) }
+                        })) {
+                            Label(ui.t(lang.name), systemImage: "character.book.closed")
+                        }
+                    }
+                    Toggle(ui.t("Google 网页"), isOn: $library.webResults)
+                    Toggle(ui.t("Google 图片"), isOn: $library.imageResults)
                 }
                 Section {
                     languageMenu("界面语言", "globe", id: "interface-language", value: ui) {
@@ -328,6 +373,19 @@ struct Settings: View {
                         }
                 }
                 Section(ui.t("聊天与问 AI")) {
+                    Picker(ui.t("聊天模板"), selection: $chat.template) {
+                        ForEach(ChatTemplate.allCases) { option in Text(ui.t(option.title)).tag(option) }
+                    }
+                    if chat.template == .custom {
+                        TextEditor(text: $chat.customInstructions)
+                            .frame(minHeight: 100)
+                            .accessibilityLabel(ui.t("自定义聊天提示词"))
+                            .onChange(of: chat.customInstructions) {
+                                if chat.customInstructions.count > 2000 {
+                                    chat.customInstructions = String(chat.customInstructions.prefix(2000))
+                                }
+                            }
+                    }
                     Button { configureChat = true } label: {
                         HStack {
                             Label(ui.t("默认模型"), systemImage: "sparkles")
@@ -352,7 +410,7 @@ struct Settings: View {
                             }
                         }.accessibilityIdentifier("configure-" + provider.id)
                     }
-                    Text(ui.t("选择默认模型可查看今日用量。每次发送前也可以临时切换。"))
+                    Text(ui.t("模型会保存。聊天与设置共用同一个默认模型。"))
                         .font(.footnote).foregroundStyle(Color.soft)
                 }
                 Section(ui.t("端侧 AI")) {
@@ -361,7 +419,7 @@ struct Settings: View {
                     Text(ui.t(issue ?? "打开语言页签后，缺少的讲解、例句和翻译会在本机生成并保存。"))
                         .font(.subheadline).foregroundStyle(Color.soft)
                 }
-                Section(ui.t("关于 Quattro")) {
+                Section(ui.t("关于 Lingora")) {
                     Button(ui.t("词典来源与许可")) { showCredits = true }
                     .sheet(isPresented: $showCredits) {
                         NavigationStack {

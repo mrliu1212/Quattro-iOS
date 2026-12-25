@@ -6,9 +6,14 @@ import NaturalLanguage
 struct ReadingText: UIViewRepresentable {
     let text: String
     let language: Lang
+    enum Mode { case reading, chatSentence, chatExplanation, wordCard }
+    let mode: Mode
     let actionTitle: String
-    let saveTitle: String?
-    let save: (String) -> Void
+
+    static func query(_ value: String) -> String {
+        value.trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters)).cleaned
+    }
+
     let open: (String) -> Void
     @Binding var selected: String
     var identifier = "daily-reading"
@@ -79,7 +84,7 @@ struct ReadingText: UIViewRepresentable {
                                shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
 
         func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
-            guard let view = gestureRecognizer.view as? UITextView else { return false }
+            guard parent.mode != .wordCard, let view = gestureRecognizer.view as? UITextView else { return false }
             return view.selectedRange.length == 0
         }
 
@@ -101,7 +106,7 @@ struct ReadingText: UIViewRepresentable {
 
         private func selection(_ range: NSRange) -> String {
             guard range.length > 0, let bounds = Range(range,in:parent.text) else { return "" }
-            return String(parent.text[bounds]).trimmingCharacters(in:.whitespacesAndNewlines.union(.punctuationCharacters)).cleaned
+            return ReadingText.query(String(parent.text[bounds]))
         }
 
         func textViewDidChangeSelection(_ textView: UITextView) {
@@ -114,16 +119,16 @@ struct ReadingText: UIViewRepresentable {
                       suggestedActions: [UIMenuElement]) -> UIMenu? {
             let text = selection(range)
             guard !text.isEmpty else { return nil }
-            let action = UIAction(title:parent.actionTitle,image:UIImage(systemName:"character.book.closed")) { [weak self] _ in
-                self?.parent.open(text)
+            // Chat has one compact Search control below the selected text.
+            // Keep the native menu for copy and a shortcut to the complete sentence.
+            if parent.mode == .chatExplanation { return UIMenu(children: suggestedActions) }
+            let whole = parent.mode == .chatSentence
+            let query = whole ? ReadingText.query(parent.text) : text
+            if whole && query == text { return UIMenu(children: suggestedActions) }
+            let action = UIAction(title: parent.actionTitle, image: UIImage(systemName: "character.book.closed")) { [weak self] _ in
+                self?.parent.open(query)
             }
-            var actions: [UIMenuElement] = [action]
-            if let title = parent.saveTitle {
-                actions.append(UIAction(title: title, image: UIImage(systemName: "bookmark")) { [weak self] _ in
-                    self?.parent.save(text)
-                })
-            }
-            return UIMenu(children: actions + suggestedActions)
+            return UIMenu(children: [action] + suggestedActions)
         }
     }
 }
@@ -136,23 +141,15 @@ struct LookupText: View {
     let language: Lang
     var identifier = "daily-reading"
     var heading = false
-    var allowSave = false
+    var mode: ReadingText.Mode = .reading
     let open: (String) -> Void
     @State private var selected = ""
-    @State private var draft: JournalWord?
     @State private var reset = 0
 
     private func clear() {
         selected = ""
         reset += 1
     }
-    private func save(_ word: String) {
-        let entry = Entry(word: word, source: language)
-        clear()
-        draft = library.favorites.first { $0.id == entry.id }
-            ?? JournalWord(entry, dictionary: library.dictionary, savedAt: nil)
-    }
-
     private func lookup(_ word:String) {
         clear()
         open(word)
@@ -160,23 +157,21 @@ struct LookupText: View {
 
     var body: some View {
         VStack(alignment:.leading,spacing:6) {
-            ReadingText(text:text,language:language,actionTitle:library.ui.t("查词"),
-                        saveTitle:allowSave ? library.ui.t("收藏") : nil,save:save,open:lookup,
+            ReadingText(text:text,language:language,mode:mode,
+                        actionTitle:library.ui.t(mode == .chatSentence ? "查整句" : "查词"),open:lookup,
                         selected:$selected,identifier:identifier,heading:heading,reset:reset)
                 .fixedSize(horizontal:false,vertical:true)
             if !selected.isEmpty {
                 HStack(spacing:3) {
                     Button { lookup(selected) } label: {
-                        Label(library.ui.t("查词") + " · " + selected,systemImage:"magnifyingglass")
-                            .font(.subheadline.bold()).lineLimit(2).multilineTextAlignment(.leading)
-                            .padding(.horizontal,12).padding(.vertical,7).frame(minHeight:36)
-                            .background(language.tint.opacity(0.10),in:Capsule())
+                        Label(library.ui.t("查词") + " · " + selected, systemImage: "magnifyingglass")
+                            .font(mode == .reading ? .subheadline.bold() : .caption.weight(.semibold))
+                            .lineLimit(mode == .reading ? 2 : 1).multilineTextAlignment(.leading)
+                            .padding(.horizontal, mode == .reading ? 12 : 10).padding(.vertical, 6)
+                            .frame(minHeight: mode == .reading ? 36 : 30)
+                            .background(language.tint.opacity(0.10), in: Capsule())
+                            .frame(minHeight: 44).contentShape(Rectangle())
                     }.accessibilityIdentifier("lookup-selection")
-                    if allowSave {
-                        Button { save(selected) } label: {
-                            Image(systemName: "bookmark").frame(width: 44, height: 44).contentShape(Rectangle())
-                        }.accessibilityLabel(library.ui.t("收藏")).accessibilityIdentifier("save-selection")
-                    }
                     Button(action:clear) {
                         Image(systemName:"xmark").font(.system(size:12,weight:.bold))
                             .frame(width:28,height:28).background(language.tint.opacity(0.13),in:Circle())
@@ -186,12 +181,9 @@ struct LookupText: View {
                 }.buttonStyle(.plain).foregroundStyle(language.tint)
                     // For a one-line answer iOS can place its edit menu directly
                     // below the handles. Keep the selection actions tappable.
-                    .padding(.top, allowSave ? 58 : 0)
+                    .padding(.top, mode == .reading || mode == .wordCard ? 0 : 58)
             }
         }
         .onChange(of:text) { clear() }
-        .sheet(item: $draft) { item in
-            TopicEditor(item: item, creating: !library.saved(item.entry))
-        }
     }
 }

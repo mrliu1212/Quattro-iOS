@@ -23,11 +23,10 @@ private extension ChatModel {
 
 struct ChatEnginePicker: View {
     @Environment(Library.self) private var library
-    @Binding var next: ChatModel?
     @State private var choosing = false
     var body: some View {
         let ui = library.ui
-        let model = next ?? library.chat.preferred
+        let model = library.chat.preferred
         Button { choosing = true } label: {
             HStack(spacing: 6) {
                 Image(systemName: model.symbol)
@@ -38,10 +37,10 @@ struct ChatEnginePicker: View {
                 .background(model.tint.opacity(0.11), in: Capsule())
                 .frame(minHeight: 40).contentShape(Rectangle())
         }.buttonStyle(.plain)
-            .accessibilityLabel(ui.t("本次模型") + " · " + ui.t(model.title))
+            .accessibilityLabel(ui.t("默认模型") + " · " + ui.t(model.title))
             .accessibilityIdentifier("choose-model")
             .sheet(isPresented: $choosing) {
-                ModelPicker(selection: model, choosingDefault: false) { next = $0 }
+                ModelPicker(selection: model, choosingDefault: true) { library.chat.preferred = $0 }
             }
     }
 }

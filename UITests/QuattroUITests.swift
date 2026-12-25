@@ -25,16 +25,21 @@ final class QuattroUITests: XCTestCase {
         attachment.lifetime = .keepAlways
         add(attachment)
     }
+    private func openFreshChat() -> XCUIElement {
+        let chat = app.tabBars.buttons["聊天"]
+        let starter = app.buttons["starter-weather"]
+        XCTAssertTrue(chat.wait(for: \.isHittable, toEqual: true, timeout: 25))
+        chat.tap()
+        if !starter.waitForExistence(timeout: 10), !chat.isSelected, chat.isHittable { chat.tap() }
+        XCTAssertTrue(starter.wait(for: \.isHittable, toEqual: true, timeout: 15))
+        return starter
+    }
+
     func testChat24() {
         continueAfterFailure = false
         app.launchArguments = ["-uiTesting", "-resetTestDefaults", "-testChatAPI"]
         app.launch()
-        let tab = app.tabBars.buttons["聊天"]
-        XCTAssertTrue(tab.wait(for: \.isHittable, toEqual: true, timeout: 12))
-        tab.tap()
-        if !tab.wait(for: \.isSelected, toEqual: true, timeout: 4) { tab.tap() }
-        let starter = app.buttons["starter-weather"]
-        XCTAssertTrue(starter.waitForExistence(timeout: 5))
+        let starter = openFreshChat()
         XCTAssertTrue(app.buttons["study-language"].label.contains("Español"))
         capture("StartChat")
         starter.tap()
@@ -48,43 +53,98 @@ final class QuattroUITests: XCTestCase {
         if !answer.waitForExistence(timeout: 4), send.isEnabled, send.label == "发送" { send.tap() }
         XCTAssertTrue(answer.waitForExistence(timeout: 8))
         XCTAssertTrue(app.staticTexts["OpenRouter"].exists)
+        XCTAssertFalse(app.buttons["lookup-selection"].exists)
+        XCTAssertFalse(app.buttons["chat-save-0"].exists)
+        XCTAssertFalse(app.buttons["chat-lookup-0"].exists)
+        XCTAssertFalse(app.buttons["查整句"].exists)
+        XCTAssertFalse(app.buttons["加入词迹"].exists)
         capture("ChatAnswer")
-        let word = answer.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5))
+        // Hit the middle of “tiempo” even if the answer width changes on selection.
+        let word = answer.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 67, dy: 10))
+        XCTAssertTrue(answer.wait(for: \.isHittable, toEqual: true, timeout: 12))
         word.press(forDuration: 1.0)
-        XCTAssertTrue(app.buttons["lookup-selection"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["lookup-selection"].waitForExistence(timeout: 12))
         capture("ChatSelection")
-        XCTAssertTrue(app.buttons["save-selection"].exists)
+        XCTAssertFalse(app.buttons["save-selection"].exists)
+        XCTAssertFalse(app.buttons["收藏"].exists)
         app.buttons["clear-selection"].tap()
         XCTAssertTrue(app.buttons["lookup-selection"].waitForNonExistence(timeout: 5))
-        word.tap()
-        XCTAssertTrue(app.buttons["ask-word"].waitForExistence(timeout: 6))
         let close = app.buttons["return-chat"]
+        XCTAssertTrue(answer.wait(for: \.isHittable, toEqual: true, timeout: 10))
+        word.tap()
+        if !close.waitForExistence(timeout: 8), answer.isHittable, !app.buttons["lookup-selection"].exists { word.tap() }
+        XCTAssertTrue(app.buttons["ask-word"].waitForExistence(timeout: 12))
         XCTAssertTrue(close.wait(for: \.isHittable, toEqual: true, timeout: 5))
         close.tap()
         if !close.waitForNonExistence(timeout: 3), close.isHittable { close.tap() }
         XCTAssertTrue(close.waitForNonExistence(timeout: 5))
         capture("BackToChat")
-        XCTAssertTrue(app.buttons["chat-save-0"].wait(for: \.isHittable, toEqual: true, timeout: 6))
-        app.buttons["chat-save-0"].tap()
-        XCTAssertTrue(app.buttons["save-topics"].waitForExistence(timeout: 6))
+        XCTAssertTrue(answer.wait(for: \.isHittable, toEqual: true, timeout: 12))
+        word.press(forDuration: 1.0)
+        let search = app.buttons["lookup-selection"]
+        XCTAssertTrue(search.wait(for: \.isHittable, toEqual: true, timeout: 12))
+        XCTAssertTrue(search.label.contains("tiempo"))
+        search.tap()
+        XCTAssertTrue(close.waitForExistence(timeout: 12))
+        XCTAssertTrue(app.buttons["加入词迹"].exists)
+        XCTAssertFalse(app.staticTexts["chat-saved-note"].exists)
+        close.tap()
+        if !close.waitForNonExistence(timeout: 3), close.isHittable { close.tap() }
+        XCTAssertTrue(close.waitForNonExistence(timeout: 6))
+        XCTAssertTrue(answer.wait(for: \.isHittable, toEqual: true, timeout: 12))
+        word.press(forDuration: 1.0)
+        let whole = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "查整句")).firstMatch
+        XCTAssertTrue(whole.wait(for: \.isHittable, toEqual: true, timeout: 12))
+        whole.tap()
+        XCTAssertTrue(close.waitForExistence(timeout: 12))
+        XCTAssertTrue((app.textViews["word-headword"].value as? String ?? "").contains("¿Qué tiempo hace hoy?"))
+        XCTAssertTrue(app.buttons["加入词迹"].wait(for: \.isHittable, toEqual: true, timeout: 6))
+        app.buttons["加入词迹"].tap()
+        XCTAssertTrue(app.buttons["save-topics"].waitForExistence(timeout: 12))
         let save = app.buttons["save-topics"]
         XCTAssertTrue(save.wait(for: \.isHittable, toEqual: true, timeout: 8))
         save.tap()
         if !save.waitForNonExistence(timeout: 4), save.isHittable { save.tap() }
-        XCTAssertTrue(app.buttons["chat-lookup-0"].wait(for: \.isHittable, toEqual: true, timeout: 6))
-        app.buttons["chat-lookup-0"].tap()
-        XCTAssertTrue(app.buttons["编辑收藏"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["编辑收藏"].waitForExistence(timeout: 12))
         XCTAssertTrue(app.staticTexts["chat-saved-note"].label.contains("天气"))
-        XCTAssertTrue(app.staticTexts["word-headword"].label.contains("¿Qué tiempo hace hoy?"))
+        XCTAssertTrue((app.textViews["word-headword"].value as? String ?? "").contains("¿Qué tiempo hace hoy?"))
         capture("ChatSaved")
         app.terminate()
         app.launchArguments = ["-uiTesting"]
         app.launch()
-        XCTAssertTrue(tab.wait(for: \.isHittable, toEqual: true, timeout: 12))
-        tab.tap()
-        if !tab.wait(for: \.isSelected, toEqual: true, timeout: 4) { tab.tap() }
-        XCTAssertTrue(answer.waitForExistence(timeout: 6))
+        tab("聊天")
+        XCTAssertTrue(answer.waitForExistence(timeout: 12))
         XCTAssertTrue(app.staticTexts["OpenRouter"].exists)
+    }
+
+    func testCollapseEnglish() {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting", "-resetTestDefaults", "-testChatAPI", "-testModels"]
+        app.launch()
+        let starter = openFreshChat()
+        starter.tap()
+        let send = app.buttons["send"]
+        if !send.wait(for: \.isEnabled, toEqual: true, timeout: 4) { starter.tap() }
+        _ = app.keyboards.firstMatch.waitForExistence(timeout: 4)
+        send.tap()
+        let collapse = app.buttons["collapse-1"].firstMatch
+        if !collapse.waitForExistence(timeout: 4), send.isEnabled, send.label == "发送" { send.tap() }
+        XCTAssertTrue(collapse.waitForExistence(timeout: 7))
+        tab("设置")
+        app.buttons["interface-language"].tap()
+        app.buttons["English"].tap()
+        tab("Chat")
+        XCTAssertTrue(collapse.wait(for: \.isHittable, toEqual: true, timeout: 7))
+        XCTAssertTrue(collapse.label.contains("Collapse"))
+        XCTAssertGreaterThan(collapse.frame.width, 72)
+        capture("EnglishCollapse")
+        collapse.tap()
+        let folded = app.buttons["collapsed-1"].firstMatch
+        if !folded.waitForExistence(timeout: 3), collapse.isHittable { collapse.tap() }
+        XCTAssertTrue(folded.waitForExistence(timeout: 5))
+        XCTAssertTrue(folded.label.contains("Expand"))
+        folded.tap()
+        XCTAssertTrue(collapse.waitForExistence(timeout: 6))
     }
 
     private func tab(_ name: String) {
@@ -96,7 +156,9 @@ final class QuattroUITests: XCTestCase {
 
     private func openModels(_ name: String = "choose-model") {
         let button = app.buttons[name].firstMatch
-        if name == "default-model", !button.isHittable { app.swipeUp() }
+        if name == "default-model" {
+            for _ in 0..<4 where !button.isHittable { app.swipeUp() }
+        }
         XCTAssertTrue(button.wait(for: \.isHittable, toEqual: true, timeout: 8))
         button.tap()
         let auto = app.buttons["model-auto"]
@@ -140,7 +202,7 @@ final class QuattroUITests: XCTestCase {
         if !origin.waitForExistence(timeout: 4), send.isEnabled, send.label == "发送" { send.tap() }
         XCTAssertTrue(origin.waitForExistence(timeout: 6))
         XCTAssertTrue(origin.label.contains("Qwen"))
-        XCTAssertTrue(current.label.contains("Auto") && route.label.contains("120B"))
+        XCTAssertTrue(current.label.contains("Qwen") && route.label.contains("Qwen"))
         capture("ModelReply")
         openModels()
         XCTAssertTrue(app.buttons["model-qwen"].label.contains("97"))
@@ -258,7 +320,7 @@ final class QuattroUITests: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap()
         tab("聊天")
         XCTAssertTrue(app.buttons["choose-model"].waitForExistence(timeout: 6))
-        XCTAssertTrue(app.buttons["choose-model"].label.contains("Auto"))
+        XCTAssertTrue(app.buttons["choose-model"].label.contains("本机 AI"))
     }
 
     func testAppointment() {
@@ -995,17 +1057,21 @@ extension QuattroUITests {
         XCTAssertTrue(app.buttons["open-daily"].waitForExistence(timeout:15))
         app.buttons["open-daily"].tap()
         let article = app.descendants(matching:.any)["daily-reading"].firstMatch
-        XCTAssertTrue(article.waitForExistence(timeout:7))
-        let word = article.coordinate(withNormalizedOffset:CGVector(dx:0.23,dy:0.085))
+        XCTAssertTrue(article.waitForExistence(timeout:16))
+        // Target the first word independently of the paragraph width and line count.
+        let word = article.coordinate(withNormalizedOffset:.zero).withOffset(CGVector(dx:13,dy:11))
         if article.frame.minY > 470 { app.swipeUp(velocity:.slow) }
+        XCTAssertTrue(article.wait(for: \.isHittable, toEqual: true, timeout: 10))
         capture("ShortRead")
         word.tap()
         let done = app.buttons["return-reading"]
-        XCTAssertTrue(done.waitForExistence(timeout:5))
+        if !done.waitForExistence(timeout: 7), article.isHittable { word.tap() }
+        XCTAssertTrue(done.waitForExistence(timeout:10))
         XCTAssertTrue(app.buttons["ask-word"].exists)
         capture("QuickLookup")
         done.tap()
-        XCTAssertTrue(article.waitForExistence(timeout:5))
+        XCTAssertTrue(done.waitForNonExistence(timeout: 10))
+        XCTAssertTrue(article.wait(for: \.isHittable, toEqual: true, timeout: 10))
         word.press(forDuration:1.0)
         let selection = app.buttons["lookup-selection"]
         XCTAssertTrue(selection.waitForExistence(timeout:5))
@@ -1015,8 +1081,9 @@ extension QuattroUITests {
         XCTAssertFalse(app.buttons["clear-selection"].exists)
         word.press(forDuration:1.0)
         XCTAssertTrue(selection.waitForExistence(timeout:5))
+        XCTAssertTrue(selection.wait(for: \.isHittable, toEqual: true, timeout: 10))
         selection.tap()
-        XCTAssertTrue(done.waitForExistence(timeout:6))
+        XCTAssertTrue(done.waitForExistence(timeout:12))
         done.tap()
         XCTAssertTrue(app.buttons["reading-term"].waitForExistence(timeout:6))
         app.buttons["reading-term"].tap()

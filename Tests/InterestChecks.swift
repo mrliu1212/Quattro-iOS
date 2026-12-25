@@ -16,7 +16,7 @@ struct InterestChecks {
         precondition(Set(blocks.compactMap { $0.split(separator:"\n").first.map(String.init) }) == Set(Interest.allCases.map(\.rawValue)))
         for block in blocks {
             let rows = block.split(separator:"\n").dropFirst().map { $0.components(separatedBy:";") }
-            precondition(Set(rows.map { $0[0] }) == Set(Lang.allCases.map(\.rawValue)))
+            precondition(Set(rows.map { $0[0] }) == Set(Lang.editorial.map(\.rawValue)))
             precondition(rows.allSatisfy { $0.count == 5 && $0[1].contains($0[2]) && $0[1].contains($0[3]) && !$0[4].isEmpty })
         }
         let extras = DailyFocus.load(URL(fileURLWithPath:"Quattro/ReadingExtras.txt"),count:4)
@@ -45,9 +45,9 @@ struct InterestChecks {
             precondition(n >= 3, topic.name)
             var seen = Set<String>()
             for _ in 0..<n {
-                for src in Lang.allCases {
-                    for target in Lang.allCases {
-                        let item = plan.lesson(source:src,language:target,order:Lang.allCases)
+                for src in Lang.editorial {
+                    for target in Lang.editorial {
+                        let item = plan.lesson(source:src,language:target,order:Lang.editorial)
                         let guide = guides[item.terms[.en]!]!
                         for cue in guide.rows.prefix(2) { precondition(item.line.contains(cue[src]!),item.line) }
                         if let streak = guide.streak {
@@ -56,7 +56,7 @@ struct InterestChecks {
                             precondition(note.contains(streak[src]!))
                             if src == .es && target == .en { precondition(!note.contains("In a row")) }
                         }
-                        let flipped = item.displaying(study:target,translation:src,order:Lang.allCases)
+                        let flipped = item.displaying(study:target,translation:src,order:Lang.editorial)
                         precondition(flipped.line == item.terms[target]! && flipped.translationLanguage != target)
                         precondition(item.entry.source == src && item.language == target && item.translationLanguage != src)
                         precondition(item.line != item.meaning && item.words.count >= 2 && !item.note.isEmpty)
@@ -126,15 +126,15 @@ struct InterestChecks {
         while plan.draw.offset != 0 { plan.rotate() }
         plan.accept(story,generated:nil,token:plan.draw.token,now:now)
         let copy = DailyPlan(defaults:defaults,deck:deck,now:now)
-        let news = copy.lesson(source:.es,language:.zh,order:Lang.allCases)
+        let news = copy.lesson(source:.es,language:.zh,order:Lang.editorial)
         precondition(news.bulletin == story && !copy.lookupNeeded(at:now))
         precondition(copy.lookupNeeded(at:now.addingTimeInterval(901)))
-        precondition(copy.lesson(source:.es,language:.zh,order:Lang.allCases,now:tomorrow).bulletin == nil)
+        precondition(copy.lesson(source:.es,language:.zh,order:Lang.editorial,now:tomorrow).bulletin == nil)
         let stale = Lesson.Bulletin(title:story.title,publisher:feed.publisher,url:story.url,published:now.addingTimeInterval(-3600),summary:"Outdated")
         copy.accept(stale,generated:nil,token:copy.draw.token,now:now)
         precondition(copy.draw.story == story)
         copy.configure([.football],news:false,now:now)
-        precondition(copy.lesson(source:.es,language:.zh,order:Lang.allCases).bulletin == nil)
+        precondition(copy.lesson(source:.es,language:.zh,order:Lang.editorial).bulletin == nil)
         copy.configure([.music],news:true,now:now)
         precondition(copy.draw.story == nil && copy.lookupNeeded(at:now))
         copy.accept(story,generated:nil,token:token,now:now)
@@ -144,13 +144,13 @@ struct InterestChecks {
         let song = Lesson.Bulletin(title:"New album out this week",publisher:"Pitchfork",url:URL(string:"https://pitchfork.com/news/")!,published:now,summary:"A musician recorded a new album in a small studio.")
         let sample = deck.cards[.music]![0].exercise
         copy.accept(song,generated:sample,token:copy.draw.token,now:now)
-        precondition(copy.lesson(source:.it,language:.zh,order:Lang.allCases).bulletin == song)
+        precondition(copy.lesson(source:.it,language:.zh,order:Lang.editorial).bulletin == song)
         for _ in 0..<deck.cards[.music]!.count {
             copy.rotate()
-            precondition(copy.lesson(source:.zh,language:.es,order:Lang.allCases).bulletin == nil)
+            precondition(copy.lesson(source:.zh,language:.es,order:Lang.editorial).bulletin == nil)
         }
         copy.rotate()
-        precondition(copy.lesson(source:.it,language:.zh,order:Lang.allCases).bulletin == song)
+        precondition(copy.lesson(source:.it,language:.zh,order:Lang.editorial).bulletin == song)
         copy.roll(tomorrow)
         precondition(copy.draw.story == nil && copy.draw.generated == nil)
         print("PASS \(lessons) combinations, nine interests, daily draws, filters, date boundaries, caching, offline and late response")

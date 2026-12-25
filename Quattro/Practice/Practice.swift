@@ -47,6 +47,19 @@ enum QuestionLanguage {
     }
 }
 
+enum ChatTemplate: String, CaseIterable, Identifiable {
+    case free, immersion, bilingual, custom
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .free: "自由聊天"
+        case .immersion: "沉浸练习"
+        case .bilingual: "双语讲解"
+        case .custom: "自定义"
+        }
+    }
+}
+
 /// The saved thread is complete. All models use the same bounded context.
 struct PracticePlan {
     let focus: PracticeFocus
@@ -54,7 +67,15 @@ struct PracticePlan {
     let history: [DialogueTurn]
     let question: String
 
+    var template: ChatTemplate = .bilingual
+    var customInstructions: String = ""
     var verbGuide: String = ""
+
+    var flexible: Bool { focus.freeChat == true && (template == .free || template == .custom) }
+    var needsExplanation: Bool {
+        focus.needsExplanation && (focus.freeChat != true || template == .bilingual ||
+            (template == .immersion && asksForTranslation))
+    }
 
     /// Use the selected language's own inflections, even when the lookup came
     /// from a different language. Keep the requested tense or quoted example first.
@@ -115,7 +136,7 @@ struct PracticePlan {
         let q = question.lowercased()
         return ["怎么说","怎么讲","怎么翻","如何说","如何表达","翻译成","帮我翻译","请翻译","翻译一下","翻译：","翻译:","how do you say","how would you say",
                 "how can i say","how do i say","translate","come si dice","come si traduce","traduci",
-                "cómo se dice","como se dice","cómo digo","traduce"].contains(where: q.contains)
+                "wie sagt man","wie sage ich","übersetze","übersetzen","cómo se dice","como se dice","cómo digo","traduce"].contains(where: q.contains)
     }
 
     var recallingHistory: Bool {
@@ -133,7 +154,7 @@ struct PracticePlan {
 
     private var chatInstructions: String {
         let target = focus.spokenLanguage.native
-        let explanation = focus.needsExplanation
+        let explanation = needsExplanation
             ? "In the second field give the meaning and any brief usage notes in \(focus.explanationName)."
             : "Write everything in \(target). Do not repeat the answer as a translation."
         let task: String
@@ -153,6 +174,10 @@ struct PracticePlan {
     }
 
     var instructions: String {
+        if flexible {
+            let custom = template == .custom ? String(customInstructions.prefix(2000)) : ""
+            return "Selected study language: \(focus.spokenLanguage.native). Use it when the learner asks how to say something without naming a language. Follow the latest question and use relevant earlier turns. Put the complete reply in the main field. " + custom
+        }
         if focus.freeChat == true { return chatInstructions }
         let original = focus.entry.source.native
         let target = focus.language.native
@@ -217,13 +242,15 @@ struct PracticePlan {
             }
             if let quote = focus.quote { lines.append("About this phrase: «\(quote.sentence)»") }
             lines.append("New message: \(question.prefix(700))")
-            if asksForTranslation {
+            if asksForTranslation && !flexible {
                 lines.append("Translate the expression into \(focus.spokenLanguage.native). Do not answer the question inside it.")
             } else if recallingHistory {
                 lines.append("Use the earlier messages to answer with the actual detail the learner asked about. Give a statement, never a question.")
             }
-            lines.append("Reply in \(focus.spokenLanguage.native)." + (focus.needsExplanation
-                ? " Explain separately in \(focus.explanationName)." : ""))
+            if !flexible {
+                lines.append("Reply in \(focus.spokenLanguage.native)." + (needsExplanation
+                    ? " Explain separately in \(focus.explanationName)." : ""))
+            }
             return lines.joined(separator: "\n")
         }
         var lines = ["Current topic: \(focus.entry.word) (\(focus.entry.source.native))."]
@@ -280,6 +307,7 @@ struct PracticePlan {
             case .zh: lines.append("只用简体中文回复。讲解、例句和对话都用中文，不要附译文。")
             case .en: lines.append("Reply in English only, including explanations, examples and dialogue. No translation.")
             case .it: lines.append("Rispondi solo in italiano, anche per spiegazioni, esempi e dialoghi. Senza traduzioni.")
+            case .de: lines.append("Antworte nur auf Deutsch, auch bei Erklärungen und Beispielen.")
             case .es: lines.append("Responde solo en español, también en las explicaciones, los ejemplos y el diálogo. Sin traducciones.")
             }
         } else if focus.dialogue {
@@ -332,7 +360,7 @@ struct PracticePlan {
         }
         guard !han, value.range(of: #"\p{Latin}"#, options: .regularExpression) != nil else { return false }
         let recognizer = NLLanguageRecognizer()
-        recognizer.languageConstraints = [.english,.italian,.spanish]
+        recognizer.languageConstraints = [.english,.italian,.spanish,.german]
         recognizer.processString(value)
         let probs = recognizer.languageHypotheses(withMaximum: 3)
         if let best = recognizer.dominantLanguage, best.rawValue != language.rawValue,
@@ -341,7 +369,7 @@ struct PracticePlan {
     }
 
     func validExplanation(_ value: String) -> Bool {
-        guard focus.needsExplanation else { return value.isEmpty }
+        guard needsExplanation else { return value.isEmpty }
         let text = value.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, Self.cleanReply(text) == text else { return false }
         let prose = text.replacingOccurrences(of: #"[“「«"][^”」»"\n]+[”」»"]"#, with: " ", options: .regularExpression)
@@ -358,6 +386,7 @@ struct PracticePlan {
     }
 
     func valid(_ pair: Example) -> Bool {
+        if flexible { return !pair.sentence.cleaned.isEmpty && pair.translation.isEmpty }
         let line = pair.sentence.cleaned.lowercased()
         if !focus.dialogue {
             return Self.acceptsAnswer(pair.sentence, as: focus.spokenLanguage) && validExplanation(pair.translation)
@@ -384,6 +413,7 @@ struct PracticePlan {
         func line(_ language: Lang) -> String {
             if focus.entry.id == "es:decir", focus.tense == nil, focus.quote == nil {
                 switch language {
+                case .de: return "Was wirst du Anna sagen, wenn sie ankommt?"
                 case .es: return "¿Qué le vas a decir a Ana cuando llegue?"
                 case .it: return "Che cosa dirai ad Anna quando arriverà?"
                 case .en: return "What are you going to say to Ana when she arrives?"
@@ -394,6 +424,7 @@ struct PracticePlan {
                 let sentence = focus.selectedLine.flatMap { language == focus.spokenLanguage ? $0 : nil }
                     ?? (quote.translation.isEmpty ? quote.sentence : quote.translation)
                 switch language {
+                case .de: return "„\(sentence)“ Was meinst du dazu?"
                 case .es: return "«\(sentence)» ¿Y tú, qué opinas?"
                 case .it: return "«\(sentence)» E tu, che ne pensi?"
                 case .en: return "“\(sentence)” What do you think?"
@@ -401,6 +432,7 @@ struct PracticePlan {
                 }
             }
             switch language {
+            case .de: return "Wie würdest du „\(word)“ in einem Gespräch verwenden?"
             case .es: return "¿Cómo usarías «\(word)» en una conversación con un amigo?"
             case .it: return "Come useresti «\(word)» parlando con un amico?"
             case .en: return "How would you use “\(word)” in a conversation with a friend?"

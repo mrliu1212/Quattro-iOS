@@ -322,6 +322,7 @@ private struct VerbPage: View {
         let text = tense.mood >= 2 ? word : person + " " + word
         func line(_ language: Lang) -> String {
             switch language {
+            case .de: "Im Unterricht üben wir „\(text)“."
             case .es: "En clase practicamos «\(text)»."
             case .it: "A lezione ci esercitiamo con «\(text)»."
             case .en: "In class we practice “\(text)”."

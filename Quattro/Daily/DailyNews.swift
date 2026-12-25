@@ -91,7 +91,7 @@ enum NewsWriter {
               Set(lines).count == 3, PracticePlan.accepts(lines.joined(separator:" "), as: source) else { return nil }
 
         var rows: [Lang:Lesson.Phrase] = [:]
-        for target in Lang.allCases {
+        for target in Lang.editorial {
             guard !Task.isCancelled else { return nil }
             let values: [String]
             if target == source {

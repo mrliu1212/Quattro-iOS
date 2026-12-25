@@ -1,5 +1,19 @@
 # Release notes
 
+## 2.6.0 · Lingora
+
+- Renamed the app while preserving its bundle ID and saved data.
+- Added German lookup with a bundled starter glossary, device translation fallback and German chat practice.
+- Added local prefix suggestions and separate controls for translation tabs, Google Web and Google Images.
+- Added Free chat, Immersion, Bilingual tutor and Custom templates. The model picker and Settings share a persistent default.
+- Added selection lookup for multiword source and translated terms.
+
+## 2.5.1 · Build 17
+
+- Chat now shows sentence lookup only during text selection. Tap a word to open its card, or hold to select a phrase. Save from the card. Full-sentence cards preserve punctuation and the explanation for single-sentence replies.
+- Chat uses a smaller Search label and an inline playback button. Collapse and Expand stay on one line. The timestamp can move below the controls when space is tight.
+- The bilingual reply template and stored conversations are unchanged.
+
 ## 2.5 · Build 16
 
 - Auto, three Groq models, OpenRouter Free and Apple on-device AI. Pick a default in Settings or override just the next answer from any composer.

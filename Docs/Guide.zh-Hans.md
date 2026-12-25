@@ -1,4 +1,4 @@
-# Quattro 四语词典
+# Lingora 四语词典
 
 [项目首页](../README.md) · [English setup](Install.md) · [开发与迭代](Maintenance.zh-Hans.md) · [版本记录](../CHANGELOG.md)
 
@@ -29,7 +29,7 @@ open Quattro.xcodeproj
 2. 连接并解锁手机，按提示信任电脑，等待 Xcode 和手机配对。如系统要求，在 iPhone 的 **设置 → 隐私与安全性 → 开发者模式** 开启后按提示重启并确认。[开发者模式说明](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device)
 3. 在 Xcode 左侧点蓝色工程图标，选择 **TARGETS → Quattro → Signing & Capabilities**。勾选 **Automatically manage signing**，选择自己的 Team。第一次安装时给 Bundle Identifier 填写唯一的值，例如 `com.yourhandle.quattro`，将中间部分替换成自己的英文标识。Debug 和 Release 保持一致。
 4. 将顶部运行设备从模拟器切成自己的 iPhone，按 **⌘R**。第一次构建可能需要一些时间。如果系统提示尚未信任开发者，在 **设置 → 通用 → VPN 与设备管理** 核对并信任你自己的签名。[Xcode 运行说明](https://developer.apple.com/documentation/xcode/running-your-app-in-simulator-or-on-a-device)
-5. 打开 Quattro 的 **设置 → 离线资源**。联网时检查系统翻译、听写与朗读资源，按需要准备语言包。断网后可再试 `quiero`、`capisco` 和 `went`。模型能力以真机为准。
+5. 打开 Lingora 的 **设置 → 离线资源**。联网时检查系统翻译、听写与朗读资源，按需要准备语言包。断网后可再试 `quiero`、`capisco` 和 `went`。模型能力以真机为准。
 
 **续签和更新**　免费 Personal Team 的描述文件有效期为七天。到期时用同一账号、团队和 Bundle ID 在 Xcode 重新运行。请保留手机上的 App，卸载可能清掉收藏和聊天记录。朋友在各自的 Mac 上用自己的账号签名。[Apple 免费签名限制](https://developer.apple.com/help/account/basics/about-your-developer-account/)
 
@@ -52,21 +52,23 @@ open -e Config/Local.xcconfig
 
 ## 聊天、模型和历史记录
 
-| 选择学习语言 | 回答中查词或收藏 | 最近查询 |
+| 选择学习语言 | 聊天与朗读 | 最近查询 |
 |:---:|:---:|:---:|
 | <img src="Images/StartChat.png" width="235" alt="聊天页的学习语言与示例提问"> | <img src="Images/ChatAnswer.png" width="235" alt="用模拟回复演示西语回答和中文解释"> | <img src="Images/RecentSearch.png" width="235" alt="按最近三天、七天、三十天筛选查询记录"> |
 
 图中对话、用量和历史记录均为模拟数据。
 
 - 打开查词旁的 **聊天**。学习语言默认跟随每日一句，可点左上角临时切换。选择 Español，输入「今天天气怎么样怎么说？」。回答会优先给出西语表达，再用提问语言解释。继续问「那明天呢？」可以承接上文。
-- 点回答中的单词打开词卡，长按拖动选择短语，点放大镜查词或点书签收藏。每句下方也能朗读、查整句或加入词迹。直接收藏整句会保留标点，单句回答还会附上当次解释。点「完成」回到聊天。
+- 轻点单词直接打开词卡。长按并拖动可以选短语，点下方的「查词」查看选中的内容。要查完整的学习语言例句，长按句中的单词，在弹出菜单里选「查整句」。点 × 取消选中。
+- 在词卡右上角点书签加入词迹。完整例句保留标点，单句回答还会带上本轮解释。点「完成」回到聊天。点句子右侧的扬声器可以朗读。
+- 主聊天的模板可在 **设置 → 聊天与问 AI** 中更改。「双语讲解」按学习语言回答，并用提问语言补充说明。「沉浸练习」优先用学习语言对话。「自由聊天」跟随当轮问题。「自定义」允许填写自己的要求。
 
 ### 选择模型和查看用量
 
 <img src="Images/DailyUsage.png" width="268" alt="模型选择面板显示每款模型的今日用量和预计剩余额度">
 
 - **默认模型** 在 **设置 → 聊天与问 AI** 中更改。初始选择为 **Auto**，已启用 Groq 时优先 GPT-OSS 120B，只启用 OpenRouter 时走免费路由，没有密钥时用 Apple 本机模型。还可以手动选 Qwen 3.8 27B 预览版或 GPT-OSS 20B。
-- **只切换一次** 时，点输入框上方的模型按钮。收到回答后恢复默认。聊天、词卡、变位和每日一句都用同一套规则。模型受限、断网或回答不可用时，会直接尝试本机 AI。两边均无法生成时可重试。离线词典示例会标注来源。
+- 输入框上方的模型选择会保存成默认值，并与设置同步。模型受限、断网或回答不可用时，会直接尝试本机 AI。两边均无法生成时可重试。离线词典示例会标注来源。
 - **连接云端** 时，在设置中选择 [Groq](https://console.groq.com/keys) 或 [OpenRouter](https://openrouter.ai/settings/keys)，填写个人密钥并确认共享范围。请使用 Groq 免费计划，付费账号可能计费，应用无法核实账号套餐。密钥分别保存在本机钥匙串。2.4 版的 OpenRouter 密钥需要确认后才能继续使用。
 - **上下文** 随对话保留。比如在同一窗口先问「今天天气怎么样怎么说？」，换模型再问「那明天呢？」，模型能看到刚才的问答。云端请求包含当前问题、学习材料和近期问答，包括本机、其他模型及折叠记录。OpenRouter 还会将请求交给实际运行模型的服务商。每次最多带入最近 12 轮，长消息会截短。词卡、阅读和普通聊天的记录分开保存。选择本机 AI 时，这一轮不会发往云端。
 - **查看用量** 时，点模型按钮即可看到本机今天累计使用的 tokens。Groq 按[免费方案](https://console.groq.com/docs/rate-limits)每款模型每日 20 万 tokens 减去本机用量估算。剩余请求数取最近一次服务商响应。OpenRouter 按[免费计划](https://openrouter.ai/pricing)每天 50 次估算剩余请求。手机午夜重置估算值，其他设备用量和服务商的重置时间可能导致偏差。Apple 本机模型没有云端日额度。

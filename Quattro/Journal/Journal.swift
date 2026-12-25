@@ -143,6 +143,7 @@ struct DialogueTurn: Identifiable, Codable {
     var provider: String?
     var modelName: String?
     var fallbackReason: String?
+    var replyLanguage: Lang?
 }
 
 struct VisitStats {

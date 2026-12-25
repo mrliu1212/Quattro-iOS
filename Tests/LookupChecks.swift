@@ -13,8 +13,8 @@ struct LookupChecks {
         precondition(appointment.senses[1].terms[.es]?.first == "pedir cita")
         precondition(appointment.senses[2].terms[.it]?.first == "prenotare")
         var keys = Set<String>()
-        for source in Lang.allCases {
-            for target in Lang.targets(for: source, order: Lang.allCases) {
+        for source in Lang.editorial {
+            for target in Lang.targets(for: source, order: Lang.editorial) {
                 let request = LessonRequest(entry: Entry(word: noun.terms[source]![0], source: source),
                                             sense: noun, target: target, word: noun.terms[target]![0])
                 let detail = dictionary.study(noun, in: target)
@@ -86,7 +86,7 @@ struct LookupChecks {
         precondition(dictionary.study(book, in: .en).quotes?.first == "I am reading a good book on economics")
         precondition(dictionary.study(book, in: .it).quotes?.first == "sto leggendo un libro di economia")
         print("PASS: 12 appointment directions, 3 senses, cache separation, example filtering, dictionary quotes and opposites")
-        let fixture: [Lang: String] = [.zh:"水", .en:"water", .it:"acqua", .es:"agua"]
+        let fixture: [Lang: String] = [.zh:"水", .en:"water", .it:"acqua", .es:"agua", .de:"Wasser"]
         let checks: [Lang:[String]] = [
             .en: ["water","Apple","hello!","thank you","journey","library","school"],
             .zh: ["水","你好","苹果","咖啡","谢谢","我爱你"],
@@ -96,7 +96,7 @@ struct LookupChecks {
         for (lang, words) in checks {
             for word in words {
                 let found = dictionary.lookup(word)
-                precondition(found.entry.source == lang && found.senses[0].terms.count == 4, word)
+                precondition(found.entry.source == lang && Lang.editorial.allSatisfy { found.senses[0].terms[$0] != nil }, word)
             }
         }
         let latte = dictionary.lookup("latte", from: .it)
@@ -121,7 +121,13 @@ struct LookupChecks {
             for item in remaining { permute(chosen + [item], remaining.filter { $0 != item }) }
         }
         permute([], Lang.allCases)
-        precondition(cases == 96)
-        print("PASS: 96 order/source combinations, detection, ambiguity, fallback and multilingual equivalents")
+        precondition(cases == 600)
+        precondition(Lang.restored(["it", "zh", "en", "es"]) == [.it, .zh, .en, .es, .de])
+        precondition(dictionary.lookup("Bahnhof").entry.source == .de)
+        precondition(dictionary.lookup("Bahnhof").senses[0].terms[.zh]?.first == "火车站")
+        precondition(dictionary.suggestions(for: "Bahn", from: .de, history: []).first?.word == "Bahnhof")
+        precondition(dictionary.suggestions(for: "gra", from: .it, history: [Entry(word: "grande", source: .it)]).first?.word == "grande")
+        precondition(dictionary.suggestions(for: "火车", from: .zh, history: []).allSatisfy { $0.source == .zh })
+        print("PASS: 600 order/source combinations, detection, ambiguity, fallback and multilingual equivalents")
     }
 }

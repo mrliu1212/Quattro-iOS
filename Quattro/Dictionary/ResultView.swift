@@ -8,6 +8,7 @@ struct ResultView: View {
     var chatExample: Example?
     @State private var recorded: String?
     @State private var override: Lang?
+    @State private var selectedEntry: Entry?
 
     var body: some View {
         let result = library.dictionary.lookup(entry.word, from: override ?? entry.source)
@@ -15,9 +16,12 @@ struct ResultView: View {
         let saved = library.favorites.first { $0.id == current.id }
         let source = current.id == entry.id ? chatExample : nil
         let example = source ?? saved?.savedSentence.map { Example(sentence: $0, translation: saved?.chatNote ?? "") }
-        SenseList(result:result, savedSense:savedSense, chatExample:example) { override = $0 }
+        SenseList(result: result, savedSense: savedSense, chatExample: example, use: { override = $0 }) {
+            if $0.id != current.id { selectedEntry = $0 }
+        }
             .id(current.id)
             .background(Color.paper).navigationTitle(library.ui.t("词卡")).navigationBarTitleDisplayMode(.inline)
+            .navigationDestination(item: $selectedEntry) { ResultView(entry: $0) }
             .onChange(of: current.id, initial: true) {
                 guard recorded != current.id else { return }
                 recorded = current.id
@@ -32,6 +36,7 @@ private struct SenseList: View {
     let savedSense: String?
     let chatExample: Example?
     let use: (Lang) -> Void
+    let open: (Entry) -> Void
     @State private var scroll = ScrollPosition(edge:.top)
     @State private var showTop = false
     @State private var chosen: Lang?
@@ -47,8 +52,8 @@ private struct SenseList: View {
 
     private var entry: Entry { result.entry }
     private var ui: Lang { library.ui }
-    private var targets: [Lang] { Lang.targets(for:entry.source,order:library.order) }
-    private var active: Lang { chosen ?? targets[0] }
+    private var targets: [Lang] { library.resultLanguages(from: entry.source) }
+    private var active: Lang { chosen.flatMap { targets.contains($0) ? $0 : nil } ?? targets.first ?? entry.source }
     private var senses: [Sense] { result.senses }
     private var focus: Sense {
         if let filter { return senses[filter] }
@@ -70,23 +75,31 @@ private struct SenseList: View {
             ScrollView {
                 VStack(alignment:.leading, spacing:16) {
                     heading
-                    if senses.count > 1 {
-                        overview { index in
-                            filter = index
-                            withAnimation(.easeOut(duration:0.22)) { reader.scrollTo("filters",anchor:.top) }
-                        }
-                        filters.id("filters")
+                    if library.webResults || library.imageResults {
+                        WebLookup(query: entry.word)
                     }
-                    LazyVStack(alignment:.leading,spacing:22) {
-                        ForEach(filter.map { [$0] } ?? Array(senses.indices), id:\.self) { i in
-                            let item = request(senses[i])
-                            let key = item.cacheKey
-                            SenseSection(request:item, number:senses.count == 1 ? nil : i+1, meaning:gloss(senses[i]),
-                                         expanded:Binding(get:{ expanded.contains(key) },set:{ show in
-                                             if show { expanded.insert(key) } else { expanded.remove(key) }
-                                         })) { example in chat = Discussion(request:item, example:example) }
-                                .id(key)
+                    if !targets.isEmpty {
+                        if senses.count > 1 {
+                            overview { index in
+                                filter = index
+                                withAnimation(.easeOut(duration:0.22)) { reader.scrollTo("filters",anchor:.top) }
+                            }
+                            filters.id("filters")
                         }
+                        LazyVStack(alignment:.leading,spacing:22) {
+                            ForEach(filter.map { [$0] } ?? Array(senses.indices), id:\.self) { i in
+                                let item = request(senses[i])
+                                let key = item.cacheKey
+                                SenseSection(request:item, number:senses.count == 1 ? nil : i+1, meaning:gloss(senses[i]),
+                                             expanded:Binding(get:{ expanded.contains(key) },set:{ show in
+                                                 if show { expanded.insert(key) } else { expanded.remove(key) }
+                                             }), open: open) { example in chat = Discussion(request:item, example:example) }
+                                    .id(key)
+                            }
+                        }
+                    } else {
+                        Text(ui.t("请在设置中启用想显示的翻译语言。"))
+                            .font(.subheadline).foregroundStyle(Color.soft)
                     }
                 }.padding(.horizontal,18).padding(.top,6).padding(.bottom,30)
             }
@@ -105,7 +118,7 @@ private struct SenseList: View {
             }
         }
         .onChange(of:library.order) { chosen = nil }
-        .task(id:active) { await translateMeanings() }
+        .task(id:active) { if !targets.isEmpty { await translateMeanings() } }
         .sheet(item:$chat) { selection in conversation(selection) }
     }
 
@@ -138,7 +151,12 @@ private struct SenseList: View {
         return VStack(alignment:.leading,spacing:14) {
             VStack(alignment:.leading,spacing:3) {
                 HStack(spacing:10) {
-                    TermTitle(title,size:36).textSelection(.enabled).accessibilityIdentifier("word-headword")
+                    if title.contains(where: \.isWhitespace) {
+                        LookupText(text: title, language: entry.source, identifier: "word-headword",
+                                   heading: true, mode: .wordCard) { open(Entry(word: $0, source: entry.source)) }
+                    } else {
+                        TermTitle(title,size:36).textSelection(.enabled).accessibilityIdentifier("word-headword")
+                    }
                     Spacer(minLength:0)
                     Listen(entry:Entry(word:title,source:entry.source))
                     Bookmark(entry:entry,sense:focus,chatExample:chatExample)
@@ -185,9 +203,18 @@ private struct SenseList: View {
                 }.padding(14).frame(maxWidth: .infinity, alignment: .leading).panel(16)
             }
             let multiline = targets.contains { TermTitle.width(term(focus,$0) ?? "",size:17) > 145 }
-            HStack(spacing:7) {
-                ForEach(targets) { lang in tab(lang,multiline:multiline) }
-            }.sensoryFeedback(.selection,trigger:active)
+            if !targets.isEmpty {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 7) {
+                        ForEach(targets) { lang in tab(lang, multiline: multiline) }
+                    }
+                    ScrollView(.horizontal) {
+                        HStack(spacing: 7) {
+                            ForEach(targets) { lang in tab(lang, multiline: multiline).frame(minWidth: 105) }
+                        }
+                    }.scrollIndicators(.hidden)
+                }.sensoryFeedback(.selection, trigger: active)
+            }
             if let verb = focus.id.last == "v" ? focus : senses.first(where:{ $0.verbLemma != nil }) {
                 VerbLauncher(entry:entry,sense:verb,target:active,translation:term(verb,active) ?? "")
             }
@@ -338,6 +365,7 @@ private struct SenseSection: View {
     let number: Int?
     let meaning: String
     @Binding var expanded: Bool
+    let open: (Entry) -> Void
     let discuss: (Example) -> Void
     @State private var failed = false
     @State private var attempt = 0
@@ -350,7 +378,7 @@ private struct SenseSection: View {
         if !request.word.isEmpty || number != nil {
             WordDetail(request:request,original:library.dictionary.study(sense,in:source),
                        translated:library.dictionary.study(sense,in:target),number:number,
-                       meaning:meaning,discuss:discuss,expanded:$expanded)
+                       meaning:meaning,discuss:discuss,expanded:$expanded,open:open)
                 .task(id:key) {
                     // A translation of the bare headword would give every sense the same title.
                     guard request.word.isEmpty, #available(iOS 26, *), Tutor.issue == nil else { return }
@@ -437,6 +465,7 @@ private struct WordDetail: View {
     let meaning: String
     let discuss: (Example) -> Void
     @Binding var expanded: Bool
+    let open: (Entry) -> Void
     private var suffix: String { number.flatMap { $0 > 1 ? "-\($0)" : nil } ?? "" }
     @State private var loading = false
     @State private var message: String?
@@ -453,7 +482,7 @@ private struct WordDetail: View {
     var quotes: [String] { request.selectSentences(original.quotes ?? []) }
     var storedPairs: [String:String] { original.translations(from: source, to: target) }
     var credit: String {
-        if request.sense.usage != nil { return ui.t("Quattro 词库") }
+        if request.sense.usage != nil { return ui.t("Lingora 词库") }
         if request.word.isEmpty { return ui.t(request.sense.credit) }
         if request.sense.terms[target] != nil {
             if !request.sense.supplements.isEmpty && !request.sense.id.hasPrefix("k") {
@@ -501,6 +530,14 @@ private struct WordDetail: View {
                     if request.word.isEmpty {
                         Text(request.sense.terms[.en]?.first ?? ui.t(request.sense.part))
                             .font(.headline).frame(maxWidth:.infinity,alignment:.leading)
+                    } else if request.word.contains(where: \.isWhitespace) {
+                        LookupText(text: request.word, language: target, identifier: "translated-headword",
+                                   heading: true, mode: .wordCard) { open(Entry(word: $0, source: target)) }
+                        NavigationLink(value: entry) {
+                            Image(systemName: "arrow.up.right").font(.subheadline.bold()).foregroundStyle(target.tint)
+                                .frame(minWidth: 32, minHeight: 44)
+                        }.accessibilityLabel(request.word)
+                        Listen(entry: entry)
                     } else {
                     NavigationLink(value: entry) {
                         HStack(alignment: .firstTextBaseline, spacing: 4) {

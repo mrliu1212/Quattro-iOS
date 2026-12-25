@@ -70,7 +70,10 @@ struct Lesson: Identifiable {
         self.bulletin = bulletin
         terms = phrases.mapValues(\.line)
         examples = phrases.mapValues(\.example)
-        let translation = source == language ? Lang.targets(for: source, order: order)[0] : language
+        let source = phrases[source] != nil ? source : (order.first { phrases[$0] != nil } ?? .en)
+        let translation = language != source && phrases[language] != nil ? language
+            : (order.first { $0 != source && phrases[$0] != nil } ??
+               Lang.editorial.first { $0 != source && phrases[$0] != nil } ?? source)
         let original = phrases[source]!
         let gloss = phrases[translation]!
         entry = Entry(word: original.line, source: source)
@@ -80,7 +83,7 @@ struct Lesson: Identifiable {
             note = guide.tip(learning:source, in:language)
         } else {
             // Generated exercises translate the very same usage note across languages.
-            note = localizedTip ? phrases[language]!.tip : language.t(original.tip)
+            note = localizedTip ? (phrases[language]?.tip ?? gloss.tip) : language.t(original.tip)
         }
         example = Entry(word: original.example, source: source)
         translatedExample = gloss.example

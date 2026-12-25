@@ -1919,10 +1919,10 @@
     "Insegnami tre modi per salutare.",
     "Enséñame tres formas de saludar."
   ],
-  "点回答里的单词查词，长按选择短语，或点书签收藏整句。": [
-    "Tap a word to look it up, hold to select a phrase, or bookmark a full sentence.",
-    "Tocca una parola per cercarla, tieni premuto per selezionare un’espressione o salva la frase con il segnalibro.",
-    "Toca una palabra para buscarla, mantén pulsado para seleccionar o guarda la frase con el marcador."
+  "点单词直接查词，长按选词或查整句。在词卡里点书签收藏。": [
+    "Tap a word or hold to select a phrase or look up a sentence. Bookmark it on the word card.",
+    "Tocca una parola o tieni premuto per selezionare un’espressione o cercare la frase. Salvala dalla scheda.",
+    "Toca una palabra o mantén pulsado para seleccionar una expresión o buscar la frase. Guárdala desde la ficha."
   ],
   "查整句": [
     "Look up sentence",
@@ -2093,5 +2093,23 @@
     "Open Default model for today’s usage. You can override it for one message before sending.",
     "Apri Modello predefinito per i consumi odierni. Puoi cambiare modello anche per un solo messaggio.",
     "Abre Modelo predeterminado para ver el uso de hoy. Puedes cambiarlo para un solo mensaje."
-  ]
+  ],
+  "德语": ["German", "Tedesco", "Alemán", "Deutsch"],
+  "关于 Lingora": ["About Lingora", "Informazioni su Lingora", "Acerca de Lingora"],
+  "Lingora 词库": ["Lingora dictionary", "Dizionario Lingora", "Diccionario Lingora"],
+  "查词显示": ["Lookup display", "Visualizzazione ricerca", "Vista de búsqueda"],
+  "输入建议": ["Suggestions", "Suggerimenti", "Sugerencias"],
+  "网页与图片": ["Web and images", "Web e immagini", "Web e imágenes"],
+  "Google 网页": ["Google Web", "Google Web", "Google Web"],
+  "Google 图片": ["Google Images", "Google Immagini", "Google Imágenes"],
+  "打开时才会把查询发送给 Google。": ["Your query is sent to Google when you open a result page.", "La ricerca viene inviata a Google quando apri i risultati.", "La consulta se envía a Google al abrir los resultados."],
+  "拖动调整顺序。查词会跳过输入语言和已隐藏的语言。": ["Drag to reorder. Lookup skips the source and hidden languages.", "Trascina per riordinare. La ricerca salta la lingua di partenza e quelle nascoste.", "Arrastra para reordenar. La búsqueda omite el idioma original y los idiomas ocultos."],
+  "请在设置中启用想显示的翻译语言。": ["Enable translation languages in Settings.", "Attiva le lingue di traduzione nelle Impostazioni.", "Activa los idiomas de traducción en Ajustes."],
+  "聊天模板": ["Chat template", "Modello di chat", "Plantilla de chat"],
+  "自由聊天": ["Free chat", "Chat libera", "Chat libre"],
+  "沉浸练习": ["Immersion", "Immersione", "Inmersión"],
+  "双语讲解": ["Bilingual tutor", "Tutor bilingue", "Tutor bilingüe"],
+  "自定义": ["Custom", "Personalizzato", "Personalizada"],
+  "自定义聊天提示词": ["Custom chat instructions", "Istruzioni personalizzate", "Instrucciones personalizadas"],
+  "模型会保存。聊天与设置共用同一个默认模型。": ["Your choice is saved as the default in chat and Settings.", "La scelta viene salvata come predefinita in chat e nelle Impostazioni.", "La selección se guarda como predeterminada en chat y Ajustes."]
 }

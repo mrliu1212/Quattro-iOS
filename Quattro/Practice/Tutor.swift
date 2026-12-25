@@ -52,6 +52,7 @@ enum Tutor {
         case .zh: "用简体中文解释，保留原语言例句并逐句译成中文。"
         case .en: "Explain in English. Keep the examples in the original language and translate each into English."
         case .it: "Spiega in italiano. Scrivi gli esempi nella lingua originale e traduci ogni frase in italiano."
+        case .de: "Erkläre auf Deutsch. Schreibe Beispiele in der Originalsprache und übersetze sie ins Deutsche."
         case .es: "Explica en español. Escribe ejemplos en el idioma original y traduce cada frase al español."
         }
     }
@@ -109,6 +110,7 @@ enum Tutor {
         // Conjugations or omissions may leave no examples containing the queried form.
         if r.selectSentences(quotes + drafts).count < 2 {
             let task = switch lang {
+            case .de: "Schreibe fünf kurze Alltagssätze auf Deutsch. Verwende den Ausdruck in jedem Satz."
             case .es: "Escribe cinco frases cotidianas breves en español. Incluye la expresión exacta en cada frase. Para infinitivos usa «quiero», «puedo» o «voy a»."
             case .it: "Scrivi cinque frasi brevi in italiano. Usa in ciascuna la stessa espressione senza modificarla. Per gli infiniti usa «voglio», «posso» o «devo»."
             case .en: "Write five short everyday sentences in English. Use the exact expression in each one. Keep infinitives unchanged, e.g. after 'can' or 'want to'."
@@ -124,6 +126,7 @@ enum Tutor {
             drafts = Array(r.selectSentences(drafts).prefix(5))
         }
         let editor = switch lang {
+        case .de: "Korrigiere nur Grammatik, Artikel und Präpositionen. Behalte Bedeutung und Reihenfolge bei."
         case .es: "Corrige solo la gramática, la concordancia de género y número, artículos y preposiciones. Conserva el orden y el significado."
         case .it: "Correggi solo gli errori grammaticali, di genere e numero, articoli e preposizioni. Conserva ordine e significato."
         case .en: "Fix grammar, spelling, articles and prepositions. Keep correct sentences unchanged. Preserve order and meaning."
@@ -223,6 +226,7 @@ enum Tutor {
             let rule = switch r.target {
             case .zh: "用简体中文给这个词写一条词典释义，说明它指什么或在什么场景使用。至少十个汉字。只给定义，不能只重复译词。"
             case .it: "Scrivi una definizione in italiano di almeno dieci parole. Descrivi il significato senza limitarti a ripetere la parola. Solo la definizione."
+            case .de: "Gib nur eine kurze deutsche Definition. Verwende das Wort selbst nicht."
             case .es: "Escribe una definición en español de al menos diez palabras. Explica el significado sin repetir simplemente la palabra. Solo la definición."
             case .en: "Give only an English dictionary definition in 10 to 20 words. Describe the concept rather than repeating the term."
             }
@@ -282,7 +286,14 @@ enum Tutor {
             try Task.checkCancellation()
             let model = session(plan, compact: compact)
             do {
-                if let language = plan.focus.study, plan.focus.needsExplanation {
+                if plan.flexible {
+                    let result = try await model.respond(to: plan.request(compact: compact),
+                        options: .init(sampling: .random(top: 12), temperature: 0.45, maximumResponseTokens: 480))
+                    let pair = Example(sentence: PracticePlan.cleanReply(result.content), translation: "")
+                    if plan.valid(pair) { return pair }
+                    continue
+                }
+                if let language = plan.focus.study, plan.needsExplanation {
                     let support = plan.focus.explanationName
                     let retry = compact ? "\nCorrect the languages: studyReply must be \(language.native). explanation must be \(support)." : ""
                     let response = try await model.respond(to: plan.request(compact: compact) + retry, generating: GuidedReply.self,

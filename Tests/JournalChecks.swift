@@ -17,7 +17,7 @@ struct JournalChecks {
             let sense = result.senses[0]
             let item = JournalWord(result.entry, dictionary:dictionary, savedAt:Date())
             precondition(Set(item.topics).isSuperset(of:["objects","tableware"]) && !item.topics.contains("other"),name)
-            for lang in Lang.allCases where lang != result.entry.source {
+            for lang in Lang.editorial where lang != result.entry.source {
                 let lines = dictionary.study(sense,in:lang).reading(from:result.entry.source,to:lang)!.examples
                 precondition(lines.count == 5 && lines.allSatisfy { $0.sentence.localizedCaseInsensitiveContains(name) }, name)
             }
@@ -131,7 +131,7 @@ struct JournalChecks {
         precondition(store.clearVisits() && store.dates(for: bread).isEmpty)
         precondition(store.turns(in:"word|en|pan").count == 2)
         print("PASS: multilingual topics, chosen sense, unknown dates, leap month, visits, chat persistence, folding and isolation")
-        for lang in Lang.allCases {
+        for lang in Lang.editorial {
             let picks = WordPicks.select(language:lang, dictionary:dictionary, visits:stats, now:march)
             precondition(picks.count == 3 && Set(picks.map(\.id)).count == 3 && picks.allSatisfy{$0.source == lang})
             precondition(picks.first?.word == dictionary.lookup("pan").senses[0].terms[lang]!.first!)

@@ -24,6 +24,18 @@ final class Library {
     var order: [Lang] {
         didSet { defaults.set(order.map(\.rawValue), forKey: "priority") }
     }
+    var hiddenResultLanguages: Set<Lang> {
+        didSet { defaults.set(hiddenResultLanguages.map(\.rawValue).sorted(), forKey: "hidden-result-languages") }
+    }
+    var webResults: Bool {
+        didSet { defaults.set(webResults, forKey: "lookup-google-web") }
+    }
+    var imageResults: Bool {
+        didSet { defaults.set(imageResults, forKey: "lookup-google-images") }
+    }
+    func resultLanguages(from source: Lang) -> [Lang] {
+        Lang.targets(for: source, order: order).filter { !hiddenResultLanguages.contains($0) }
+    }
     private(set) var removedTopics: Set<String> {
         didSet { defaults.set(removedTopics.sorted(),forKey:"journal-removed-topics") }
     }
@@ -43,6 +55,9 @@ final class Library {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        hiddenResultLanguages = Set((defaults.stringArray(forKey: "hidden-result-languages") ?? []).compactMap(Lang.init))
+        webResults = defaults.bool(forKey: "lookup-google-web")
+        imageResults = defaults.bool(forKey: "lookup-google-images")
         removedTopics = Set(defaults.stringArray(forKey:"journal-removed-topics") ?? [])
         folders = defaults.data(forKey:"journal-folders").flatMap { try? JSONDecoder().decode([JournalFolder].self,from:$0) } ?? []
         dailyPlan = DailyPlan(defaults: defaults)

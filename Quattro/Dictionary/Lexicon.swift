@@ -3,7 +3,8 @@ import NaturalLanguage
 import SQLite3
 
 enum Lang: String, Codable, Identifiable, CaseIterable {
-    case zh, en, it, es
+    case zh, en, it, es, de
+    static let editorial: [Lang] = [.zh, .en, .it, .es]
     var id: String { rawValue }
     var name: String {
         switch self {
@@ -11,6 +12,7 @@ enum Lang: String, Codable, Identifiable, CaseIterable {
         case .en: "英语"
         case .it: "意大利语"
         case .es: "西班牙语"
+        case .de: "德语"
         }
     }
     var native: String {
@@ -19,6 +21,7 @@ enum Lang: String, Codable, Identifiable, CaseIterable {
         case .en: "English"
         case .it: "Italiano"
         case .es: "Español"
+        case .de: "Deutsch"
         }
     }
     var voice: String {
@@ -27,12 +30,14 @@ enum Lang: String, Codable, Identifiable, CaseIterable {
         case .en: "en-US"
         case .it: "it-IT"
         case .es: "es-ES"
+        case .de: "de-DE"
         }
     }
     var language: Locale.Language { .init(identifier: self == .zh ? "zh-Hans" : rawValue) }
     static func restored(_ codes: [String]) -> [Lang] {
         let values = codes.compactMap(Lang.init)
-        return values.count == 4 && Set(values).count == 4 ? values : allCases
+        guard values.count == Set(values).count else { return allCases }
+        return values + allCases.filter { !values.contains($0) }
     }
     static func targets(for source: Lang, order: [Lang]) -> [Lang] {
         order.filter { $0 != source }
@@ -71,7 +76,12 @@ struct Sense: Identifiable {
         default: "翻译"
         }
     }
-    var credit: String { id.isEmpty ? "系统翻译" : id.hasPrefix("q") ? "Quattro 词库" : (id.hasPrefix("verb|") || id.hasPrefix("k")) ? "Wiktionary · Kaikki" : "Open Multilingual WordNet" }
+    var credit: String {
+        if id.isEmpty { return "系统翻译" }
+        if id.hasPrefix("lingora-de|") || id.hasPrefix("q") { return "Lingora 词库" }
+        if id.hasPrefix("verb|") || id.hasPrefix("k") { return "Wiktionary · Kaikki" }
+        return "Open Multilingual WordNet"
+    }
 }
 
 struct Lookup {
@@ -86,6 +96,7 @@ final class Lexicon {
     private var atlas: OpaquePointer?
     let verbs: VerbBook
     private var usage: [String:[String:UsageGroup]] = [:]
+    private var german: [Sense] = []
     private var tableware: [Utensil] = []
     init(path: String? = Bundle.main.path(forResource: "Lexicon", ofType: "sqlite")) {
         verbs = VerbBook(path: path.map {
@@ -100,6 +111,15 @@ final class Lexicon {
                 for block in text.components(separatedBy:"\n\n") {
                     guard let page = UsageGroup(block) else { continue }
                     for ref in page.ids { usage[page.headword,default:[:]][ref] = page }
+                }
+            }
+            if let text = try? String(contentsOf: folder.appendingPathComponent("GermanBasics.txt"), encoding: .utf8) {
+                german = text.split(whereSeparator: \.isNewline).compactMap { line in
+                    let columns = line.components(separatedBy: "\t")
+                    guard columns.count == 7 else { return nil }
+                    let terms = Dictionary(uniqueKeysWithValues: zip([Lang.de, .zh, .en, .it, .es], columns.prefix(5).map { [$0] }))
+                    return Sense(id: "lingora-de|" + columns[0].cleaned.lowercased() + "|" + columns[6],
+                                 gloss: columns[5], terms: terms)
                 }
             }
             sqlite3_open_v2(path, &db, SQLITE_OPEN_READONLY, nil)
@@ -213,10 +233,50 @@ final class Lexicon {
         return result
     }
 
+    /// Prefix ranges use the existing item indexes and never scan the dictionary.
+    func suggestions(for input: String, from source: Lang?, history: [Entry]) -> [Entry] {
+        let prefix = input.cleaned.lowercased()
+        guard !prefix.isEmpty, prefix.count <= 80 else { return [] }
+        let preferred = source ?? guess(prefix)
+        var ranked = history.filter { $0.word.lowercased().hasPrefix(prefix) && (source == nil || $0.source == source) }
+        let languages = source.map { [$0] } ?? [preferred] + Lang.allCases.filter { $0 != preferred }
+        let germanMatches = german.flatMap { sense in
+            languages.flatMap { lang in (sense.terms[lang] ?? []).map { Entry(word: $0, source: lang) } }
+        }.filter { $0.word.cleaned.lowercased().hasPrefix(prefix) }
+        ranked += germanMatches
+        for connection in [atlas, db] {
+            guard let connection else { continue }
+            var statement: OpaquePointer?
+            let sql = "SELECT DISTINCT word, lang FROM item WHERE word >= ? AND word < ? AND (? IS NULL OR lang = ?) ORDER BY word, lang LIMIT 44"
+            guard sqlite3_prepare_v2(connection, sql, -1, &statement, nil) == SQLITE_OK else { continue }
+            defer { sqlite3_finalize(statement) }
+            let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
+            sqlite3_bind_text(statement, 1, prefix, -1, transient)
+            sqlite3_bind_text(statement, 2, prefix + "\u{10FFFF}", -1, transient)
+            if let source {
+                sqlite3_bind_text(statement, 3, source.rawValue, -1, transient)
+                sqlite3_bind_text(statement, 4, source.rawValue, -1, transient)
+            }
+            while sqlite3_step(statement) == SQLITE_ROW {
+                guard let word = sqlite3_column_text(statement, 0), let raw = sqlite3_column_text(statement, 1),
+                      let lang = Lang(rawValue: String(cString: raw)) else { continue }
+                ranked.append(Entry(word: String(cString: word), source: lang))
+            }
+        }
+        var seen = Set<String>()
+        return Array(ranked.filter { seen.insert($0.id).inserted }.enumerated().sorted { lhs, rhs in
+            func score(_ entry: Entry) -> Int {
+                (entry.word.cleaned.lowercased() == prefix ? 0 : 2) + (entry.source == preferred ? 0 : 1)
+            }
+            let a = score(lhs.element), b = score(rhs.element)
+            return a == b ? lhs.offset < rhs.offset : a < b
+        }.prefix(7).map(\.element))
+    }
+
     private func guess(_ word: String) -> Lang {
         if word.range(of: #"\p{Han}"#, options: .regularExpression) != nil { return .zh }
         let recognizer = NLLanguageRecognizer()
-        recognizer.languageConstraints = [.english, .italian, .spanish]
+        recognizer.languageConstraints = [.english, .italian, .spanish, .german]
         recognizer.processString(word)
         return Lang(rawValue: recognizer.dominantLanguage?.rawValue ?? "") ?? .en
     }
@@ -237,6 +297,8 @@ final class Lexicon {
             rows.removeAll { $0.0 == language && utensil.ids.contains($0.1.id) }
             rows.insert((language,primary), at:0)
         }
+        let germanMatches = german.filter { $0.terms[.de]?.first?.cleaned.lowercased() == word.lowercased() }
+        rows += germanMatches.map { (.de, $0) }
         let hits = verbs.lookup(word)
         let core = hits.first { !$0.lessons.isEmpty }
         let direct = rows.first
@@ -308,6 +370,20 @@ final class Lexicon {
         if let preferred = Self.commonUses[source]?[word.lowercased()],
            let index = senses.firstIndex(where:{ $0.id == preferred }), index > 0 {
             senses.insert(senses.remove(at:index),at:0)
+        }
+        if source != .de {
+            let bridges = german.filter { $0.terms[source]?.first?.cleaned.lowercased() == word.lowercased() }
+            for index in senses.indices {
+                let sense = senses[index]
+                let bridge = bridges.first { bridge in
+                    bridge.part == sense.part && Lang.editorial.filter { language in
+                        guard let equivalent = bridge.terms[language]?.first else { return false }
+                        return sense.terms[language]?.contains { $0.caseInsensitiveCompare(equivalent) == .orderedSame } == true
+                    }.count >= 3
+                }
+                if let bridge { senses[index].terms[.de] = bridge.terms[.de] }
+            }
+            if senses.isEmpty { senses = bridges }
         }
         if senses.isEmpty { senses = [Sense(id: "", gloss: "", terms: [source: [word]])] }
         return Lookup(entry: Entry(word: word, source: source), alternatives: options,

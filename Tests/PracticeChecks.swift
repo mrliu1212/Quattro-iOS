@@ -61,7 +61,7 @@ struct PracticeChecks {
         precondition(store.save(reply,in:key) && store.turns(in:key).last?.spoken == response)
         let appointment = dictionary.lookup("预约", from: .zh)
         let terms = appointment.senses[0].terms
-        for lang in Lang.allCases {
+        for lang in Lang.editorial {
             let topic = PracticeFocus(entry: appointment.entry, language: .en, dialogue: true, study: lang, equivalent: terms[lang]?.first)
             let plan = PracticePlan(focus: topic, context: "appointment", history: [reply], question: "Can we practice?")
             let term = lang == .zh ? "预约" : terms[lang]!.first!

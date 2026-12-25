@@ -35,7 +35,7 @@ enum Interest: String, CaseIterable, Identifiable, Codable, Hashable {
 struct DailyExercise: Codable {
     let translations: [Lang:Lesson.Phrase]
     var complete: Bool {
-        Lang.allCases.allSatisfy {
+        Lang.editorial.allSatisfy {
             guard let row = translations[$0] else { return false }
             return !row.line.isEmpty && !row.example.isEmpty && !row.tip.isEmpty && !row.words.isEmpty
         }

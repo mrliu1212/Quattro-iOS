@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
  <key>CFBundleDevelopmentRegion</key><string>zh-Hans</string>
- <key>CFBundleDisplayName</key><string>Quattro</string>
+ <key>CFBundleDisplayName</key><string>Lingora</string>
  <key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
  <key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
  <key>CFBundleName</key><string>$(PRODUCT_NAME)</string>
@@ -12,7 +12,7 @@
  <key>CFBundleShortVersionString</key><string>$(MARKETING_VERSION)</string>
  <key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
  <key>NSMicrophoneUsageDescription</key><string>语音查词时录入你说的单词或短语。</string>
- <key>NSSpeechRecognitionUsageDescription</key><string>在本机将你说的词转为文字以查询四语词典。</string>
+ <key>NSSpeechRecognitionUsageDescription</key><string>在本机将你说的词转为文字以查询多语词典。</string>
  <key>LSRequiresIPhoneOS</key><true/>
  <key>UIApplicationSceneManifest</key><dict><key>UIApplicationSupportsMultipleScenes</key><false/></dict>
  <key>UILaunchScreen</key><dict/>

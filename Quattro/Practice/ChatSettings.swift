@@ -10,6 +10,12 @@ final class ChatSettings {
     private(set) var enabled: Set<ChatProvider> = []
     private var ledger = UsageLedger()
     private var revisions: [ChatProvider: Int] = [:]
+    var template: ChatTemplate = .bilingual {
+        didSet { defaults.set(template.rawValue, forKey: "chat-template") }
+    }
+    var customInstructions = "" {
+        didSet { defaults.set(customInstructions, forKey: "chat-template-instructions") }
+    }
     var preferred: ChatModel = .auto {
         didSet { defaults.set(preferred.rawValue, forKey: "chat-preferred-model") }
     }
@@ -17,6 +23,8 @@ final class ChatSettings {
     init(defaults: UserDefaults, testing: Bool) {
         self.defaults = defaults
         self.testing = testing
+        template = defaults.string(forKey: "chat-template").flatMap(ChatTemplate.init(rawValue:)) ?? .bilingual
+        customInstructions = defaults.string(forKey: "chat-template-instructions") ?? ""
         for provider in ChatProvider.allCases {
             #if DEBUG && targetEnvironment(simulator)
             if testing, ProcessInfo.processInfo.arguments.contains("-resetTestDefaults") {

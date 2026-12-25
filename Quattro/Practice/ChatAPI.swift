@@ -84,11 +84,12 @@ struct ChatAPI {
         guard let provider = model.provider, let modelID = model.modelID, provider.accepts(key) else {
             throw ChatFailure.key
         }
-        let help = plan.focus.needsExplanation ? "Use \(plan.focus.explanationName) for explanation." : "Use an empty string for explanation."
+        let help = plan.needsExplanation ? "Use \(plan.focus.explanationName) for explanation." : "Use an empty string for explanation."
+        let main = plan.flexible ? "Put the complete answer in studyReply." : "Put only the natural \(plan.focus.spokenLanguage.native) answer in studyReply."
         var messages = [["role": "system", "content": plan.instructions + """
 
             Return a JSON object with two string fields, studyReply and explanation.
-            Put only the natural \(plan.focus.spokenLanguage.native) answer in studyReply. \(help)
+            \(main) \(help)
             """]]
         // The same bounded transcript feeds Apple and every cloud model.
         // On a mode switch or recall question the prompt already embeds that history.
@@ -133,7 +134,7 @@ struct ChatAPI {
               let raw = choice.message.content, raw.count < 8000,
               let fields = try? JSONDecoder().decode(Fields.self,from:Data(raw.utf8)) else { throw ChatFailure.invalid }
         let pair = Example(sentence:PracticePlan.cleanReply(fields.studyReply),
-                           translation:plan.focus.needsExplanation ? PracticePlan.cleanReply(fields.explanation) : "")
+                           translation:plan.needsExplanation ? PracticePlan.cleanReply(fields.explanation) : "")
         guard plan.valid(pair) else { throw ChatFailure.invalid }
         return pair
     }

@@ -23,6 +23,24 @@ struct ChatChecks {
         let custom = PracticePlan(focus: focus, context: "", history: history, question: "Let's chat", template: .custom,
                                   customInstructions: "Respond with one short sentence.")
         precondition(custom.instructions.contains("Respond with one short sentence.") && custom.transcript().count == 2)
+        var deep = plan
+        deep.effort = .deep
+        deep.expandedContext = true
+        let stream = try ChatAPI.request(for: deep, model: .oss120, key: "gsk_ignored-test-key")
+        let payload = try JSONSerialization.jsonObject(with: stream.httpBody!) as! [String:Any]
+        precondition(payload["stream"] as? Bool == true && payload["reasoning_effort"] as? String == "high")
+        precondition(payload["max_completion_tokens"] as? Int == 8192)
+        precondition(ChatEffort.auto.resolved(plan.question,template:.bilingual) == .instant)
+        precondition(ChatEffort.auto.resolved("详细分析",template:.free) == .deep)
+        let result = ChatAPI.splitReply("¿Qué tiempo hace?\n---HELP---\n天气怎么样？\n---INDEX---\n天气|询问天气")
+        precondition(result.1 == "天气" && result.2 == "询问天气" && result.0.translation == "天气怎么样？")
+        precondition(PracticePlan(focus: focus, context: "", history: history, question: "请用中文解释这个表达").explicitTarget == nil)
+        precondition(PracticePlan(focus: focus, context: "", history: history, question: "用意大利语怎么说").explicitTarget == .it)
+        let indexed = try ChatAPI.request(for: deep, model: .router, key: "sk-or-ignored-test-key")
+        let indexedJSON = String(decoding: indexed.httpBody!,as:UTF8.self)
+        precondition(indexedJSON.contains("summary") && !indexedJSON.contains("reasoning_effort"))
+        let meta = Data(#"{"choices":[{"message":{"content":"{\"topic\":\"天气\",\"summary\":\"问候\"}"}}]}"#.utf8)
+        precondition(ChatAPI.indexFields(meta)?.1 == "问候")
         let routerKey = "sk-or-ignored-test-key"
         let groqKey = "gsk_ignored-test-key"
         let req = try ChatAPI.request(for: plan, model: .router, key: routerKey)

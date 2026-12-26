@@ -125,6 +125,7 @@ private struct VerbSheet: View {
 }
 
 private struct VerbPage: View {
+    @State private var wordLookup: Entry?
     @Environment(Library.self) private var library
     let choice: VerbChoice
     let thread: String
@@ -300,16 +301,23 @@ private struct VerbPage: View {
                         if i >= builtIn && !rows.isEmpty {
                             Text(ui.t("本机生成的例句")).font(.caption2.bold()).foregroundStyle(Lang.it.tint)
                         }
-                        Text(item.sentence).font(.system(.headline,design: .serif))
-                            .accessibilityIdentifier(i == 0 ? "verb-example" : "verb-example-\(i)")
-                        Text(item.translation).font(.callout).foregroundStyle(Color.ink.opacity(0.8))
-                            .accessibilityIdentifier(i == 0 ? "verb-translation" : "verb-translation-\(i)")
-                    }.frame(maxWidth: .infinity, alignment: .leading)
-                        .contentShape(Rectangle()).onTapGesture { chat = ChatRequest(example: item) }
+                        LookupText(text:item.sentence,language:table.lang,identifier:i == 0 ? "verb-example" : "verb-example-\(i)") {
+                            wordLookup = Entry(word:$0,source:table.lang)
+                        }
+                        LookupText(text:item.translation,language:target,identifier:i == 0 ? "verb-translation" : "verb-translation-\(i)") {
+                            wordLookup = Entry(word:$0,source:target)
+                        }
+                        Text(ui.t(i < builtIn ? "离线词典" : "端侧 AI")).font(.caption2).foregroundStyle(Color.soft)
+                    }.frame(maxWidth:.infinity,alignment:.leading)
                     ExampleTools(row: item, language: table.lang, id: "ask-verb-example-\(i)") {
                         chat = ChatRequest(example: item)
                     }
                 }.padding(.vertical, 4)
+            }
+        }.sheet(item:$wordLookup) { entry in
+            NavigationStack {
+                ResultView(entry:entry).navigationDestination(for:Entry.self) { ResultView(entry:$0) }
+                    .toolbar { Button(ui.t("完成")) { wordLookup = nil } }
             }
         }.padding(.leading, 14).padding(.trailing, 6).padding(.vertical, 5)
             .background(Lang.it.tint.opacity(0.085), in: RoundedRectangle(cornerRadius: 18))

@@ -29,14 +29,15 @@ struct QuattroApp: App {
         #endif
         _library = State(initialValue: Library())
     }
+    @State private var tab = 0
     var ui: Lang { library.ui }
     var body: some Scene {
         WindowGroup {
-            TabView {
-                Tab(ui.t("查词"), systemImage: "magnifyingglass") { SearchHome() }
-                Tab(ui.t("聊天"), systemImage: "bubble.left.and.bubble.right") { Conversation(chatLanguage: ui) }
-                Tab(ui.t("词迹"), systemImage: "book.closed") { SavedWords() }
-                Tab(ui.t("设置"), systemImage: "slider.horizontal.3") { Settings() }
+            TabView(selection:$tab) {
+                Tab(ui.t("聊天"),systemImage:"bubble.left.and.bubble.right",value:0) { Conversation(chatLanguage:ui) }
+                Tab(ui.t("查词"),systemImage:"magnifyingglass",value:1) { SearchHome(selected:tab == 1) }
+                Tab(ui.t("词迹"),systemImage:"book.closed",value:2) { SavedWords() }
+                Tab(ui.t("设置"),systemImage:"slider.horizontal.3",value:3) { Settings() }
             }
             .onChange(of: phase) { if phase == .active { library.refreshHistory() } }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
@@ -67,6 +68,7 @@ struct QuattroApp: App {
 }
 
 struct SearchHome: View {
+    var selected = true
     @Environment(Library.self) private var library
     var ui: Lang { library.ui }
     @State private var query = ""
@@ -98,7 +100,7 @@ struct SearchHome: View {
                 VStack(spacing: 0) {
                     HStack(spacing: 9) {
                         Image("Mark").resizable().frame(width: 34, height: 34)
-                        Text("Lingora").font(.system(size: 34, weight: .bold, design: .serif)).tracking(-1.3)
+                        Text("Lingora").font(.system(size: 30, weight: .bold, design: .serif)).tracking(-1.3)
                         Spacer()
                         Button { history = true } label: {
                             Image(systemName: "clock.arrow.circlepath").font(.system(size: 21, weight: .medium))
@@ -108,7 +110,7 @@ struct SearchHome: View {
                     }.padding(.top, 12).padding(.bottom, 21)
                     HStack(spacing: 10) {
                         Image(systemName: "magnifyingglass").font(.title3.weight(.medium)).foregroundStyle(Color.soft)
-                        TextField(ui.t("输入单词或短语"), text: $query)
+                        TextField(ui.t("输入单词或短语"), text: $query).font(.subheadline)
                             .textInputAutocapitalization(.never).autocorrectionDisabled()
                             .submitLabel(.search).onSubmit(search).focused($typing)
                             .onChange(of: query) { if query.count > 240 { query = String(query.prefix(240)) } }
@@ -126,7 +128,7 @@ struct SearchHome: View {
                             Image(systemName: "arrow.right").font(.system(size: 19, weight: .bold))
                                 .frame(width: 44, height: 44).foregroundStyle(.white).background(Color.cobalt, in: Circle())
                         }.accessibilityLabel(ui.t("查询"))
-                    }.padding(.leading, 17).padding(.trailing, 9).frame(minHeight: 64)
+                    }.padding(.leading, 17).padding(.trailing, 9).frame(minHeight: 55)
                         .panel(22).overlay(RoundedRectangle(cornerRadius: 22).stroke(Color.cobalt.opacity(typing ? 0.6 : 0.10)))
                     HStack(spacing: 4) {
                         Menu {
@@ -175,6 +177,12 @@ struct SearchHome: View {
                         WordList(entries: suggestions, showStats: true, open: open)
                     }
                 }.padding(.horizontal, 20).padding(.bottom, 22)
+            }
+            .task(id:selected) {
+                typing = false
+                guard selected, library.focusSearch, path.isEmpty, !history, lesson == nil else { return }
+                await Task.yield()
+                if !Task.isCancelled { typing = true }
             }
             .onChange(of: query) { completions = [] }
             .task(id: SuggestionInput(text: query, source: source, editing: typing)) {
@@ -273,6 +281,7 @@ struct Settings: View {
     @State private var showCredits = false
     @State private var showOffline = false
     @State private var configureChat = false
+    @State private var templates = false
     @State private var keyProvider: ChatProvider?
     @State private var interests = false
     private func languageMenu(_ title: String, _ symbol: String, id: String, value: Lang?,
@@ -305,38 +314,27 @@ struct Settings: View {
         @Bindable var chat = library.chat
         NavigationStack {
             List {
+                Section(ui.t("通用")) {
+                    languageMenu("界面语言","globe",id:"interface-language",value:ui) {
+                        if let choice = $0 { library.ui = choice }
+                    }
+                    Toggle(ui.t("搜索时自动打开键盘"),isOn:$library.focusSearch)
+                    Toggle(ui.t("Google 网页"),isOn:$library.webResults)
+                }
                 Section {
                     ForEach(library.order) { lang in
-                        HStack(spacing: 12) {
-                            Badge(lang: lang)
-                            Text(ui.t(lang.name)).fontWeight(.medium)
-                            Spacer()
-                            Text(lang.native).font(.subheadline).foregroundStyle(Color.soft)
-                        }.padding(.vertical, 1)
-                    }.onMove { from, to in library.order.move(fromOffsets: from, toOffset: to) }
-
-                } header: {
-                    Text(ui.t("语言优先级"))
-                } footer: {
-                    Text(ui.t("拖动调整顺序。查词会跳过输入语言和已隐藏的语言。"))
-                }
-                Section(ui.t("查词显示")) {
-                    ForEach(library.order) { lang in
-                        Toggle(isOn: Binding(get: { !library.hiddenResultLanguages.contains(lang) }, set: { show in
+                        Toggle(isOn:Binding(get:{ !library.hiddenResultLanguages.contains(lang) },set:{ show in
                             if show { library.hiddenResultLanguages.remove(lang) }
                             else { library.hiddenResultLanguages.insert(lang) }
                         })) {
-                            Label(ui.t(lang.name), systemImage: "character.book.closed")
-                        }
-                    }
-                    Toggle(ui.t("Google 网页"), isOn: $library.webResults)
-                    Toggle(ui.t("Google 图片"), isOn: $library.imageResults)
-                }
-                Section {
-                    languageMenu("界面语言", "globe", id: "interface-language", value: ui) {
-                        if let choice = $0 { library.ui = choice }
-                    }
-                }
+                            HStack {
+                                Badge(lang:lang)
+                                Text(lang.native).foregroundStyle(library.hiddenResultLanguages.contains(lang) ? Color.soft : Color.ink)
+                            }
+                        }.moveDisabled(library.hiddenResultLanguages.contains(lang))
+                    }.onMove { from,to in library.order.move(fromOffsets:from,toOffset:to) }
+                } header: { Text(ui.t("语言优先级")) }
+                footer: { Text(ui.t("拖动调整顺序。查词会跳过输入语言和已隐藏的语言。")) }
                 Section {
                     languageMenu("原句语言", "sun.max.fill", id: "daily-language", value: library.dailyLanguage) {
                         if let choice = $0 { library.dailyLanguage = choice }
@@ -373,19 +371,14 @@ struct Settings: View {
                         }
                 }
                 Section(ui.t("聊天与问 AI")) {
-                    Picker(ui.t("聊天模板"), selection: $chat.template) {
-                        ForEach(ChatTemplate.allCases) { option in Text(ui.t(option.title)).tag(option) }
-                    }
-                    if chat.template == .custom {
-                        TextEditor(text: $chat.customInstructions)
-                            .frame(minHeight: 100)
-                            .accessibilityLabel(ui.t("自定义聊天提示词"))
-                            .onChange(of: chat.customInstructions) {
-                                if chat.customInstructions.count > 2000 {
-                                    chat.customInstructions = String(chat.customInstructions.prefix(2000))
-                                }
-                            }
-                    }
+                    Button { templates = true } label: {
+                        HStack {
+                            Label(ui.t("聊天模板"),systemImage:"text.bubble")
+                            Spacer()
+                            Text(ui.t(chat.template.title) + " · " + chat.effort.title)
+                                .font(.footnote).foregroundStyle(Color.soft)
+                        }
+                    }.sheet(isPresented:$templates) { NavigationStack { ChatPreferences() }.environment(\.editMode,.constant(.inactive)) }
                     Button { configureChat = true } label: {
                         HStack {
                             Label(ui.t("默认模型"), systemImage: "sparkles")
@@ -430,7 +423,7 @@ struct Settings: View {
                         .toolbar { Button(ui.t("完成")) { showCredits = false } }
                         }
                     }
-                    Text(ui.t("优先使用离线词典，缺少的译文由系统翻译补齐，首次可能需要下载语言包。查询记录和收藏保存在本机。使用云端模型时会发送当前问题、学习材料和本对话的近期问答。"))
+                    Text(ui.t("优先使用离线词典，缺少的译文由系统翻译补齐，首次可能需要下载语言包。查询记录和收藏保存在本机。使用云端模型时会发送当前问题、学习材料和本对话中选取的问答及摘要。"))
                         .font(.subheadline).foregroundStyle(Color.soft)
                 }
             }.navigationTitle(ui.t("设置")).navigationBarTitleDisplayMode(.inline)

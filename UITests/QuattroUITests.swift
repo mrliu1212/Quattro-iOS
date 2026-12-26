@@ -175,6 +175,23 @@ final class QuattroUITests: XCTestCase {
         XCTAssertTrue(option.waitForNonExistence(timeout: 5))
     }
 
+    func testChat27() {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting","-resetTestDefaults","-testChatAPI","-testModels"]
+        app.launch()
+        XCTAssertTrue(app.tabBars.buttons["聊天"].wait(for: \.isSelected, toEqual: true, timeout: 20))
+        let archive = app.buttons["chat-archive"]
+        XCTAssertTrue(archive.wait(for: \.isHittable, toEqual: true, timeout: 8))
+        archive.tap()
+        let topics = app.segmentedControls.buttons["主题"]
+        XCTAssertTrue(topics.waitForExistence(timeout: 6))
+        topics.tap()
+        XCTAssertTrue(topics.isSelected)
+        app.buttons["完成"].firstMatch.tap()
+        tab("查词")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 6))
+    }
+
     func testModels25() {
         continueAfterFailure = false
         app.launchArguments = ["-uiTesting", "-resetTestDefaults", "-testChatAPI", "-testModels"]
@@ -278,6 +295,7 @@ final class QuattroUITests: XCTestCase {
         continueAfterFailure = false
         app.launchArguments = ["-uiTesting", "-resetTestDefaults", "-journalSample"]
         app.launch()
+        tab("查词")
         let history = app.buttons["查询历史"]
         XCTAssertTrue(history.wait(for: \.isHittable, toEqual: true, timeout: 12))
         history.tap()
@@ -307,6 +325,7 @@ final class QuattroUITests: XCTestCase {
         continueAfterFailure = false
         app.launchArguments = ["-uiTesting", "-resetTestDefaults", "-testChatAPI", "-testQuota"]
         app.launch()
+        tab("查词")
         search("basura")
         app.buttons["ask-word"].tap()
         XCTAssertTrue(app.buttons["send"].waitForExistence(timeout: 5))
@@ -328,6 +347,7 @@ final class QuattroUITests: XCTestCase {
         continueAfterFailure = false
         app.launchArguments = ["-uiTesting", "-resetTestDefaults"]
         app.launch()
+        tab("查词")
         let field = app.textFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 12))
         field.tap()
@@ -371,6 +391,7 @@ final class QuattroUITests: XCTestCase {
         continueAfterFailure = false
         app.launchArguments = ["-uiTesting", "-resetTestDefaults"]
         app.launch()
+        tab("查词")
         search("cita")
         app.buttons["sense-1"].tap()
         XCTAssertTrue(app.buttons["预约"].waitForExistence(timeout: 5))
@@ -445,6 +466,7 @@ final class QuattroUITests: XCTestCase {
         continueAfterFailure = false
         app.launchArguments = ["-uiTesting", "-resetTestDefaults"]
         app.launch()
+        tab("查词")
         let field = app.textFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 12))
         field.tap()
@@ -478,6 +500,7 @@ final class QuattroUITests: XCTestCase {
         continueAfterFailure = false
         app.launchArguments = ["-uiTesting", "-resetTestDefaults"]
         app.launch()
+        tab("查词")
         let field = app.textFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 12))
         field.tap()
@@ -504,6 +527,7 @@ final class QuattroUITests: XCTestCase {
         continueAfterFailure = false
         app.launchArguments = ["-uiTesting", "-resetTestDefaults"]
         app.launch()
+        tab("查词")
         let field = app.textFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 12))
         field.tap()
@@ -527,6 +551,7 @@ final class QuattroUITests: XCTestCase {
         app.terminate()
         app.launchArguments = ["-uiTesting"]
         app.launch()
+        tab("查词")
         XCTAssertTrue(field.waitForExistence(timeout: 12))
         field.tap()
         if !app.keyboards.firstMatch.waitForExistence(timeout: 3) { field.tap() }
@@ -570,6 +595,7 @@ final class QuattroUITests: XCTestCase {
         continueAfterFailure = false
         app.launchArguments = ["-uiTesting", "-resetTestDefaults"]
         app.launch()
+        tab("查词")
         let field = app.textFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 12))
         field.tap()
@@ -647,6 +673,7 @@ final class QuattroUITests: XCTestCase {
         continueAfterFailure = false
         app.launchArguments = ["-uiTesting", "-resetTestDefaults"]
         app.launch()
+        tab("查词")
         let field = app.textFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 12))
         capture("Home")
@@ -691,6 +718,7 @@ extension QuattroUITests {
         continueAfterFailure = false
         app.launchArguments = ["-uiTesting", "-resetTestDefaults"]
         app.launch()
+        tab("查词")
         let field = app.textFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 15))
         field.tap()
@@ -720,9 +748,9 @@ extension QuattroUITests {
 
     func testVerb() {
         openVerb("quiero", english: true)
-        XCTAssertTrue(app.staticTexts["verb-example"].waitForExistence(timeout: 4))
+        XCTAssertTrue(app.textViews["verb-example"].waitForExistence(timeout: 4))
         XCTAssertEqual(app.staticTexts["verb-lemma"].label, "querer")
-        XCTAssertEqual(app.staticTexts["verb-example"].label, "Quiero aprender italiano.")
+        XCTAssertEqual(app.textViews["verb-example"].value as? String, "Quiero aprender italiano.")
         XCTAssertEqual(app.staticTexts["verb-translation"].label, "I want to learn Italian.")
         capture("Verb")
         app.buttons["tense-past"].tap()
@@ -778,17 +806,17 @@ extension QuattroUITests {
         XCTAssertLessThan(abs(app.buttons["tense-present"].frame.midY - app.buttons["tense-past"].frame.midY), 5)
         app.buttons["tense-past"].tap()
         XCTAssertTrue(app.buttons["tense-past"].isSelected)
-        XCTAssertEqual(app.staticTexts["verb-example"].label, "Ayer dije la verdad.")
-        XCTAssertFalse(app.staticTexts["verb-example-4"].exists)
+        XCTAssertEqual(app.textViews["verb-example"].value as? String, "Ayer dije la verdad.")
+        XCTAssertFalse(app.textViews["verb-example-4"].exists)
         capture("VerbTabs")
         app.buttons["verb-expand"].tap()
-        XCTAssertTrue(app.staticTexts["verb-example-4"].waitForExistence(timeout: 4))
+        XCTAssertTrue(app.textViews["verb-example-4"].waitForExistence(timeout: 4))
         app.swipeUp()
         capture("VerbFive")
-        let sentence = app.staticTexts["verb-example-2"]
+        let sentence = app.textViews["verb-example-2"]
         if !sentence.isHittable { app.swipeUp() }
-        XCTAssertEqual(sentence.label,"Ana me dijo que llegaría tarde.")
-        sentence.tap()
+        XCTAssertEqual(sentence.value as? String,"Ana me dijo que llegaría tarde.")
+        app.buttons["ask-verb-example-2"].tap()
         XCTAssertTrue(app.staticTexts["quoted-example"].waitForExistence(timeout: 5))
         XCTAssertEqual(app.staticTexts["quoted-example"].label, "Ana me dijo que llegaría tarde.")
         capture("AskExample")
@@ -815,6 +843,7 @@ extension QuattroUITests {
         continueAfterFailure = false
         app.launchArguments = ["-uiTesting","-resetTestDefaults","-journalSample"]
         app.launch()
+        tab("查词")
         XCTAssertTrue(app.buttons["open-daily"].waitForExistence(timeout: 10))
         app.swipeUp()
         capture("Picks")
@@ -824,6 +853,7 @@ extension QuattroUITests {
         continueAfterFailure = false
         app.launchArguments = ["-uiTesting","-resetTestDefaults"]
         app.launch()
+        tab("查词")
         app.buttons["open-daily"].tap()
         app.buttons["ask-context"].tap()
         XCTAssertTrue(app.staticTexts["quoted-example"].waitForExistence(timeout: 4))
@@ -860,6 +890,7 @@ extension QuattroUITests {
         continueAfterFailure = false
         app.launchArguments = ["-uiTesting", "-resetTestDefaults"]
         app.launch()
+        tab("查词")
         search("appointment")
         app.buttons["预约"].tap()
         XCTAssertTrue(app.buttons["appointment"].waitForExistence(timeout: 5))
@@ -924,6 +955,7 @@ extension QuattroUITests {
         app.terminate()
         app.launchArguments = ["-uiTesting"]
         app.launch()
+        tab("查词")
         search("decir")
         XCTAssertTrue(app.buttons["ask-word"].wait(for: \.isHittable, toEqual: true, timeout: 5))
         app.buttons["ask-word"].tap()
@@ -952,6 +984,7 @@ extension QuattroUITests {
         app.launchArguments = ["-uiTesting", "-resetTestDefaults"]
         app.launchEnvironment["QUATTRO_TEST_TRANSLATIONS"] = String(decoding: try JSONEncoder().encode(translations), as: UTF8.self)
         app.launch()
+        tab("查词")
         search(query)
         XCTAssertTrue(app.buttons["target-es"].wait(for: \.isHittable, toEqual: true, timeout: 5))
         app.buttons["target-es"].tap()
@@ -976,6 +1009,7 @@ extension QuattroUITests {
         continueAfterFailure = false
         app.launchArguments = ["-uiTesting","-resetTestDefaults","-sampleDaily"]
         app.launch()
+        tab("查词")
         let topic = app.buttons["daily-topic"]
         XCTAssertTrue(topic.waitForExistence(timeout:12))
         app.tabBars.buttons["设置"].tap()
@@ -1026,6 +1060,7 @@ extension QuattroUITests {
         app.terminate()
         app.launchArguments = ["-uiTesting"]
         app.launch()
+        tab("查词")
         XCTAssertTrue(topic.waitForExistence(timeout:8))
         XCTAssertEqual(topic.label,"音乐")
         XCTAssertEqual(app.staticTexts["daily-line"].label,sentence)
@@ -1055,6 +1090,7 @@ extension QuattroUITests {
         continueAfterFailure = false
         app.launchArguments = ["-uiTesting","-resetTestDefaults","-previewThread"]
         app.launch()
+        tab("查词")
         XCTAssertTrue(app.buttons["open-daily"].waitForExistence(timeout:15))
         app.buttons["open-daily"].tap()
         let article = app.descendants(matching:.any)["daily-reading"].firstMatch
@@ -1100,6 +1136,7 @@ extension QuattroUITests {
         continueAfterFailure = false
         app.launchArguments = ["-uiTesting","-resetTestDefaults","-sampleNBA"]
         app.launch()
+        tab("查词")
         XCTAssertTrue(app.staticTexts["daily-publisher"].waitForExistence(timeout:15))
         app.buttons["open-daily"].tap()
         XCTAssertTrue(app.buttons["brief-toggle"].waitForExistence(timeout:8))
@@ -1193,6 +1230,7 @@ extension QuattroUITests {
         continueAfterFailure = false
         app.launchArguments = ["-uiTesting","-resetTestDefaults"]
         app.launch()
+        tab("查词")
         search("fork")
         app.buttons["加入词迹"].tap()
         XCTAssertTrue(app.buttons["choose-topic-tableware"].waitForExistence(timeout:6))
@@ -1236,6 +1274,7 @@ extension QuattroUITests {
         continueAfterFailure = false
         app.launchArguments = ["-uiTesting","-resetTestDefaults"]
         app.launch()
+        tab("查词")
         search("fork")
         app.buttons["加入词迹"].tap()
         app.buttons["new-folder"].tap()

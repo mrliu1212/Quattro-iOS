@@ -1,5 +1,13 @@
 # Release notes
 
+## 2.7.0 · Build 19
+
+- Open directly in Chat. Review exchanges by day, topic or text. Keep short guided practice separate.
+- Added seven template choices, saved instructions, independent explanation and detail controls, adaptive context, Groq streaming and reasoning levels.
+- Combined language visibility and ordering. Added optional search focus and a single Google Web action.
+- Added an offline IPA and morphology index, source labels, collapsible meanings and selectable examples.
+- Documented archive privacy, model routing and the proposed personal learning Wiki in [ChatAgent](Docs/ChatAgent.md).
+
 ## 2.6.0 · Lingora
 
 - Renamed the app while preserving its bundle ID and saved data.

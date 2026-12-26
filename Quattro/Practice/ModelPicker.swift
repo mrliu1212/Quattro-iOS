@@ -32,8 +32,8 @@ struct ChatEnginePicker: View {
                 Image(systemName: model.symbol)
                 Text(ui.t(model.title)).lineLimit(1).minimumScaleFactor(0.82)
                 Image(systemName: "chevron.up.chevron.down").font(.caption2.bold())
-            }.font(.subheadline.bold()).foregroundStyle(model.tint)
-                .padding(.horizontal, 12).frame(height: 35)
+            }.font(.footnote.bold()).foregroundStyle(model.tint)
+                .padding(.horizontal, 10).frame(height: 31)
                 .background(model.tint.opacity(0.11), in: Capsule())
                 .frame(minHeight: 40).contentShape(Rectangle())
         }.buttonStyle(.plain)
@@ -98,7 +98,7 @@ struct ModelPicker: View {
                     VStack(alignment: .leading, spacing: 10) {
                         Label(ui.t("今日用量"), systemImage: "chart.bar.fill").font(.subheadline.bold())
                         Text(ui.t("按本机自然日统计。Groq 按免费计划每个模型每天 20 万 tokens 估算，OpenRouter 按每天 50 次估算。其他设备用量和服务商重置时间可能不同。"))
-                        Text(ui.t("用云端模型时，当前问题、学习材料和本对话的近期问答（包括本机和折叠记录）会发送给对应服务商。选择本机时不会上传。"))
+                        Text(ui.t("用云端模型时，当前问题、学习材料和本对话中选取的问答及摘要（包括本机和折叠记录）会发送给对应服务商。选择本机时不会上传。"))
                         Text(ui.t("云端限流、断网或回答不可用时，自动尝试本机 AI。"))
                     }.font(.footnote).lineSpacing(2).foregroundStyle(Color.soft).padding(.horizontal, 6)
                 }.padding(.horizontal, 17).padding(.vertical, 12)
@@ -212,7 +212,7 @@ struct ChatConfiguration: View {
                     Link(ui.t("查看服务商额度"), destination: provider.limitsPage)
                 }
                 Section {
-                    Text(ui.t("用云端模型时，当前问题、学习材料和本对话的近期问答（包括本机和折叠记录）会发送给对应服务商。选择本机时不会上传。"))
+                    Text(ui.t("用云端模型时，当前问题、学习材料和本对话中选取的问答及摘要（包括本机和折叠记录）会发送给对应服务商。选择本机时不会上传。"))
                         .font(.footnote)
                     if provider == .router {
                         Text(ui.t("OpenRouter 会将请求转交给实际运行模型的服务商。")).font(.footnote)

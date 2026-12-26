@@ -229,10 +229,10 @@
     "Fine",
     "Listo"
   ],
-  "优先使用离线词典，缺少的译文由系统翻译补齐，首次可能需要下载语言包。查询记录和收藏保存在本机。使用云端模型时会发送当前问题、学习材料和本对话的近期问答。": [
-    "Offline dictionary first. System translation may require language downloads. Search history and bookmarks are stored on this device. Cloud requests include your question, study material and recent turns from this chat.",
-    "Il dizionario funziona offline. La traduzione di sistema può richiedere il download delle lingue. La cronologia delle ricerche e i preferiti sono salvati sul dispositivo. I modelli cloud ricevono la domanda, il materiale di studio e i messaggi recenti della conversazione.",
-    "Se prioriza el diccionario sin conexión. La traducción del sistema puede requerir descargar idiomas. El historial de búsquedas y los favoritos se guardan en este dispositivo. Los modelos en la nube reciben la pregunta, el material de estudio y los mensajes recientes de esta conversación."
+  "优先使用离线词典，缺少的译文由系统翻译补齐，首次可能需要下载语言包。查询记录和收藏保存在本机。使用云端模型时会发送当前问题、学习材料和本对话中选取的问答及摘要。": [
+    "Offline dictionary first. System translation may require language downloads. Search history and bookmarks are stored on this device. Cloud requests include your question, study material and selected exchanges and summaries from this chat.",
+    "Il dizionario funziona offline. La traduzione di sistema può richiedere il download delle lingue. La cronologia delle ricerche e i preferiti sono salvati sul dispositivo. I modelli cloud ricevono la domanda, il materiale di studio e gli scambi e i riepiloghi selezionati della conversazione.",
+    "Se prioriza el diccionario sin conexión. La traducción del sistema puede requerir descargar idiomas. El historial de búsquedas y los favoritos se guardan en este dispositivo. Los modelos en la nube reciben la pregunta, el material de estudio y los mensajes y resúmenes seleccionados de esta conversación."
   ],
   "切换来源": [
     "Change input language",
@@ -1959,10 +1959,10 @@
     "Le stime usano il giorno locale e i limiti gratuiti di 200.000 token per modello Groq o 50 richieste OpenRouter. Altri dispositivi e orari di azzeramento possono influire sul saldo.",
     "Estimaciones según el día local y los límites gratuitos de 200.000 tokens por modelo de Groq o 50 solicitudes de OpenRouter. Otros dispositivos y horarios de reinicio pueden afectar al saldo."
   ],
-  "用云端模型时，当前问题、学习材料和本对话的近期问答（包括本机和折叠记录）会发送给对应服务商。选择本机时不会上传。": [
-    "Cloud models receive your question, current study material and recent turns from this chat, including on-device and folded replies. On-device mode sends nothing to a provider.",
-    "I modelli online ricevono domanda, materiale attuale e ultimi scambi di questa chat, inclusi quelli locali e compressi. Il modello locale non invia nulla.",
-    "Los modelos en la nube reciben la pregunta, el material actual y los últimos mensajes de este chat, incluidos los locales y contraídos. El modo local no envía nada."
+  "用云端模型时，当前问题、学习材料和本对话中选取的问答及摘要（包括本机和折叠记录）会发送给对应服务商。选择本机时不会上传。": [
+    "Cloud models receive your question, current study material and selected exchanges and summaries from this chat, including on-device and folded replies. On-device mode sends nothing to a provider.",
+    "I modelli online ricevono domanda, materiale attuale e scambi e riepiloghi selezionati di questa chat, inclusi quelli locali e compressi. Il modello locale non invia nulla.",
+    "Los modelos en la nube reciben la pregunta, el material actual y los mensajes y resúmenes seleccionados de este chat, incluidos los locales y contraídos. El modo local no envía nada."
   ],
   "云端限流、断网或回答不可用时，自动尝试本机 AI。": [
     "On rate limits, connection errors or unusable replies, Quattro tries on-device AI.",
@@ -2094,22 +2094,240 @@
     "Apri Modello predefinito per i consumi odierni. Puoi cambiare modello anche per un solo messaggio.",
     "Abre Modelo predeterminado para ver el uso de hoy. Puedes cambiarlo para un solo mensaje."
   ],
-  "德语": ["German", "Tedesco", "Alemán", "Deutsch"],
-  "关于 Lingora": ["About Lingora", "Informazioni su Lingora", "Acerca de Lingora"],
-  "Lingora 词库": ["Lingora dictionary", "Dizionario Lingora", "Diccionario Lingora"],
-  "查词显示": ["Lookup display", "Visualizzazione ricerca", "Vista de búsqueda"],
-  "输入建议": ["Suggestions", "Suggerimenti", "Sugerencias"],
-  "网页与图片": ["Web and images", "Web e immagini", "Web e imágenes"],
-  "Google 网页": ["Google Web", "Google Web", "Google Web"],
-  "Google 图片": ["Google Images", "Google Immagini", "Google Imágenes"],
-  "打开时才会把查询发送给 Google。": ["Your query is sent to Google when you open a result page.", "La ricerca viene inviata a Google quando apri i risultati.", "La consulta se envía a Google al abrir los resultados."],
-  "拖动调整顺序。查词会跳过输入语言和已隐藏的语言。": ["Drag to reorder. Lookup skips the source and hidden languages.", "Trascina per riordinare. La ricerca salta la lingua di partenza e quelle nascoste.", "Arrastra para reordenar. La búsqueda omite el idioma original y los idiomas ocultos."],
-  "请在设置中启用想显示的翻译语言。": ["Enable translation languages in Settings.", "Attiva le lingue di traduzione nelle Impostazioni.", "Activa los idiomas de traducción en Ajustes."],
-  "聊天模板": ["Chat template", "Modello di chat", "Plantilla de chat"],
-  "自由聊天": ["Free chat", "Chat libera", "Chat libre"],
-  "沉浸练习": ["Immersion", "Immersione", "Inmersión"],
-  "双语讲解": ["Bilingual tutor", "Tutor bilingue", "Tutor bilingüe"],
-  "自定义": ["Custom", "Personalizzato", "Personalizada"],
-  "自定义聊天提示词": ["Custom chat instructions", "Istruzioni personalizzate", "Instrucciones personalizadas"],
-  "模型会保存。聊天与设置共用同一个默认模型。": ["Your choice is saved as the default in chat and Settings.", "La scelta viene salvata come predefinita in chat e nelle Impostazioni.", "La selección se guarda como predeterminada en chat y Ajustes."]
+  "德语": [
+    "German",
+    "Tedesco",
+    "Alemán",
+    "Deutsch"
+  ],
+  "关于 Lingora": [
+    "About Lingora",
+    "Informazioni su Lingora",
+    "Acerca de Lingora"
+  ],
+  "Lingora 词库": [
+    "Lingora dictionary",
+    "Dizionario Lingora",
+    "Diccionario Lingora"
+  ],
+  "查词显示": [
+    "Lookup display",
+    "Visualizzazione ricerca",
+    "Vista de búsqueda"
+  ],
+  "输入建议": [
+    "Suggestions",
+    "Suggerimenti",
+    "Sugerencias"
+  ],
+  "网页与图片": [
+    "Web and images",
+    "Web e immagini",
+    "Web e imágenes"
+  ],
+  "Google 网页": [
+    "Google Web",
+    "Google Web",
+    "Google Web"
+  ],
+  "Google 图片": [
+    "Google Images",
+    "Google Immagini",
+    "Google Imágenes"
+  ],
+  "打开时才会把查询发送给 Google。": [
+    "Your query is sent to Google when you open a result page.",
+    "La ricerca viene inviata a Google quando apri i risultati.",
+    "La consulta se envía a Google al abrir los resultados."
+  ],
+  "拖动调整顺序。查词会跳过输入语言和已隐藏的语言。": [
+    "Drag to reorder. Lookup skips the source and hidden languages.",
+    "Trascina per riordinare. La ricerca salta la lingua di partenza e quelle nascoste.",
+    "Arrastra para reordenar. La búsqueda omite el idioma original y los idiomas ocultos."
+  ],
+  "请在设置中启用想显示的翻译语言。": [
+    "Enable translation languages in Settings.",
+    "Attiva le lingue di traduzione nelle Impostazioni.",
+    "Activa los idiomas de traducción en Ajustes."
+  ],
+  "聊天模板": [
+    "Chat template",
+    "Modello di chat",
+    "Plantilla de chat"
+  ],
+  "自由聊天": [
+    "Free chat",
+    "Chat libera",
+    "Chat libre"
+  ],
+  "沉浸练习": [
+    "Immersion",
+    "Immersione",
+    "Inmersión"
+  ],
+  "双语讲解": [
+    "Bilingual tutor",
+    "Tutor bilingue",
+    "Tutor bilingüe"
+  ],
+  "自定义": [
+    "Custom",
+    "Personalizzato",
+    "Personalizada"
+  ],
+  "自定义聊天提示词": [
+    "Custom chat instructions",
+    "Istruzioni personalizzate",
+    "Instrucciones personalizadas"
+  ],
+  "模型会保存。聊天与设置共用同一个默认模型。": [
+    "Your choice is saved as the default in chat and Settings.",
+    "La scelta viene salvata come predefinita in chat e nelle Impostazioni.",
+    "La selección se guarda como predeterminada en chat y Ajustes."
+  ],
+  "主聊天": [
+    "Main chat",
+    "Chat principale",
+    "Chat principal"
+  ],
+  "推理强度": [
+    "Reasoning effort",
+    "Livello di ragionamento",
+    "Esfuerzo de razonamiento"
+  ],
+  "回答详略": [
+    "Answer length",
+    "Livello di dettaglio",
+    "Nivel de detalle"
+  ],
+  "推理强度适用于 Groq。Auto 根据问题选择速度和深度。": [
+    "Groq supports reasoning effort. Auto balances speed and depth for each question.",
+    "Con Groq, Auto regola la profondità in base alla domanda.",
+    "En Groq, Auto adapta la profundidad a cada pregunta."
+  ],
+  "模板指令": [
+    "Template instructions",
+    "Istruzioni del modello",
+    "Instrucciones de la plantilla"
+  ],
+  "模板名称": [
+    "Template name",
+    "Nome del modello",
+    "Nombre de la plantilla"
+  ],
+  "复制": [
+    "Copy",
+    "Copia",
+    "Copiar"
+  ],
+  "另存并使用": [
+    "Save as new and use",
+    "Salva una copia e usa",
+    "Guardar copia y usar"
+  ],
+  "我的模板": [
+    "My templates",
+    "I miei modelli",
+    "Mis plantillas"
+  ],
+  "聊天记录": [
+    "Chat history",
+    "Cronologia chat",
+    "Historial de chat"
+  ],
+  "整理未归档对话": [
+    "Organize past chats",
+    "Organizza le chat precedenti",
+    "Organizar chats anteriores"
+  ],
+  "每次最多整理 10 轮。云端模式会把这些问答的节选发送给所选服务商。": [
+    "Organize up to 10 exchanges. Cloud mode sends excerpts to the selected provider.",
+    "Fino a 10 scambi. In modalità cloud, gli estratti vengono inviati al fornitore scelto.",
+    "Hasta 10 intercambios. En modo nube se enviarán fragmentos al proveedor seleccionado."
+  ],
+  "开始整理": [
+    "Organize",
+    "Organizza",
+    "Organizar"
+  ],
+  "语言老师": [
+    "Language tutor",
+    "Insegnante",
+    "Profesor de idiomas"
+  ],
+  "情景对话": [
+    "Role-play",
+    "Dialogo simulato",
+    "Juego de rol"
+  ],
+  "表达纠错": [
+    "Corrections",
+    "Correzioni",
+    "Correcciones"
+  ],
+  "翻译助手": [
+    "Translator",
+    "Traduttore",
+    "Traductor"
+  ],
+  "按需回答": [
+    "Adaptive",
+    "Adattivo",
+    "Adaptativo"
+  ],
+  "简洁": [
+    "Brief",
+    "Breve",
+    "Breve"
+  ],
+  "详细": [
+    "Detailed",
+    "Dettagliato",
+    "Detallado"
+  ],
+  "输入过长": [
+    "Message too long",
+    "Messaggio troppo lungo",
+    "Mensaje demasiado largo"
+  ],
+  "通用": [
+    "General",
+    "Generali",
+    "General"
+  ],
+  "搜索时自动打开键盘": [
+    "Show keyboard on Search",
+    "Apri la tastiera in Cerca",
+    "Abrir teclado al buscar"
+  ],
+  "暂无译词": [
+    "No translation available",
+    "Traduzione non disponibile",
+    "Sin traducción"
+  ],
+  "展开其余义项": [
+    "Show more meanings",
+    "Mostra altri significati",
+    "Mostrar más acepciones"
+  ],
+  "来源未记录": [
+    "Source not recorded",
+    "Fonte non registrata",
+    "Fuente sin registrar"
+  ],
+  "离线词典": [
+    "Offline dictionary",
+    "Dizionario offline",
+    "Diccionario sin conexión"
+  ],
+  "译词": [
+    "Translation",
+    "Traduzione",
+    "Traducción"
+  ],
+  "语法": [
+    "Grammar",
+    "Grammatica",
+    "Gramática"
+  ]
 }

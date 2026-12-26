@@ -259,3 +259,7 @@ in the license applying to each of the involved modules.
  2.- All other data in this package are distributed under Attribution 3.0 Unported
      (CC BY 3.0) license. You can find it at
      http://creativecommons.org/licenses/by/3.0/
+
+Labels.sqlite · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0/
+English Wiktionary contributors via Wiktextract and https://kaikki.org/dictionary/
+English IPA and Spanish and Italian inflections selected, normalized, indexed and deduplicated. Source history and attribution links as for Atlas.sqlite above.

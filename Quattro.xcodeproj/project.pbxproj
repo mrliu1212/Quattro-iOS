@@ -49,7 +49,7 @@
   F00000000000000000000001 = { isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config/Project.xcconfig; sourceTree = "<group>"; };
   F00000000000000000000002 = {
    isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-   membershipExceptions = (Atlas.sqlite, Lexicon.sqlite, Verbs.sqlite,);
+   membershipExceptions = (Labels.sqlite, Atlas.sqlite, Lexicon.sqlite, Verbs.sqlite,);
    target = D00000000000000000000006;
   };
   F00000000000000000000003 = {
@@ -57,8 +57,8 @@
    buildActionMask = 2147483647;
    files = ();
    name = "Unpack offline dictionaries";
-   inputPaths = ("$(SRCROOT)/Scripts/restore-data.sh","$(SRCROOT)/Data/SHA256SUMS","$(SRCROOT)/Data/Atlas.sqlite.gz.a","$(SRCROOT)/Data/Atlas.sqlite.gz.b","$(SRCROOT)/Data/Atlas.sqlite.gz.c","$(SRCROOT)/Data/Lexicon.sqlite.gz","$(SRCROOT)/Data/Verbs.sqlite.gz",);
-   outputPaths = ("$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Atlas.sqlite","$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Lexicon.sqlite","$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Verbs.sqlite",);
+   inputPaths = ("$(SRCROOT)/Scripts/restore-data.sh","$(SRCROOT)/Data/SHA256SUMS","$(SRCROOT)/Data/Atlas.sqlite.gz.a","$(SRCROOT)/Data/Atlas.sqlite.gz.b","$(SRCROOT)/Data/Atlas.sqlite.gz.c","$(SRCROOT)/Data/Lexicon.sqlite.gz","$(SRCROOT)/Data/Labels.sqlite.gz","$(SRCROOT)/Data/Verbs.sqlite.gz",);
+   outputPaths = ("$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Labels.sqlite","$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Atlas.sqlite","$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Lexicon.sqlite","$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Verbs.sqlite",);
    runOnlyForDeploymentPostprocessing = 0;
    shellPath = /bin/sh;
    shellScript = "/bin/sh \"$SRCROOT/Scripts/restore-data.sh\" \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH\"\n";
@@ -107,7 +107,7 @@
    isa = XCBuildConfiguration;
    buildSettings = {
     ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic;
-    CURRENT_PROJECT_VERSION = 18; INFOPLIST_FILE = Info.plist; MARKETING_VERSION = 2.6.0;
+    CURRENT_PROJECT_VERSION = 19; INFOPLIST_FILE = Info.plist; MARKETING_VERSION = 2.7.0;
     PRODUCT_BUNDLE_IDENTIFIER = "$(QUATTRO_APP_ID)"; PRODUCT_NAME = "$(TARGET_NAME)";
     SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SUPPORTS_MACCATALYST = NO; TARGETED_DEVICE_FAMILY = 1;
     LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks",);
@@ -118,7 +118,7 @@
    isa = XCBuildConfiguration;
    buildSettings = {
     ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic;
-    CURRENT_PROJECT_VERSION = 18; INFOPLIST_FILE = Info.plist; MARKETING_VERSION = 2.6.0;
+    CURRENT_PROJECT_VERSION = 19; INFOPLIST_FILE = Info.plist; MARKETING_VERSION = 2.7.0;
     PRODUCT_BUNDLE_IDENTIFIER = "$(QUATTRO_APP_ID)"; PRODUCT_NAME = "$(TARGET_NAME)";
     SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SUPPORTS_MACCATALYST = NO; TARGETED_DEVICE_FAMILY = 1;
     LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks",);

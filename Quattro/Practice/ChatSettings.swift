@@ -10,6 +10,18 @@ final class ChatSettings {
     private(set) var enabled: Set<ChatProvider> = []
     private var ledger = UsageLedger()
     private var revisions: [ChatProvider: Int] = [:]
+    var effort: ChatEffort = .thinking {
+        didSet { defaults.set(effort.rawValue, forKey:"chat-effort") }
+    }
+    var detail: ChatDetail = .adaptive {
+        didSet { defaults.set(detail.rawValue, forKey:"chat-detail") }
+    }
+    var explanation: Lang? {
+        didSet { defaults.set(explanation?.rawValue, forKey:"chat-explanation") }
+    }
+    var prompts: [SavedPrompt] = [] {
+        didSet { defaults.set(try? JSONEncoder().encode(prompts), forKey:"chat-prompts") }
+    }
     var template: ChatTemplate = .bilingual {
         didSet { defaults.set(template.rawValue, forKey: "chat-template") }
     }
@@ -23,6 +35,10 @@ final class ChatSettings {
     init(defaults: UserDefaults, testing: Bool) {
         self.defaults = defaults
         self.testing = testing
+        effort = defaults.string(forKey:"chat-effort").flatMap(ChatEffort.init(rawValue:)) ?? .thinking
+        detail = defaults.string(forKey:"chat-detail").flatMap(ChatDetail.init(rawValue:)) ?? .adaptive
+        explanation = defaults.string(forKey:"chat-explanation").flatMap(Lang.init)
+        prompts = defaults.data(forKey:"chat-prompts").flatMap { try? JSONDecoder().decode([SavedPrompt].self, from:$0) } ?? []
         template = defaults.string(forKey: "chat-template").flatMap(ChatTemplate.init(rawValue:)) ?? .bilingual
         customInstructions = defaults.string(forKey: "chat-template-instructions") ?? ""
         for provider in ChatProvider.allCases {
@@ -65,11 +81,11 @@ final class ChatSettings {
         defaults.set(try? JSONEncoder().encode(ledger), forKey: "chat-usage")
     }
 
-    func reply(to plan: PracticePlan, model: ChatModel) async throws -> (pair: Example, label: String?) {
+    func reply(to plan: PracticePlan, model: ChatModel, update: @MainActor (String) -> Void = { _ in }) async throws -> (pair: Example, label: String?, metadata: ChatResponse) {
         guard let provider = model.provider, enabled.contains(provider) else { throw ChatFailure.key }
         guard !usage(model).paused(at: Date()) else { throw ChatFailure.quota }
         let revision = revisions[provider, default: 0]
-        let response = try await request(plan, model: model, provider: provider)
+        let response = try await request(plan, model: model, provider: provider, update: update)
         // Do not attribute a response to credentials that have since been replaced.
         if revisions[provider, default: 0] == revision {
             ledger.record(response, for: model)
@@ -78,10 +94,10 @@ final class ChatSettings {
         try Task.checkCancellation()
         let pair = try ChatAPI.parse(response.data, status: response.status, plan: plan)
         let actual = model == .router ? response.modelID.map { String($0.prefix(85)) } : model.title
-        return (pair, actual)
+        return (pair, actual, response)
     }
 
-    private func request(_ plan: PracticePlan, model: ChatModel, provider: ChatProvider) async throws -> ChatResponse {
+    private func request(_ plan: PracticePlan, model: ChatModel, provider: ChatProvider, update: @MainActor (String) -> Void) async throws -> ChatResponse {
         #if DEBUG && targetEnvironment(simulator)
         if testing, ProcessInfo.processInfo.arguments.contains("-testChatAPI") {
             let quota = ProcessInfo.processInfo.arguments.contains("-testQuota")
@@ -92,7 +108,14 @@ final class ChatSettings {
         }
         #endif
         guard !testing, let key = Self.readKey(provider) else { throw ChatFailure.key }
-        return try await ChatAPI.send(ChatAPI.request(for: plan, model: model, key: key))
+        let request = try ChatAPI.request(for: plan, model: model, key: key)
+        if plan.expandedContext && provider == .groq { return try await ChatAPI.stream(request,update:update) }
+        var response = try await ChatAPI.send(request)
+        if plan.expandedContext, let (topic,summary) = ChatAPI.indexFields(response.data) {
+            response.topic = topic
+            response.summary = summary
+        }
+        return response
     }
 
     private static func query(_ provider: ChatProvider) -> [String:Any] {

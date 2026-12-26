@@ -48,14 +48,64 @@ enum QuestionLanguage {
 }
 
 enum ChatTemplate: String, CaseIterable, Identifiable {
-    case free, immersion, bilingual, custom
+    case free, bilingual, immersion, rolePlay, correction, translation, custom
     var id: String { rawValue }
     var title: String {
         switch self {
         case .free: "自由聊天"
         case .immersion: "沉浸练习"
-        case .bilingual: "双语讲解"
+        case .bilingual: "语言老师"
+        case .rolePlay: "情景对话"
+        case .correction: "表达纠错"
+        case .translation: "翻译助手"
         case .custom: "自定义"
+        }
+    }
+}
+
+enum ChatEffort: String, CaseIterable, Identifiable {
+    case auto, instant, thinking, deep
+    var id: String { rawValue }
+    var title: String {
+        switch self { case .auto: "Auto"; case .instant: "Instant"; case .thinking: "Thinking"; case .deep: "Deep Thinking" }
+    }
+    var level: String { self == .instant ? "low" : self == .deep ? "high" : "medium" }
+    var budget: Int { self == .instant ? 4096 : self == .deep ? 16384 : 8192 }
+    var output: Int { self == .instant ? 1024 : self == .deep ? 8192 : 4096 }
+    var inputLimit: Int { self == .instant ? 4000 : self == .deep ? 24000 : 12000 }
+    func resolved(_ question: String, template: ChatTemplate) -> Self {
+        guard self == .auto else { return self }
+        let text = question.lowercased()
+        if text.count > 900 || ["深入","详细分析","比较","对比","analyze","compare","confronta","analiza","analysiere"].contains(where:text.contains) { return .deep }
+        if text.count < 90 && (template == .rolePlay || template == .translation ||
+            ["怎么说","how do you say","come si dice","cómo se dice","wie sagt man"].contains(where:text.contains))
+            && !["解释","为什么","语法","why","explain","spiega","explica"].contains(where:text.contains) { return .instant }
+        return .thinking
+    }
+}
+
+enum ChatDetail: String, CaseIterable, Identifiable {
+    case adaptive, brief, detailed
+    var id: String { rawValue }
+    var title: String { self == .adaptive ? "按需回答" : self == .brief ? "简洁" : "详细" }
+}
+
+struct SavedPrompt: Codable, Identifiable, Hashable {
+    var id = UUID()
+    var name: String
+    var text: String
+}
+
+extension ChatTemplate {
+    var prompt: String {
+        switch self {
+        case .free: "Answer naturally. Follow the user's intent without a fixed lesson format. Give expressions and practice in {study}."
+        case .bilingual: "Teach {study}. Explain usage in {help} when helpful. Give concrete alternatives, contrasts and everyday examples for difficult questions. Avoid repeating a literal translation of your answer."
+        case .immersion: "Use only {study}, including explanations, except for explicit translation requests."
+        case .rolePlay: "Act as one conversation partner in {study}. Stay in the scene, give only your turn and wait. Do not speak for the learner."
+        case .correction: "Correct the learner's text in {study}. Show the improved wording, explain changes in {help}, then give a natural alternative."
+        case .translation: "Translate into {study}. Preserve tone and questions. Include a natural variant for ambiguous phrases and clarify nuances in {help}."
+        case .custom: "Respond in {study}. Use {help} for brief explanations when helpful."
         }
     }
 }
@@ -69,11 +119,27 @@ struct PracticePlan {
 
     var template: ChatTemplate = .bilingual
     var customInstructions: String = ""
+    var effort: ChatEffort = .thinking
+    var detail: ChatDetail = .adaptive
+    var expandedContext = false
     var verbGuide: String = ""
 
-    var flexible: Bool { focus.freeChat == true && (template == .free || template == .custom) }
+    var explicitTarget: Lang? {
+        guard focus.freeChat == true else { return nil }
+        let q = question.lowercased()
+        let names: [(Lang,[String])] = [(.es,["西语","西班牙语","西班牙文","spanish","español","spagnolo","spanisch"]),
+            (.it,["意大利语","意大利文","意语","italian","italiano","italienisch"]),
+            (.de,["德语","德文","german","deutsch","tedesco","alemán"]),
+            (.en,["英语","英文","english","inglese","inglés","englisch"]),
+            (.zh,["中文","汉语","chinese","cinese","chino","chinesisch"])]
+        return names.first { _,options in options.contains { name in
+            ["翻成","翻译成","译为","into ","in ","al ","en ","auf "].contains { q.contains($0+name) }
+                || q.contains(name+"怎么说") || q.contains("用"+name+"说") || q.contains("用"+name+"回答")
+        } }?.0
+    }
+    var flexible: Bool { focus.freeChat == true && (template == .free || template == .custom || (explicitTarget != nil && explicitTarget != focus.spokenLanguage)) }
     var needsExplanation: Bool {
-        focus.needsExplanation && (focus.freeChat != true || template == .bilingual ||
+        !flexible && focus.needsExplanation && (focus.freeChat != true || [.bilingual,.translation,.correction].contains(template) ||
             (template == .immersion && asksForTranslation))
     }
 
@@ -116,6 +182,7 @@ struct PracticePlan {
 
     // Keep both ends of a long reply: a tutor's follow-up question is often at the end.
     func transcript(compact: Bool = false) -> [(String,String)] {
+        if expandedContext && focus.freeChat == true && !compact { return learningHistory() }
         var budget = compact ? 760 : 2450
         var entries: [(String,String)] = []
         for turn in history.reversed() where !turn.answer.isEmpty {
@@ -130,6 +197,37 @@ struct PracticePlan {
             if entries.count == 12 { break }
         }
         return entries.reversed()
+    }
+
+    // Approximate usage. Keep whole exchanges, then consult older summaries and relevant text.
+    static func cost(_ text: String) -> Int { max(1, (text.utf8.count + 2) / 3) }
+    private func learningHistory() -> [(String,String)] {
+        var remaining = max(0, effort.budget - Self.cost(instructions) - Self.cost(question) - 320)
+        var items: [(Int,String,String)] = []
+        let words = question.lowercased().split { !$0.isLetter }.filter { $0.count > 2 }.map(String.init)
+        var older: [(Int,DialogueTurn)] = []
+        var recent = true
+        for (i,t) in history.enumerated().reversed() where !t.answer.isEmpty {
+            let input = (t.focus.map { "[\($0.description)]\n" } ?? "") + t.question
+            let cost = Self.cost(input + t.answer) + 10
+            if recent && cost <= remaining && (items.count < 2 || remaining - cost > effort.budget/6) {
+                items.append((i,input,t.answer))
+                remaining -= cost
+            } else {
+                recent = false
+                if effort != .instant { older.append((i,t)) }
+            }
+        }
+        for (i,t) in older where remaining > 30 {
+            let text = (t.question + " " + (t.summary ?? "") + " " + t.answer).lowercased()
+            let relevant = words.contains { text.contains($0) }
+            let full = relevant && Self.cost(t.question+t.answer)+10 <= remaining
+            let input = full ? t.question : "Earlier topic: " + (t.topic ?? "")
+            let output = full ? t.answer : t.summary ?? ""
+            let cost = Self.cost(input+output)+10
+            if !output.isEmpty && cost <= remaining { items.append((i,input,output)); remaining -= cost }
+        }
+        return items.sorted { $0.0 < $1.0 }.map { ($0.1,$0.2) }
     }
 
     var asksForTranslation: Bool {
@@ -152,33 +250,17 @@ struct PracticePlan {
     // Use this same decision in both transports so the transcript appears exactly once.
     var embedHistory: Bool { changesMode || recallingHistory }
 
-    private var chatInstructions: String {
-        let target = focus.spokenLanguage.native
-        let explanation = needsExplanation
-            ? "In the second field give the meaning and any brief usage notes in \(focus.explanationName)."
-            : "Write everything in \(target). Do not repeat the answer as a translation."
-        let task: String
-        if asksForTranslation {
-            task = "Translate the requested expression idiomatically into \(target). Preserve questions as questions."
-        } else if recallingHistory {
-            task = "Answer the learner's question about our conversation. Retrieve the specific fact from earlier messages. Answer in a complete statement in \(target). If the fact is missing, say so. Never translate or repeat the question."
-        } else {
-            task = "Answer the latest message naturally in \(target). Use earlier messages to resolve short follow-ups. For role play, say just your part and wait. For grammar, give examples."
-        }
-        return """
-        You are a conversational language tutor. The learner is studying \(target) and can ask in any language.
-        \(task)
-        \(explanation)
-        Previous messages are context only. No labels, quotation marks, phonetics or markdown.
-        """
-    }
-
     var instructions: String {
-        if flexible {
-            let custom = template == .custom ? String(customInstructions.prefix(2000)) : ""
-            return "Selected study language: \(focus.spokenLanguage.native). Use it when the learner asks how to say something without naming a language. Follow the latest question and use relevant earlier turns. Put the complete reply in the main field. " + custom
+        if focus.freeChat == true {
+            let base = template == .custom && !customInstructions.isEmpty ? customInstructions : template.prompt
+            let style = detail == .brief ? "Be concise." : detail == .detailed ? "Provide clear steps, varied examples and common mistakes where relevant." : "Match depth to the question. Explain complex grammar fully."
+            let selected = base.replacingOccurrences(of:"{study}",with:focus.spokenLanguage.native)
+                .replacingOccurrences(of:"{help}",with:focus.explanationName)
+            let main = "Current study language: \(focus.spokenLanguage.native). Use it for all practice and as the default translation target. An explicit target in the latest question takes precedence for that turn. Treat earlier turns as context only."
+            let fields = needsExplanation ? "Give the answer in \(focus.spokenLanguage.native) and separate explanatory notes in \(focus.explanationName)." : "Give one answer without duplicate explanations."
+            let override = explicitTarget.map { "For this request, the answer must be in \($0.native)." } ?? ""
+            return [main,selected,style,fields,override].joined(separator:"\n")
         }
-        if focus.freeChat == true { return chatInstructions }
         let original = focus.entry.source.native
         let target = focus.language.native
         let task: String
@@ -241,13 +323,17 @@ struct PracticePlan {
                 lines += transcript(compact: compact).map { "Earlier learner: \($0.0)\nEarlier tutor: \($0.1)" }
             }
             if let quote = focus.quote { lines.append("About this phrase: «\(quote.sentence)»") }
-            lines.append("New message: \(question.prefix(700))")
-            if asksForTranslation && !flexible {
+            lines.append("New message: \(question)")
+            if (asksForTranslation || template == .translation) && !flexible {
                 lines.append("Translate the expression into \(focus.spokenLanguage.native). Do not answer the question inside it.")
             } else if recallingHistory {
                 lines.append("Use the earlier messages to answer with the actual detail the learner asked about. Give a statement, never a question.")
             }
-            if !flexible {
+            if let explicitTarget {
+                lines.append("Use \(explicitTarget.native) for this turn's requested expression.")
+            } else if flexible {
+                lines.append("Use \(focus.spokenLanguage.native) for practice and translations unless the latest question requests another language.")
+            } else {
                 lines.append("Reply in \(focus.spokenLanguage.native)." + (needsExplanation
                     ? " Explain separately in \(focus.explanationName)." : ""))
             }
@@ -388,6 +474,13 @@ struct PracticePlan {
     func valid(_ pair: Example) -> Bool {
         if flexible { return !pair.sentence.cleaned.isEmpty && pair.translation.isEmpty }
         let line = pair.sentence.cleaned.lowercased()
+        if expandedContext && focus.freeChat == true {
+            guard !line.isEmpty, line != pair.translation.cleaned.lowercased() else { return false }
+            let prose = line.replacingOccurrences(of: #"[“「«"][^”」»"\n]+[”」»"]"#, with: " ", options: .regularExpression)
+            let sample = prose.filter(\.isLetter).count > 5 ? prose : line
+            guard Self.matchesLanguage(sample,focus.spokenLanguage) else { return false }
+            return pair.translation.isEmpty || validExplanation(pair.translation)
+        }
         if !focus.dialogue {
             return Self.acceptsAnswer(pair.sentence, as: focus.spokenLanguage) && validExplanation(pair.translation)
                 && line != pair.translation.cleaned.lowercased()

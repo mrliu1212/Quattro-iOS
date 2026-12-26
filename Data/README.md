@@ -1,11 +1,12 @@
 # Offline data
 
-The three databases use ordinary Git files. Atlas is split into three consecutive segments. The build joins them in order before decompression. The app can be built from a clone or GitHub’s source ZIP. There is no separate download service or Git LFS step. [The build script](../Scripts/restore-data.sh) unpacks them into the app bundle, then checks the uncompressed bytes against [SHA256SUMS](SHA256SUMS).
+The four databases use ordinary Git files. Atlas is split into three consecutive segments. The build joins them in order before decompression. The app can be built from a clone or GitHub’s source ZIP. There is no separate download service or Git LFS step. [The build script](../Scripts/restore-data.sh) unpacks them into the app bundle, then checks the uncompressed bytes against [SHA256SUMS](SHA256SUMS).
 
 | File | Role | Attribution |
 | --- | --- | --- |
 | `Lexicon.sqlite.gz` | Core senses, translations, examples and topic labels | Princeton WordNet, Open Multilingual WordNet, selected language modules and original additions |
 | `Atlas.sqlite.gz.a` through `.c` | Additional multilingual lookup keys and meanings | English Wiktionary contributors, extracted via Wiktextract and Kaikki |
+| `Labels.sqlite.gz` | English IPA and Italian/Spanish gender and inflected forms | English Wiktionary contributors via Kaikki, CC BY-SA 4.0, same attribution as Atlas |
 | `Verbs.sqlite.gz` | Verb tables, reverse lookup, marked changes and multilingual examples | English Wiktionary contributors via Kaikki, WordNet equivalents and original examples |
 
 ## Distribution
@@ -54,3 +55,5 @@ git diff --stat -- Data Quattro/Credits.txt
 ```
 
 The script checks database integrity and stages compressed files in a temporary directory before replacing the packaged copies. Review the data diff and notices before committing.
+
+Rebuild Labels with `python3 Tools/build_labels.py /path/to/exports` using English.jsonl.gz, Spanish.jsonl.gz and Italian.jsonl.gz from the Kaikki exports. Use a scratch directory. The script replaces Labels.sqlite there, then updates the compressed file and checksum.

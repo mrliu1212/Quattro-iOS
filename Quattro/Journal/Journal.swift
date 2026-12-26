@@ -144,6 +144,10 @@ struct DialogueTurn: Identifiable, Codable {
     var modelName: String?
     var fallbackReason: String?
     var replyLanguage: Lang?
+    var topic: String?
+    var summary: String?
+    var tokenCount: Int?
+    var effortName: String?
 }
 
 struct VisitStats {

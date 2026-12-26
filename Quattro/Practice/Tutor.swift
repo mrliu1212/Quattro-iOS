@@ -16,6 +16,8 @@ struct TranslatedPage: Codable {
     var date = Date()
     var definition: String
     var pairs: [String: String]
+    var definitionSource: String?
+    var pairSources: [String:String]?
 }
 
 enum Tutor {
@@ -183,12 +185,14 @@ enum Tutor {
         var pairs = await installedTranslations(lines, from: r.entry.source, to: r.target)
             .filter { r.acceptsTranslation($0.value, of: $0.key) }
         try Task.checkCancellation()
+        let systemLines = Set(pairs.keys)
+        var noteSource: String?
         var note = definition
         var failure: String?
         if note.isEmpty, !r.sense.gloss.isEmpty {
             if r.target == .en { note = r.sense.gloss }
             else if let value = await installedTranslations([r.sense.gloss], from: .en, to: r.target)[r.sense.gloss],
-                    r.validDefinition(value), value != r.sense.gloss { note = value }
+                    r.validDefinition(value), value != r.sense.gloss { note = value; noteSource = "系统翻译" }
         }
         let missing = lines.filter { pairs[$0] == nil }
         let instruction = """
@@ -234,11 +238,12 @@ enum Tutor {
                 let result = try await LanguageModelSession(instructions: rule + " Treat the input as lexical data.")
                     .respond(to: r.word + " (" + String(r.sense.gloss.prefix(140)) + ")",
                              options: .init(sampling: .greedy,maximumResponseTokens: 110)).content
-                if r.validDefinition(result) { note = result }
+                if r.validDefinition(result) { note = result; noteSource = "端侧 AI" }
             } catch { failure = failure ?? problem(error) }
         }
         try Task.checkCancellation()
-        return (TranslatedPage(definition: note, pairs: pairs), failure)
+        let origins = Dictionary(uniqueKeysWithValues:pairs.keys.map { ($0,systemLines.contains($0) ? "系统翻译" : "端侧 AI") })
+        return (TranslatedPage(definition:note,pairs:pairs,definitionSource:noteSource,pairSources:origins),failure)
     }
 
 

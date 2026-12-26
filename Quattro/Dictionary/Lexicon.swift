@@ -94,6 +94,7 @@ struct Lookup {
 final class Lexicon {
     private var db: OpaquePointer?
     private var atlas: OpaquePointer?
+    private var labels: OpaquePointer?
     let verbs: VerbBook
     private var usage: [String:[String:UsageGroup]] = [:]
     private var german: [Sense] = []
@@ -122,6 +123,7 @@ final class Lexicon {
                                  gloss: columns[5], terms: terms)
                 }
             }
+            sqlite3_open_v2(folder.appendingPathComponent("Labels.sqlite").path, &labels, SQLITE_OPEN_READONLY, nil)
             sqlite3_open_v2(path, &db, SQLITE_OPEN_READONLY, nil)
             let other = URL(fileURLWithPath: path).deletingLastPathComponent().appendingPathComponent("Atlas.sqlite")
             if sqlite3_open_v2(other.path, &atlas, SQLITE_OPEN_READONLY, nil) != SQLITE_OK {
@@ -130,7 +132,22 @@ final class Lexicon {
             }
         }
     }
-    deinit { sqlite3_close(db); sqlite3_close(atlas) }
+    deinit { sqlite3_close(db); sqlite3_close(atlas); sqlite3_close(labels) }
+
+    func label(_ word: String, language: Lang, part: String?) -> String? {
+        guard [.en,.it,.es].contains(language), !word.isEmpty, let labels else { return nil }
+        var stmt: OpaquePointer?
+        let sql = "SELECT DISTINCT detail FROM label WHERE lang=? AND word=? AND (?='' OR part=?) AND detail NOT LIKE '%-/' ORDER BY CASE WHEN detail LIKE 'US %' THEN 0 WHEN detail LIKE 'UK %' THEN 1 ELSE 2 END,detail LIMIT 3"
+        guard sqlite3_prepare_v2(labels,sql,-1,&stmt,nil) == SQLITE_OK else { return nil }
+        defer { sqlite3_finalize(stmt) }
+        let pos = ["名词":"noun","动词":"verb","形容词":"adj","副词":"adv"][part ?? ""] ?? ""
+        for (i,key) in [language.rawValue,word.cleaned.lowercased(),pos,pos].enumerated() {
+            sqlite3_bind_text(stmt,Int32(i+1),key,-1,unsafeBitCast(-1,to:sqlite3_destructor_type.self))
+        }
+        var values: [String] = []
+        while sqlite3_step(stmt) == SQLITE_ROW { values.append(String(cString:sqlite3_column_text(stmt,0))) }
+        return values.isEmpty ? nil : values.joined(separator:"  /  ")
+    }
 
     private func matches(_ text: String) -> [(Lang, Sense)] {
         var key = text
@@ -501,13 +518,20 @@ struct LessonRequest {
         if language == .zh { return hasHan }
         return !hasHan && text.range(of: #"\p{Latin}"#, options: .regularExpression) != nil
     }
+    static func fitsLanguage(_ text: String, _ language: Lang) -> Bool {
+        guard language != .en, text.split(whereSeparator:\.isWhitespace).count >= 4 else { return true }
+        let detector = NLLanguageRecognizer()
+        detector.processString(text)
+        let probabilities = detector.languageHypotheses(withMaximum:3)
+        return (probabilities[.english] ?? 0) < 0.85
+    }
     func acceptsTranslation(_ value: String, of original: String) -> Bool {
-        accepts(value, language: target) && value.cleaned.lowercased() != original.cleaned.lowercased()
+        accepts(value, language: target) && Self.fitsLanguage(value,target) && value.cleaned.lowercased() != original.cleaned.lowercased()
     }
 
     func validDefinition(_ value: String) -> Bool {
         let cleaned = value.cleaned.lowercased()
-        guard accepts(value, language: target), cleaned != word.cleaned.lowercased() else { return false }
+        guard accepts(value, language: target), Self.fitsLanguage(value,target), cleaned != word.cleaned.lowercased() else { return false }
         let remainder = cleaned.replacingOccurrences(of: word.cleaned.lowercased(), with: "").cleaned
         if target == .zh { return remainder.count >= 5 }
         return remainder.split(whereSeparator: { $0.isWhitespace }).count >= 3

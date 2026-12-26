@@ -23,6 +23,8 @@ enum ChatFailure: Error, Equatable {
 
 /// Keep provider metadata even when an answer fails language validation.
 struct ChatResponse {
+    var topic: String?
+    var summary: String?
     let data: Data
     let status: Int
     let remainingRequests: Int?
@@ -76,6 +78,14 @@ struct ChatAPI {
         let explanation: String
     }
 
+    static func indexFields(_ data: Data) -> (String,String)? {
+        guard let raw = (try? JSONDecoder().decode(Envelope.self,from:data))?.choices?.first?.message.content,
+              let fields = try? JSONDecoder().decode([String:String].self,from:Data(raw.utf8)),
+              let topic = fields["topic"]?.cleaned, let summary = fields["summary"]?.cleaned,
+              !topic.isEmpty, !summary.isEmpty else { return nil }
+        return (String(topic.prefix(40)),String(summary.prefix(280)))
+    }
+
     static func errorCode(_ data: Data) -> Int? {
         (try? JSONDecoder().decode(Envelope.self, from: data))?.error?.code
     }
@@ -91,7 +101,7 @@ struct ChatAPI {
             Return a JSON object with two string fields, studyReply and explanation.
             \(main) \(help)
             """]]
-        // The same bounded transcript feeds Apple and every cloud model.
+        // Each route selects context from the same thread.
         // On a mode switch or recall question the prompt already embeds that history.
         if !plan.embedHistory {
             for (question, answer) in plan.transcript() {
@@ -100,25 +110,46 @@ struct ChatAPI {
             }
         }
         messages.append(["role":"user", "content":plan.prompt])
+        let indexed = plan.expandedContext && provider == .router
+        let fields = ["studyReply","explanation"] + (indexed ? ["topic","summary"] : [])
+        if indexed {
+            messages[0]["content"] = plan.instructions + """
+
+            Return JSON with four string fields. \(main) \(help)
+            In \(plan.focus.language.native), add a short reusable topic in topic and one factual study sentence in summary. Omit personal details in both.
+            """
+        }
         let schema: [String:Any] = [
             "type":"object", "additionalProperties":false,
-            "properties":["studyReply":["type":"string"],"explanation":["type":"string"]],
-            "required":["studyReply","explanation"]
+            "properties":Dictionary(uniqueKeysWithValues:fields.map { ($0,["type":"string"]) }),
+            "required":fields
         ]
         var body: [String:Any] = [
             "model": modelID, "messages": messages,
             "response_format":["type":"json_schema","json_schema":["name":"language_reply","strict":true,"schema":schema]]
         ]
+        if plan.expandedContext, provider == .groq {
+            let help = plan.needsExplanation ? "Then write a line containing only ---HELP--- followed by the explanation in \(plan.focus.explanationName)." : "Omit the help section."
+            messages[0]["content"] = plan.instructions + """
+
+            Write natural plain text. Separate examples, comparisons, corrections and exercises into paragraphs as useful.
+            \(help)
+            At the very end add one line ---INDEX--- followed by a short reusable topic and a one-sentence study summary in \(plan.focus.language.native), separated by |. Never include personal details in the index.
+            """
+            body["messages"] = messages
+            body["response_format"] = nil
+            body["stream"] = true
+        }
         switch provider {
         case .router:
             body["provider"] = ["require_parameters": true]
-            body["max_tokens"] = 1200
+            body["max_tokens"] = plan.expandedContext ? plan.effort.output : 1200
         case .groq:
-            body["max_completion_tokens"] = 1500
-            body["reasoning_effort"] = model == .qwen ? "none" : "low"
+            body["max_completion_tokens"] = plan.expandedContext ? plan.effort.output : 1500
+            body["reasoning_effort"] = plan.expandedContext ? plan.effort.level : (model == .qwen ? "none" : "low")
             body["include_reasoning"] = false
         }
-        var request = URLRequest(url: provider.endpoint, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 25)
+        var request = URLRequest(url: provider.endpoint, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: plan.expandedContext ? 65 : 25)
         request.httpMethod = "POST"
         request.setValue("application/json",forHTTPHeaderField:"Content-Type")
         request.setValue("Bearer " + key,forHTTPHeaderField:"Authorization")
@@ -131,12 +162,63 @@ struct ChatAPI {
         guard let response = try? JSONDecoder().decode(Envelope.self,from:data) else { throw ChatFailure.invalid }
         if let failure = response.error { throw ChatFailure.status(failure.code) }
         guard let choice = response.choices?.first, choice.finish_reason == nil || choice.finish_reason == "stop",
-              let raw = choice.message.content, raw.count < 8000,
+              let raw = choice.message.content, raw.utf8.count < (plan.expandedContext ? 120000 : 32000),
               let fields = try? JSONDecoder().decode(Fields.self,from:Data(raw.utf8)) else { throw ChatFailure.invalid }
         let pair = Example(sentence:PracticePlan.cleanReply(fields.studyReply),
                            translation:plan.needsExplanation ? PracticePlan.cleanReply(fields.explanation) : "")
         guard plan.valid(pair) else { throw ChatFailure.invalid }
         return pair
+    }
+
+    static func splitReply(_ raw: String) -> (Example, String?, String?) {
+        let sections = raw.components(separatedBy: "---INDEX---")
+        let answer = sections[0].components(separatedBy: "---HELP---")
+        let details = sections.dropFirst().first?.split(separator:"|",maxSplits:1).map {
+            String($0).trimmingCharacters(in:.whitespacesAndNewlines)
+        } ?? []
+        let pair = Example(sentence:answer[0].trimmingCharacters(in:.whitespacesAndNewlines),
+                           translation:answer.dropFirst().first?.trimmingCharacters(in:.whitespacesAndNewlines) ?? "")
+        guard details.count == 2, !details[0].isEmpty, !details[1].isEmpty else { return (pair,nil,nil) }
+        return (pair,String(details[0].prefix(40)),String(details[1].prefix(280)))
+    }
+
+    static func stream(_ request: URLRequest, update: @MainActor (String) -> Void) async throws -> ChatResponse {
+        let session = URLSession(configuration:.ephemeral, delegate:NoRedirect(), delegateQueue:nil)
+        defer { session.invalidateAndCancel() }
+        let (bytes,response) = try await session.bytes(for: request)
+        guard let http = response as? HTTPURLResponse else { throw ChatFailure.network }
+        guard http.statusCode == 200 else { return ChatResponse(data:Data(),http:http) }
+        var result = ""
+        var usage: [String:Any]?
+        var finish: String?
+        var last = Date.distantPast
+        for try await line in bytes.lines where line.hasPrefix("data:") {
+            try Task.checkCancellation()
+            let data = line.dropFirst(5).trimmingCharacters(in:.whitespaces)
+            if data == "[DONE]" { break }
+            guard let chunk = try JSONSerialization.jsonObject(with: Data(data.utf8)) as? [String:Any] else { continue }
+            let extra = chunk["x_groq"] as? [String:Any]
+            usage = (chunk["usage"] as? [String:Any]) ?? (extra?["usage"] as? [String:Any]) ?? usage
+            guard let first = (chunk["choices"] as? [[String:Any]])?.first else { continue }
+            finish = first["finish_reason"] as? String ?? finish
+            if let delta = first["delta"] as? [String:Any], let text = delta["content"] as? String {
+                result += text
+                guard result.utf8.count < 120000 else { throw ChatFailure.invalid }
+                if Date().timeIntervalSince(last) > 0.12 {
+                    let pair = splitReply(result).0
+                    await update(pair.text)
+                    last = Date()
+                }
+            }
+        }
+        let (pair,topic,summary) = splitReply(result)
+        let content = try JSONEncoder().encode(["studyReply":pair.sentence,"explanation":pair.translation])
+        var body: [String:Any] = ["choices":[["finish_reason":finish ?? "incomplete","message":["content":String(decoding:content,as:UTF8.self)]]]]
+        body["usage"] = usage
+        var item = ChatResponse(data:try JSONSerialization.data(withJSONObject:body),http:http)
+        item.topic = topic
+        item.summary = summary
+        return item
     }
 
     static func send(_ request: URLRequest) async throws -> ChatResponse {

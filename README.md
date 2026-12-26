@@ -3,7 +3,7 @@
 </p>
 <h1 align="center">Lingora</h1>
 <p align="center"><b>A pocket dictionary and AI practice app for iPhone.</b><br>
-Español · Italiano · English · 简体中文</p>
+Español · Italiano · English · 简体中文 · Deutsch (starter)</p>
 <p align="center">
   <a href="Docs/Guide.zh-Hans.md">中文使用指南</a> ·
   <a href="Docs/Install.md">Run on an iPhone</a> ·
@@ -60,17 +60,25 @@ Simulator previews use sample bookmarks, simulated replies and usage, a demo new
 ## How it works
 
 - **SwiftUI with UIKit text selection.** A word, a selected phrase or an example can lead to the same lookup and practice flow. The UI language, study language and translation order are independent.
-- **Three read-only SQLite databases.** A sense-based dictionary and a Wiktionary supplement support lookup in four directions. The verb index maps 1,142,236 form–lemma pairs to 49,164 verb tables across Spanish, Italian and English. Ambiguous forms keep their alternatives.
+- **Four read-only SQLite databases.** A sense-based dictionary and a Wiktionary supplement support lookup in four directions. The verb index maps 1,142,236 form–lemma pairs to 49,164 verb tables across Spanish, Italian and English. Ambiguous forms keep their alternatives. The label index adds English IPA and Italian and Spanish gender and number where available.
 - **Device storage.** Journal tags and preferences live in UserDefaults. Lookup timestamps and conversation turns live in a separate writable SQLite database. Folding a turn preserves its context.
 - **Optional Apple frameworks.** System Translation needs installed language packs. Open-ended tutoring uses Foundation Models on compatible iOS 26+ devices with Apple Intelligence enabled. Simulator or model availability can limit these features. Dictionary coverage and example counts vary by word.
 
+### Chat in 2.7
+
+Chat opens first. Use the calendar to revisit an exchange by date or topic. Choose a teaching template, edit a copy and tune response length independently of reasoning effort. Word and reading practice keep shorter, separate histories. [Agent design and Wiki roadmap](Docs/ChatAgent.md) · [中文使用说明](Docs/Guide.zh-Hans.md). Screenshots from earlier versions may differ.
+
+| Main Chat · simulator | Archive · empty calendar |
+|:---:|:---:|
+| <img src="Docs/Images/ChatHome27.png" width="230" alt="Chat home with separate model and reasoning controls"> | <img src="Docs/Images/ChatCalendar27.png" width="230" alt="Chat history calendar and topic switch"> |
+
 ### Optional online chat
 
-**Auto** uses Groq GPT-OSS 120B when enabled, then OpenRouter Free when only that service is enabled, and otherwise Apple’s on-device model. The model button above the keyboard and **Settings → Chat & Ask AI → Default model** share one saved choice. Choose a chat template there as well. You can also pick Groq Qwen 3.8 27B (preview) or GPT-OSS 20B. If the chosen service fails or runs out of quota, Lingora tries the on-device model.
+**Auto** uses Groq GPT-OSS 120B when enabled (20B for Instant in main Chat), then OpenRouter Free when only that service is enabled, and otherwise Apple’s on-device model. The model button above the keyboard and **Settings → Chat & Ask AI → Default model** share one saved choice. Choose a chat template there as well. You can also pick Groq Qwen 3.8 27B (preview) or GPT-OSS 20B. If the chosen service fails or runs out of quota, Lingora tries the on-device model.
 
 For cloud access, open the provider in Settings and save your own [Groq Free key](https://console.groq.com/keys) or [OpenRouter key](https://openrouter.ai/settings/keys). Paid Groq accounts may incur charges. Lingora cannot check the billing plan. The two credentials stay separate in this device’s Keychain. Existing 2.4 keys require confirmation of the new sharing behavior.
 
-**Shared history** stays within each conversation. Cloud sends include the current question, study material and a bounded selection of recent exchanges, including on-device, other-provider and folded turns. OpenRouter forwards the request to its selected provider. Local answers, automatic dictionary enrichment and the Journal do not initiate cloud AI requests.
+**Shared history** stays within each conversation. Cloud sends include the current question, study material and a bounded selection of exchanges and summaries, including on-device, other-provider and folded turns. Organizing older chats with a cloud model sends excerpts after confirmation. OpenRouter forwards the request to its selected provider. Local answers, automatic dictionary enrichment and the Journal do not initiate cloud AI requests.
 
 The meter counts reported token usage on this device. Remaining amounts are estimates against [Groq free-plan limits](https://console.groq.com/docs/rate-limits) or [OpenRouter’s free request cap](https://openrouter.ai/pricing). Provider reset times and use elsewhere may differ. Apple’s local model has no cloud token balance.
 

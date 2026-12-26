@@ -43,6 +43,8 @@ private struct SenseList: View {
     @State private var filter: Int?
     @State private var chat: Discussion?
     @State private var expanded = Set<String>()
+    @State private var showAll = false
+    private var visible: [Int] { Array(senses.indices.prefix(showAll ? senses.count : 5)) }
 
     private struct Discussion: Identifiable {
         let id = UUID()
@@ -60,14 +62,17 @@ private struct SenseList: View {
         return senses.first { $0.id == savedSense || $0.equivalentIDs.contains(savedSense ?? "") } ?? senses[0]
     }
     private func term(_ sense: Sense, _ lang: Lang) -> String? {
-        sense.terms[lang]?.first ?? library.cached(entry.id + "|" + lang.rawValue + "|" + sense.id)
+        let cached = library.cached(entry.id + "|" + lang.rawValue + "|" + sense.id)
+        return (sense.terms[lang] ?? []).first { LessonRequest.fitsLanguage($0,lang) }
+            ?? cached.flatMap { LessonRequest.fitsLanguage($0,lang) ? $0 : nil }
     }
     private func request(_ sense: Sense) -> LessonRequest {
         .init(entry:entry, sense:sense, target:active, word:term(sense,active) ?? "")
     }
     private func gloss(_ sense: Sense) -> String {
         if active == .en { return sense.gloss }
-        return library.cached("meaning|" + active.rawValue + "|" + sense.id) ?? ""
+        let text = library.cached("meaning|" + active.rawValue + "|" + sense.id) ?? ""
+        return LessonRequest.fitsLanguage(text,active) ? text : ""
     }
 
     var body: some View {
@@ -75,7 +80,7 @@ private struct SenseList: View {
             ScrollView {
                 VStack(alignment:.leading, spacing:16) {
                     heading
-                    if library.webResults || library.imageResults {
+                    if library.webResults {
                         WebLookup(query: entry.word)
                     }
                     if !targets.isEmpty {
@@ -87,7 +92,7 @@ private struct SenseList: View {
                             filters.id("filters")
                         }
                         LazyVStack(alignment:.leading,spacing:22) {
-                            ForEach(filter.map { [$0] } ?? Array(senses.indices), id:\.self) { i in
+                            ForEach(filter.map { [$0] } ?? visible, id:\.self) { i in
                                 let item = request(senses[i])
                                 let key = item.cacheKey
                                 SenseSection(request:item, number:senses.count == 1 ? nil : i+1, meaning:gloss(senses[i]),
@@ -118,7 +123,7 @@ private struct SenseList: View {
             }
         }
         .onChange(of:library.order) { chosen = nil }
-        .task(id:active) { if !targets.isEmpty { await translateMeanings() } }
+        .task(id:active.rawValue + String(showAll)) { if !targets.isEmpty { await translateMeanings() } }
         .sheet(item:$chat) { selection in conversation(selection) }
     }
 
@@ -155,11 +160,14 @@ private struct SenseList: View {
                         LookupText(text: title, language: entry.source, identifier: "word-headword",
                                    heading: true, mode: .wordCard) { open(Entry(word: $0, source: entry.source)) }
                     } else {
-                        TermTitle(title,size:36).textSelection(.enabled).accessibilityIdentifier("word-headword")
+                        TermTitle(title,size:31).textSelection(.enabled).accessibilityIdentifier("word-headword")
                     }
                     Spacer(minLength:0)
                     Listen(entry:Entry(word:title,source:entry.source))
                     Bookmark(entry:entry,sense:focus,chatExample:chatExample)
+                }
+                if let label = library.dictionary.label(title,language:entry.source,part:focus.part) {
+                    Text(label).font(.footnote.weight(.medium)).foregroundStyle(entry.source.tint).textSelection(.enabled)
                 }
                 if let table {
                     HStack(alignment:.firstTextBaseline,spacing:8) {
@@ -256,14 +264,18 @@ private struct SenseList: View {
                 Label(ui.t("点义项筛选例句"),systemImage:"line.3.horizontal.decrease")
                     .font(.caption).foregroundStyle(Color.soft)
             }.padding(.bottom,7)
-            ForEach(senses.indices,id:\.self) { i in
+            ForEach(visible,id:\.self) { i in
                 let sense = senses[i]
                 let local = library.dictionary.study(sense,in:active)
                 let value = term(sense,active)
                 let meaning = gloss(sense)
-                let fallback = meaning.isEmpty ? sense.gloss : meaning
-                let title = value ?? (fallback.isEmpty ? sense.terms[.en]?.first ?? sense.part : fallback)
+                let fallback = meaning
+                let title = value ?? (fallback.isEmpty ? ui.t("暂无译词") : fallback)
                 let detail = local.label.map(ui.t) ?? local.note ?? (value == nil ? "" : fallback)
+                let provider = library.cached("provider|" + entry.id + "|" + active.rawValue + "|" + sense.id)
+                let origin = value == nil ? (active == .en ? "离线词典" : "系统翻译") :
+                    (sense.terms[active]?.contains(value ?? "") == true ? "离线词典" :
+                        (provider == "local" ? "端侧 AI" : provider == "system" ? "系统翻译" : provider == "daily" ? "每日一句" : "来源未记录"))
                 if i > 0 { Divider() }
                 Button { select(i) } label: {
                     HStack(alignment:.firstTextBaseline,spacing:10) {
@@ -273,14 +285,27 @@ private struct SenseList: View {
                             .background(active.tint.opacity(filter == i ? 1 : 0.1),in:Circle())
                         VStack(alignment:.leading,spacing:3) {
                             Text(title).font(.body.weight(.semibold)).foregroundStyle(Color.ink)
-                            if !detail.isEmpty && title.lowercased() != detail.lowercased() {
+                            if !detail.isEmpty && title.lowercased() != detail.lowercased() && LessonRequest.fitsLanguage(detail,active) {
                                 Text(detail).font(.footnote).foregroundStyle(Color.soft).lineLimit(2)
                             }
                         }.frame(maxWidth:.infinity,alignment:.leading)
-                        Text(ui.t(sense.part)).font(.caption).foregroundStyle(Color.soft)
+                        VStack(alignment:.trailing,spacing:4) {
+                            Text(ui.t(sense.part)).font(.caption)
+                            if value != nil || !fallback.isEmpty { Text(ui.t(origin)).font(.caption2) }
+                        }.foregroundStyle(Color.soft)
                     }.padding(.vertical,9).frame(minHeight:44).contentShape(Rectangle())
                 }.buttonStyle(.plain).accessibilityIdentifier("sense-\(i+1)")
                     .accessibilityAddTraits(filter == i ? .isSelected : [])
+            }
+            if senses.count > 5 {
+                Button {
+                    if showAll, let filter, filter >= 5 { self.filter = nil }
+                    showAll.toggle()
+                } label: {
+                    Label(showAll ? ui.t("收起") : ui.t("展开其余义项") + " · \(senses.count-5)",
+                          systemImage:showAll ? "chevron.up" : "chevron.down")
+                        .font(.subheadline.bold()).frame(maxWidth:.infinity,minHeight:44)
+                }.accessibilityIdentifier("more-senses")
             }
         }.padding(.horizontal,15).padding(.top,15).padding(.bottom,5).panel()
     }
@@ -291,8 +316,8 @@ private struct SenseList: View {
             ScrollViewReader { reader in
                 ScrollView(.horizontal,showsIndicators:false) {
                     HStack(spacing:7) {
-                        ForEach(senses.indices,id:\.self) { i in
-                            let label = term(senses[i],active) ?? senses[i].terms[.en]?.first ?? ui.t(senses[i].part)
+                        ForEach(visible,id:\.self) { i in
+                            let label = term(senses[i],active) ?? ui.t(senses[i].part)
                             chip("\(i+1) · " + label,index:i).id(i)
                         }
                     }
@@ -315,7 +340,7 @@ private struct SenseList: View {
 
     private func translateMeanings() async {
         guard #available(iOS 26, *), active != .en, senses.count > 1 else { return }
-        let missing = senses.filter { !$0.gloss.isEmpty && gloss($0).isEmpty && !$0.id.hasPrefix("q") && $0.usage == nil }
+        let missing = visible.map { senses[$0] }.filter { !$0.gloss.isEmpty && gloss($0).isEmpty && !$0.id.hasPrefix("q") && $0.usage == nil }
         guard !missing.isEmpty else { return }
         let language = active
         let translations = await Tutor.installedTranslations(Array(Set(missing.map(\.gloss))),from:.en,to:language)
@@ -403,7 +428,7 @@ private struct SenseSection: View {
                             guard !Task.isCancelled else { return }
                             if status == .installed, let text = try? await session.translate(request.entry.word).targetText,
                                !text.isEmpty, !Task.isCancelled {
-                                library.save(text,for:key)
+                                library.saveAll([key:text,"provider|" + key:"system"])
                             } else if #available(iOS 26,*), let word = await Tutor.equivalent(request), !Task.isCancelled {
                                 library.saveAll([key:word,"provider|" + key:"local"])
                             } else if !Task.isCancelled { failed = true }
@@ -478,13 +503,18 @@ private struct WordDetail: View {
         request.alignedReading(translated) ?? request.verbReading(library.dictionary)
     }
     var cachedSource: Originals? { library.read(Originals.self, key: request.sourceKey) }
-    var cachedPage: TranslatedPage? { library.read(TranslatedPage.self, key: request.cacheKey) }
+    var cachedPage: TranslatedPage? {
+        guard var page = library.read(TranslatedPage.self,key:request.cacheKey) else { return nil }
+        if !LessonRequest.fitsLanguage(page.definition,target) { page.definition = ""; page.definitionSource = nil }
+        page.pairs = page.pairs.filter { LessonRequest.fitsLanguage($0.value,target) }
+        return page
+    }
     var quotes: [String] { request.selectSentences(original.quotes ?? []) }
     var storedPairs: [String:String] { original.translations(from: source, to: target) }
     var credit: String {
         if request.sense.usage != nil { return ui.t("Lingora 词库") }
-        if request.word.isEmpty { return ui.t(request.sense.credit) }
-        if request.sense.terms[target] != nil {
+        if request.word.isEmpty { return ui.t("暂无译词") }
+        if request.sense.terms[target]?.contains(request.word) == true {
             if !request.sense.supplements.isEmpty && !request.sense.id.hasPrefix("k") {
                 return ui.t(request.sense.credit) + " · Wiktionary"
             }
@@ -493,7 +523,7 @@ private struct WordDetail: View {
         let key = request.entry.id + "|" + target.rawValue + "|" + request.sense.id
         let provider = library.cached("provider|" + key)
         if provider == "daily" { return ui.t("每日一句") }
-        return ui.t(provider == "local" ? "端侧 AI" : "系统翻译")
+        return ui.t(provider == "local" ? "端侧 AI" : provider == "system" ? "系统翻译" : "来源未记录")
     }
     var definition: String {
         if let note = translated.note ?? local?.note, !note.isEmpty { return note }
@@ -518,7 +548,8 @@ private struct WordDetail: View {
     }
     var body: some View {
         let rows = examples
-        let text = definition.isEmpty ? (cachedPage?.definition ?? "") : definition
+        let candidate = definition.isEmpty ? (cachedPage?.definition ?? "") : definition
+        let text = LessonRequest.fitsLanguage(candidate,target) ? candidate : ""
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 12) {
                 let entry = Entry(word: request.word, source: target)
@@ -528,7 +559,7 @@ private struct WordDetail: View {
                             .frame(width:28,height:28).background(target.tint,in:Circle())
                     }
                     if request.word.isEmpty {
-                        Text(request.sense.terms[.en]?.first ?? ui.t(request.sense.part))
+                        Text(ui.t("暂无译词") + " · " + target.native)
                             .font(.headline).frame(maxWidth:.infinity,alignment:.leading)
                     } else if request.word.contains(where: \.isWhitespace) {
                         LookupText(text: request.word, language: target, identifier: "translated-headword",
@@ -541,7 +572,7 @@ private struct WordDetail: View {
                     } else {
                     NavigationLink(value: entry) {
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
-                            TermTitle(request.word,size:number == nil ? 28 : 23)
+                            TermTitle(request.word,size:number == nil ? 25 : 21)
                                 .multilineTextAlignment(.leading).foregroundStyle(Color.ink)
                             Image(systemName: "arrow.up.right").font(.subheadline.bold()).foregroundStyle(target.tint)
                         }.frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -551,10 +582,16 @@ private struct WordDetail: View {
                     Listen(entry: entry)
                     }
                 }.accessibilityIdentifier("group-" + String(number ?? 1))
+                if let info = library.dictionary.label(request.word,language:target,part:request.sense.part) {
+                    Text(info).font(.footnote.weight(.medium)).foregroundStyle(target.tint).textSelection(.enabled)
+                }
+                if !request.word.isEmpty {
+                    Text(ui.t("译词") + " · " + credit).font(.caption2.weight(.medium)).foregroundStyle(Color.soft)
+                }
                 if !text.isEmpty {
                     Text(text).font(.callout).lineSpacing(4).textSelection(.enabled).accessibilityIdentifier("definition")
                 } else {
-                    Text(!loading && !request.sense.gloss.isEmpty ? request.sense.gloss : ui.t(loading ? "正在准备释义…" : "暂无释义"))
+                    Text(ui.t(loading ? "正在准备释义…" : "暂无释义"))
                         .font(.subheadline).foregroundStyle(Color.soft).frame(maxWidth:.infinity,alignment:loading ? .center : .leading)
                 }
                 if !synonyms.isEmpty || original.opposite != nil {
@@ -564,8 +601,11 @@ private struct WordDetail: View {
                         related("反义词", [opposite])
                     }
                 }
-                Text(credit)
-                    .font(.caption).foregroundStyle(Color.soft)
+                if !text.isEmpty {
+                    let source = definition.isEmpty ? cachedPage?.definitionSource ?? "来源未记录" :
+                        (translated.note != nil || local?.note != nil || target == .en || meaning.isEmpty ? "离线词典" : "系统翻译")
+                    Text(ui.t("释义") + " · " + ui.t(source)).font(.caption2).foregroundStyle(Color.soft)
+                }
             }.padding(16).panel()
             HStack {
                 Text(ui.t("常用例句")).font(.headline)
@@ -614,31 +654,33 @@ private struct WordDetail: View {
     private func related(_ label: String, _ words: [String]) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Text(ui.t(label)).font(.caption.weight(.semibold)).foregroundStyle(Color.soft).fixedSize()
-            Text(words.joined(separator: " · ")).font(.callout).foregroundStyle(source.tint)
-                .textSelection(.enabled).accessibilityIdentifier("source-" + label)
+            VStack(alignment:.leading,spacing:4) {
+                ForEach(Array(words.enumerated()),id:\.offset) { _,word in
+                    LookupText(text:word,language:source,identifier:"source-" + label,mode:.related) {
+                        open(Entry(word:$0,source:source))
+                    }
+                }
+            }
         }
     }
 
     private func example(_ row: Example, index: Int) -> some View {
-        HStack(alignment: .top, spacing: 8) {
-            VStack(alignment: .leading, spacing: 7) {
-                Text(highlight(row.sentence)).font(.body).lineSpacing(3)
-                if !row.translation.isEmpty {
-                    Text(row.translation).font(.subheadline).foregroundStyle(Color.soft)
+        HStack(alignment:.top,spacing:8) {
+            VStack(alignment:.leading,spacing:7) {
+                LookupText(text:row.sentence,language:source,identifier:"example-\(index)" + suffix) {
+                    open(Entry(word:$0,source:source))
                 }
-            }.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
-                .onTapGesture { discuss(row) }
-            ExampleTools(row: row, language: source, id: "word-example-\(index)" + suffix, ask: { discuss(row) })
-        }.padding(.vertical, 15)
-    }
-
-    private func highlight(_ sentence: String) -> AttributedString {
-        var text = AttributedString(sentence)
-        if let range = text.range(of: request.entry.word, options: .caseInsensitive) {
-            text[range].foregroundColor = source.tint
-            text[range].inlinePresentationIntent = .stronglyEmphasized
-        }
-        return text
+                if !row.translation.isEmpty && LessonRequest.fitsLanguage(row.translation,target) {
+                    LookupText(text:row.translation,language:target,identifier:"example-translation-\(index)" + suffix) {
+                        open(Entry(word:$0,source:target))
+                    }
+                    let origin = local != nil || storedPairs[row.sentence] != nil ? "离线词典" :
+                        cachedPage?.pairSources?[row.sentence] ?? "来源未记录"
+                    Text(ui.t(origin)).font(.caption2).foregroundStyle(Color.soft)
+                }
+            }.frame(maxWidth:.infinity,alignment:.leading)
+            ExampleTools(row:row,language:source,id:"word-example-\(index)" + suffix,ask:{ discuss(row) })
+        }.padding(.vertical,15)
     }
 
     @MainActor private func populate() async {
@@ -672,6 +714,8 @@ private struct WordDetail: View {
             let result = try await Tutor.translate(request, lines: pending, definition: note)
             try Task.checkCancellation()
             page.date = Date()
+            if let source = result.page.definitionSource { page.definitionSource = source }
+            page.pairSources = (page.pairSources ?? [:]).merging(result.page.pairSources ?? [:]) { _,new in new }
             if !result.page.definition.isEmpty { page.definition = result.page.definition }
             page.pairs = page.pairs.filter { lines.contains($0.key) }.merging(result.page.pairs) { _, value in value }
             if !page.definition.isEmpty || !page.pairs.isEmpty { library.store(page, key: request.cacheKey) }

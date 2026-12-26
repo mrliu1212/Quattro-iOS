@@ -4,6 +4,9 @@ import Foundation
 struct LookupChecks {
     static func main() {
         let dictionary = Lexicon(path: "Quattro/Lexicon.sqlite")
+        precondition(dictionary.label("appointment", language:.en,part:"名词")?.contains("/") == true)
+        precondition(dictionary.label("libro", language:.it,part:"名词")?.contains("libri") == true)
+        precondition(dictionary.label("casa", language:.es,part:"名词")?.contains("casas") == true)
         let appointment = dictionary.lookup("预约")
         precondition(appointment.entry.source == .zh)
         let noun = appointment.senses[0]

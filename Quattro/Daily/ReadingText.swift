@@ -6,7 +6,7 @@ import NaturalLanguage
 struct ReadingText: UIViewRepresentable {
     let text: String
     let language: Lang
-    enum Mode { case reading, chatSentence, chatExplanation, wordCard }
+    enum Mode { case reading, chatSentence, chatExplanation, wordCard, related }
     let mode: Mode
     let actionTitle: String
 
@@ -91,6 +91,7 @@ struct ReadingText: UIViewRepresentable {
         @objc func lookup(_ gesture: UITapGestureRecognizer) {
             guard let view = gesture.view as? UITextView, view.selectedRange.length == 0,
                   let range = view.characterRange(at:gesture.location(in:view)) else { return }
+            if parent.mode == .related { parent.open(parent.text); return }
             let offset = view.offset(from:view.beginningOfDocument,to:range.start)
             let text = parent.text
             guard offset >= 0, offset < text.utf16.count else { return }

@@ -8,7 +8,7 @@ cd "$dest"
 # Keep the supplemental dictionary in three uploadable segments.
 cat "$root/Data/Atlas.sqlite.gz.a" "$root/Data/Atlas.sqlite.gz.b" "$root/Data/Atlas.sqlite.gz.c" \
     | /usr/bin/gzip -dc > Atlas.sqlite
-for db in Lexicon.sqlite Verbs.sqlite; do
+for db in Lexicon.sqlite Verbs.sqlite Labels.sqlite; do
     /usr/bin/gzip -dc "$root/Data/$db.gz" > "$db"
 done
 /usr/bin/shasum -a 256 -c "$root/Data/SHA256SUMS"

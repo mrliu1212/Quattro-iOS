@@ -129,10 +129,11 @@ struct ChatAPI {
             "response_format":["type":"json_schema","json_schema":["name":"language_reply","strict":true,"schema":schema]]
         ]
         if plan.expandedContext, provider == .groq {
-            let help = plan.needsExplanation ? "Then write a line containing only ---HELP--- followed by the explanation in \(plan.focus.explanationName)." : "Omit the help section."
+            let help = plan.needsExplanation ? "Put ALL explanations after a line containing only ---HELP---. Never put explanations before it. Write explanations in \(plan.focus.explanationName)." : "Omit the help section."
             messages[0]["content"] = plan.instructions + """
 
-            Write natural plain text. Separate examples, comparisons, corrections and exercises into paragraphs as useful.
+            Use plain text without Markdown, headings or language labels. Verify verb lemmas, tenses and subjects before answering. Preserve the intended meaning of the learner's sentence. Use separate paragraphs for examples.
+            Output protocol: the separators must be literal, on their own lines. Do not replace them with a title.
             \(help)
             At the very end add one line ---INDEX--- followed by a short reusable topic and a one-sentence study summary in \(plan.focus.language.native), separated by |. Never include personal details in the index.
             """
@@ -164,10 +165,40 @@ struct ChatAPI {
         guard let choice = response.choices?.first, choice.finish_reason == nil || choice.finish_reason == "stop",
               let raw = choice.message.content, raw.utf8.count < (plan.expandedContext ? 120000 : 32000),
               let fields = try? JSONDecoder().decode(Fields.self,from:Data(raw.utf8)) else { throw ChatFailure.invalid }
-        let pair = Example(sentence:PracticePlan.cleanReply(fields.studyReply),
-                           translation:plan.needsExplanation ? PracticePlan.cleanReply(fields.explanation) : "")
+        let pair = normalized(fields.studyReply, help:fields.explanation, plan:plan)
         guard plan.valid(pair) else { throw ChatFailure.invalid }
         return pair
+    }
+
+    static func normalized(_ raw:String, help:String, plan:PracticePlan) -> Example {
+        var main = raw
+        var notes = help
+        if plan.expandedContext {
+            func plain(_ value:String) -> String {
+                value.replacingOccurrences(of:#"(?m)^\s*#{1,6}\s+|[*]{1,3}([^\n*]+)[*]{1,3}"#,with:"$1",options:.regularExpression)
+                    .split(whereSeparator:\.isNewline).map { $0.trimmingCharacters(in:.whitespaces) }
+                    .filter { $0 != "---" }.joined(separator:"\n")
+            }
+            main = plain(main)
+            notes = plain(notes)
+            // The provider may start explaining before the explicit help separator.
+            if plan.needsExplanation && plan.focus.spokenLanguage != .zh && plan.focus.explanationCode == "zh" {
+                var study: [String] = []
+                var overflow: [String] = []
+                for line in main.components(separatedBy:"\n") {
+                    if line.range(of:#"\p{Han}"#,options:.regularExpression) == nil {
+                        study.append(line)
+                    } else { overflow.append(line) }
+                }
+                if !overflow.isEmpty && study.joined().contains(where:\.isLetter) {
+                    main = study.joined(separator:"\n")
+                    let extra = overflow.filter { !notes.contains($0) }.joined(separator:"\n")
+                    notes = [extra,notes].filter { !$0.isEmpty }.joined(separator:"\n")
+                }
+            }
+        }
+        return Example(sentence:PracticePlan.cleanReply(main),
+                       translation:plan.needsExplanation ? PracticePlan.cleanReply(notes) : "")
     }
 
     static func splitReply(_ raw: String) -> (Example, String?, String?) {

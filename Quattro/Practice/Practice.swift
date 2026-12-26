@@ -479,6 +479,9 @@ struct PracticePlan {
             let prose = line.replacingOccurrences(of: #"[“「«"][^”」»"\n]+[”」»"]"#, with: " ", options: .regularExpression)
             let sample = prose.filter(\.isLetter).count > 5 ? prose : line
             guard Self.matchesLanguage(sample,focus.spokenLanguage) else { return false }
+            if focus.explanationCode == "zh", pair.translation.contains(where: { $0.isLetter }) {
+                return pair.translation.range(of:#"\p{Han}"#,options:.regularExpression) != nil
+            }
             return pair.translation.isEmpty || validExplanation(pair.translation)
         }
         if !focus.dialogue {

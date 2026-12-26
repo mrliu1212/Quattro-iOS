@@ -1,0 +1,52 @@
+{
+  "fill": {
+    "solid": "srgb:1.00000,1.00000,1.00000,1.00000"
+  },
+  "groups": [
+    {
+      "layers": [
+        {
+          "name": "Azure",
+          "image-name": "Azure.svg",
+          "glass": true,
+          "hidden": false,
+          "fill": {
+            "solid": "srgb:0.00,0.62,0.94,1.00000"
+          }
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.18
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 0.74
+      }
+    },
+    {
+      "layers": [
+        {
+          "name": "Violet",
+          "image-name": "Violet.svg",
+          "glass": true,
+          "hidden": false,
+          "fill": {
+            "solid": "srgb:0.47,0.31,0.97,1.00000"
+          }
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.18
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 0.74
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": "shared"
+  }
+}

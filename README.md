@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="Quattro/Assets.xcassets/AppIcon.appiconset/Icon.png" width="82" alt="Lingora app icon">
+  <img src="Docs/Images/LingoraIcon.png" width="82" alt="Lingora app icon">
 </p>
 <h1 align="center">Lingora</h1>
 <p align="center"><b>A pocket dictionary and AI practice app for iPhone.</b><br>

@@ -134,3 +134,7 @@ git push -u origin HEAD
 
 4. Open a pull request against `main`. For a fork, push to your fork and select the upstream repo as the base. After merge, update your local branch with `git switch main` and `git pull --ff-only`.
 5. For a release, tag the reviewed commit with a new version such as `v2.3.1`, push that tag and use **GitHub → Releases → Draft a new release**. Include user-facing changes, the minimum iOS version and device-only limitations. Verify a fresh download. Publish source only. Personal provisioning profiles are tied to the developer’s device.
+
+### App icon
+
+Edit the two vector layers in `Quattro/Lingora.icon` with Icon Composer. Both build configurations select Lingora. The white background and independent azure and violet glass layers are compiled by Xcode. Refresh `Docs/Images/LingoraIcon.png` after artwork changes.

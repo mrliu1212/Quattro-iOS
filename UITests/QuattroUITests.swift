@@ -1251,10 +1251,15 @@ extension QuattroUITests {
         app.launchArguments = ["-uiTesting","-resetTestDefaults","-sampleNBA"]
         app.launch()
         tab("Search")
-        let source = app.descendants(matching:.any)["daily-source"].firstMatch
+        let source = app.buttons["daily-source"].firstMatch
         XCTAssertTrue(source.wait(for:\.isHittable,toEqual:true,timeout:15))
+        let open = app.buttons["open-daily"].firstMatch
+        if !open.isHittable { app.swipeUp(velocity:.slow) }
+        XCTAssertTrue(open.wait(for:\.isHittable,toEqual:true,timeout:10))
         capture("DailySource")
-        app.buttons["open-daily"].firstMatch.tap()
+        open.tap()
+        if !app.buttons["study-language"].firstMatch.waitForExistence(timeout:6), open.isHittable { open.tap() }
+        capture("OpenedDaily")
         let article = app.descendants(matching:.any)["daily-article"].firstMatch
         XCTAssertTrue(article.waitForExistence(timeout:15))
         capture("DailyArticle")
@@ -1266,7 +1271,7 @@ extension QuattroUITests {
         app.launch()
         tab("Search")
         XCTAssertTrue(app.staticTexts["daily-publisher"].waitForExistence(timeout:15))
-        XCTAssertTrue(app.descendants(matching:.any)["daily-source"].firstMatch.waitForExistence(timeout:10))
+        XCTAssertTrue(app.buttons["daily-source"].firstMatch.waitForExistence(timeout:10))
         app.buttons["open-daily"].tap()
         XCTAssertTrue(app.buttons["brief-toggle"].waitForExistence(timeout:8))
         XCTAssertFalse(app.staticTexts["brief-translation-0"].exists)

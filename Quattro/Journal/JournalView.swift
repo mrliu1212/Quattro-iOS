@@ -328,7 +328,7 @@ private struct JournalRow: View {
     var showTime = false
     var summary: String {
         if let note = item.chatNote { return note }
-        for lang in library.order where lang != item.entry.source {
+        for lang in library.resultLanguages(from:item.entry.source) {
             if let word = item.equivalents[lang.rawValue] ?? library.cached(item.id + "|" + lang.rawValue + "|" + item.senseID) { return word }
         }
         return item.entry.source.native
@@ -341,7 +341,7 @@ private struct JournalRow: View {
                     HStack(spacing: 11) {
                         Badge(lang: item.entry.source)
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(item.displayText).font(.system(size: 20, weight: .semibold, design: .serif)).lineLimit(1)
+                            Text(item.displayText).font(.system(size: 17, weight: .semibold, design: .serif)).lineLimit(1)
                             Text(summary).font(.subheadline).foregroundStyle(Color.soft).lineLimit(1)
                         }
                         Spacer(minLength: 0)
@@ -384,7 +384,7 @@ private struct VisitSheet: View {
                 LazyVStack(alignment: .leading, spacing: 13) {
                     HStack {
                         Badge(lang: item.entry.source)
-                        Text(item.displayText).font(.system(size: 26, weight: .bold, design: .serif))
+                        Text(item.displayText).font(.system(size: 23, weight: .bold, design: .serif))
                         Spacer()
                         Listen(entry: Entry(word: item.displayText, source: item.entry.source))
                     }

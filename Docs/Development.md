@@ -52,7 +52,7 @@ Preserve existing saved timestamps and IDs across upgrades. Unknown dates remain
 
 ### Chat and recent searches
 
-`LookupText` in `Daily/ReadingText.swift` distinguishes daily reading, chat sentences and chat explanations. Keep search actions conditional on selection and route chat bookmarks through `ResultView`. A partial selection should never inherit a full-sentence explanation. Run `bash Scripts/test-ui.sh Chat24 CollapseEnglish ReadAndLookUp` after changing those interactions.
+`LookupText` in `Daily/ReadingText.swift` distinguishes daily reading, full chat replies and chat explanations. Chat uses the iOS selection menu for lookup and speech. Keep search actions conditional on selection and route chat bookmarks through `ResultView`. A partial selection should never inherit a full-sentence explanation. Run `bash Scripts/test-ui.sh Chat24 CollapseEnglish ReadAndLookUp` after changing those interactions.
 
 The general conversation uses the thread ID `chat|general`. A model change does not change thread IDs. `PracticePlan.transcript` uses up to 12 excerpted turns for short chats and on-device requests. Main cloud chat uses whole recent exchanges and selected older context. See [Chat Agent](ChatAgent.md). It includes local, folded and previous-provider replies. If the language or mode changes, or the learner asks about a previous message, replay the notes once inside the current prompt. Keep instructions for explicit translation requests separate from ordinary follow-ups. The device and cloud paths share the plan. Topic, word and lesson boundaries remain independent.
 

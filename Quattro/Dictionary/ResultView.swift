@@ -122,7 +122,7 @@ private struct SenseList: View {
                 }
             }
         }
-        .onChange(of:library.order) { chosen = nil }
+        .onChange(of:targets) { chosen = nil }
         .task(id:active.rawValue + String(showAll)) { if !targets.isEmpty { await translateMeanings() } }
         .sheet(item:$chat) { selection in conversation(selection) }
     }
@@ -160,7 +160,7 @@ private struct SenseList: View {
                         LookupText(text: title, language: entry.source, identifier: "word-headword",
                                    heading: true, mode: .wordCard) { open(Entry(word: $0, source: entry.source)) }
                     } else {
-                        TermTitle(title,size:31).textSelection(.enabled).accessibilityIdentifier("word-headword")
+                        TermTitle(title,size:27).textSelection(.enabled).accessibilityIdentifier("word-headword")
                     }
                     Spacer(minLength:0)
                     Listen(entry:Entry(word:title,source:entry.source))
@@ -572,7 +572,7 @@ private struct WordDetail: View {
                     } else {
                     NavigationLink(value: entry) {
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
-                            TermTitle(request.word,size:number == nil ? 25 : 21)
+                            TermTitle(request.word,size:number == nil ? 22 : 19)
                                 .multilineTextAlignment(.leading).foregroundStyle(Color.ink)
                             Image(systemName: "arrow.up.right").font(.subheadline.bold()).foregroundStyle(target.tint)
                         }.frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)

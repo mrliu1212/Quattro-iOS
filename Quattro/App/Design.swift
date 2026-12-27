@@ -124,7 +124,7 @@ struct WordRow: View {
     let action: () -> Void
     var summary: String {
         let sense = library.dictionary.lookup(entry.word, from: entry.source).senses[0]
-        for target in Lang.targets(for: entry.source, order: library.order) {
+        for target in library.resultLanguages(from: entry.source) {
             if let first = sense.terms[target]?.first ?? library.cached(entry.id + "|" + target.rawValue + "|" + sense.id) ?? library.cached(entry.id + "|" + target.rawValue) { return first }
         }
         return library.ui.t(entry.source.name)
@@ -151,7 +151,7 @@ struct WordRow: View {
                 HStack(spacing: 14) {
                     Badge(lang: entry.source)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(entry.word).font(.system(size: 19, weight: .semibold, design: .serif))
+                        Text(entry.word).font(.system(size: 17, weight: .semibold, design: .serif))
                             .foregroundStyle(Color.ink).lineLimit(1)
                         Text(summary).font(.subheadline).foregroundStyle(Color.soft).lineLimit(1)
                     }

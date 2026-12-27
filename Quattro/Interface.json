@@ -2329,5 +2329,40 @@
     "Grammar",
     "Grammatica",
     "Gramática"
+  ],
+  "点数字调整译文顺序。关闭的语言仍可用来搜索。": [
+    "Tap a number to change translation order. Hidden languages can still be searched.",
+    "Tocca un numero per ordinare le traduzioni. Puoi ancora cercare nelle lingue nascoste.",
+    "Toca un número para ordenar las traducciones. Puedes buscar en idiomas ocultos."
+  ],
+  "轻点查词，长按选中文字后可搜索或朗读。": [
+    "Tap a word to look it up. Hold to select text and search or listen.",
+    "Tocca una parola per cercarla. Tieni premuto per selezionare e cercare o ascoltare.",
+    "Toca una palabra para buscarla. Mantén pulsado para seleccionar, buscar o escuchar."
+  ],
+  "复制提示词": [
+    "Copy prompt",
+    "Copia istruzioni",
+    "Copiar instrucciones"
+  ],
+  "已复制": [
+    "Copied",
+    "Copiato",
+    "Copiado"
+  ],
+  "还没有保存的模板。编辑上方提示词并填写名称，点「另存并使用」即可保存。": [
+    "No saved templates yet. Edit the instructions above, enter a name, then tap “Save as new and use”.",
+    "Modifica le istruzioni, inserisci un nome e tocca “Salva una copia e usa”.",
+    "Edita las instrucciones, escribe un nombre y toca “Guardar copia y usar”."
+  ],
+  "发音": [
+    "Pronunciation",
+    "Pronuncia",
+    "Pronunciación"
+  ],
+  "工作": [
+    "Work",
+    "Lavoro",
+    "Trabajo"
   ]
 }

@@ -730,7 +730,7 @@ struct Conversation: View {
     }
 
     private var input: some View {
-        HStack(alignment: .bottom, spacing: 10) {
+        HStack(alignment: .center, spacing: 10) {
             TextField(ui.t(freeChat ? "想学什么，直接问…" : (rolePlaying ? "轮到你了" : "继续提问")), text: $draft, axis: .vertical)
                 .focused($focused).lineLimit(1...5).font(.subheadline).padding(.vertical, 7)
                 .accessibilityIdentifier("prompt")
@@ -968,7 +968,7 @@ private extension Conversation {
                 starter("模拟在咖啡店点单，你先说。", symbol: "cup.and.saucer.fill", color: .pine, id: "cafe")
                 starter("教我三种自然的打招呼方式。", symbol: "hand.wave.fill", color: .iris, id: "greet")
             }.padding(.top, 5)
-            Label(ui.t("点单词直接查词，长按选词或查整句。在词卡里点书签收藏。"), systemImage: "hand.tap")
+            Label(ui.t("轻点查词，长按选中文字后可搜索或朗读。"), systemImage: "hand.tap")
                 .font(.footnote).foregroundStyle(Color.soft).fixedSize(horizontal: false, vertical: true)
             if let issue = Tutor.issue, destination == .device {
                 Text(ui.t(issue)).font(.footnote).foregroundStyle(Color.clay)
@@ -1004,18 +1004,10 @@ private struct ChatReply: View {
         let ui = library.ui
         let lang = replyLanguage ?? focus.spokenLanguage
         VStack(alignment: .leading, spacing: 9) {
-            let lines = PracticePlan.sentences(pair.sentence, language: lang)
-            ForEach(Array(lines.enumerated()), id: \.offset) { index, text in
-                if index > 0 { Divider() }
-                HStack(alignment: .top, spacing: 4) {
-                    LookupText(text: text, language: lang, identifier: "chat-answer-\(index)", mode: .chatSentence) { word in
-                        // A whole-sentence lookup retains punctuation and the matching explanation.
-                        let full = word == ReadingText.query(text)
-                        let source = full ? Example(sentence: text, translation: lines.count == 1 ? pair.translation : "") : nil
-                        open(Entry(word: full ? text.cleaned : word, source: lang), source)
-                    }.padding(.top, 9)
-                    Listen(entry: Entry(word: text, source: lang), compact: true)
-                }
+            LookupText(text:pair.sentence,language:lang,identifier:"chat-answer-0",mode:.chatSentence) { word in
+                let full = word == ReadingText.query(pair.sentence)
+                let source = full && PracticePlan.sentences(pair.sentence,language:lang).count == 1 ? pair : nil
+                open(Entry(word:source == nil ? word : pair.sentence.cleaned,source:ReadingText.selectionLanguage(word,default:lang)),source)
             }
             if !pair.translation.isEmpty {
                 Divider()
@@ -1023,7 +1015,7 @@ private struct ChatReply: View {
                     .font(.caption.bold()).foregroundStyle(Color.pine)
                 if let language = Lang(rawValue: focus.explanationCode) {
                     LookupText(text: pair.translation, language: language, identifier: "chat-explanation", mode: .chatExplanation) {
-                        open(Entry(word: $0, source: language), nil)
+                        open(Entry(word: $0, source: ReadingText.selectionLanguage($0,default:language)), nil)
                     }
                 } else {
                     Text(pair.translation).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)

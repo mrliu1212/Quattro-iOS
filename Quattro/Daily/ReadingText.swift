@@ -9,6 +9,14 @@ struct ReadingText: UIViewRepresentable {
     enum Mode { case reading, chatSentence, chatExplanation, wordCard, related }
     let mode: Mode
     let actionTitle: String
+    let searchTitle: String
+    let readTitle: String
+    let speak: (String) -> Void
+    static func selectionLanguage(_ value:String, default fallback:Lang) -> Lang {
+        if value.range(of:#"\p{Han}"#,options:.regularExpression) != nil { return .zh }
+        guard fallback == .zh || value.split(separator:" ").count >= 3 else { return fallback }
+        return Lang(rawValue:QuestionLanguage.detect(value,page:fallback)) ?? fallback
+    }
 
     static func query(_ value: String) -> String {
         value.trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters)).cleaned
@@ -54,7 +62,7 @@ struct ReadingText: UIViewRepresentable {
         }
         let font: UIFont
         if heading {
-            let base = UIFont.systemFont(ofSize:text.count > 58 ? 20 : 23,weight:.bold)
+            let base = UIFont.systemFont(ofSize:text.count > 58 ? 18 : 21,weight:.bold)
             let serif = base.fontDescriptor.withDesign(.serif) ?? base.fontDescriptor
             font = UIFontMetrics(forTextStyle:.title2).scaledFont(for:UIFont(descriptor:serif,size:base.pointSize))
         } else { font = UIFont.preferredFont(forTextStyle:.body) }
@@ -112,6 +120,7 @@ struct ReadingText: UIViewRepresentable {
 
         func textViewDidChangeSelection(_ textView: UITextView) {
             guard !clearing else { return }
+            guard parent.mode != .chatSentence && parent.mode != .chatExplanation else { return }
             let text = selection(textView.selectedRange)
             if parent.selected != text { parent.selected = text }
         }
@@ -120,12 +129,26 @@ struct ReadingText: UIViewRepresentable {
                       suggestedActions: [UIMenuElement]) -> UIMenu? {
             let text = selection(range)
             guard !text.isEmpty else { return nil }
-            // Chat has one compact Search control below the selected text.
-            // Keep the native menu for copy and a shortcut to the complete sentence.
-            if parent.mode == .chatExplanation { return UIMenu(children: suggestedActions) }
-            let whole = parent.mode == .chatSentence
-            let query = whole ? ReadingText.query(parent.text) : text
-            if whole && query == text { return UIMenu(children: suggestedActions) }
+            if parent.mode == .chatSentence || parent.mode == .chatExplanation {
+                let search = UIAction(title:parent.searchTitle,image:UIImage(systemName:"magnifyingglass")) { [weak self] _ in
+                    self?.parent.open(text)
+                }
+                let speak = UIAction(title:parent.readTitle,image:UIImage(systemName:"speaker.wave.2")) { [weak self] _ in
+                    self?.parent.speak(text)
+                }
+                var actions:[UIMenuElement] = [search,speak]
+                if parent.mode == .chatSentence,let bounds = Range(range,in:parent.text) {
+                    let token = NLTokenizer(unit:.sentence)
+                    token.string = parent.text
+                    let sentence = token.tokenRange(at:bounds.lowerBound)
+                    let whole = ReadingText.query(String(parent.text[sentence]))
+                    if whole != text && sentence.upperBound >= bounds.upperBound {
+                        actions.append(UIAction(title:parent.actionTitle) { [weak self] _ in self?.parent.open(whole) })
+                    }
+                }
+                return UIMenu(children:actions + suggestedActions)
+            }
+            let query = text
             let action = UIAction(title: parent.actionTitle, image: UIImage(systemName: "character.book.closed")) { [weak self] _ in
                 self?.parent.open(query)
             }
@@ -159,10 +182,12 @@ struct LookupText: View {
     var body: some View {
         VStack(alignment:.leading,spacing:6) {
             ReadingText(text:text,language:language,mode:mode,
-                        actionTitle:library.ui.t(mode == .chatSentence ? "查整句" : "查词"),open:lookup,
+                        actionTitle:library.ui.t(mode == .chatSentence ? "查整句" : "查词"),
+                        searchTitle:library.ui.t("查词"),readTitle:library.ui.t("朗读"),
+                        speak:{ library.pronounce($0,ReadingText.selectionLanguage($0,default:language)) },open:lookup,
                         selected:$selected,identifier:identifier,heading:heading,reset:reset)
                 .fixedSize(horizontal:false,vertical:true)
-            if !selected.isEmpty {
+            if !selected.isEmpty && mode != .chatSentence && mode != .chatExplanation {
                 HStack(spacing:3) {
                     Button { lookup(selected) } label: {
                         Label(library.ui.t("查词") + " · " + selected, systemImage: "magnifyingglass")

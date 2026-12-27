@@ -178,6 +178,11 @@ struct SearchHome: View {
                     }
                 }.padding(.horizontal, 20).padding(.bottom, 22)
             }
+            .scrollBounceBehavior(.always, axes:.vertical)
+            .refreshable {
+                guard selected, path.isEmpty, !history, lesson == nil else { return }
+                typing = true
+            }
             .task(id:selected) {
                 typing = false
                 guard selected, library.focusSearch, path.isEmpty, !history, lesson == nil else { return }
@@ -322,19 +327,58 @@ struct Settings: View {
                     Toggle(ui.t("Google 网页"),isOn:$library.webResults)
                 }
                 Section {
-                    ForEach(library.order) { lang in
-                        Toggle(isOn:Binding(get:{ !library.hiddenResultLanguages.contains(lang) },set:{ show in
-                            if show { library.hiddenResultLanguages.remove(lang) }
-                            else { library.hiddenResultLanguages.insert(lang) }
-                        })) {
-                            HStack {
-                                Badge(lang:lang)
-                                Text(lang.native).foregroundStyle(library.hiddenResultLanguages.contains(lang) ? Color.soft : Color.ink)
+                    let enabled = library.order.filter { !library.hiddenResultLanguages.contains($0) }
+                    let disabled = library.order.filter { library.hiddenResultLanguages.contains($0) }
+                    ForEach(enabled + disabled) { lang in
+                        HStack(spacing:10) {
+                            if let index = enabled.firstIndex(of:lang) {
+                                Menu {
+                                    ForEach(enabled.indices,id:\.self) { rank in
+                                        Button {
+                                            var updated = enabled
+                                            updated.remove(at:index)
+                                            updated.insert(lang,at:rank)
+                                            library.order = updated + disabled
+                                        } label: {
+                                            if rank == index { Label(String(rank+1),systemImage:"checkmark") }
+                                            else { Text(String(rank+1)) }
+                                        }
+                                    }
+                                } label: {
+                                    HStack(spacing:4) {
+                                        Text(String(index+1)).monospacedDigit()
+                                        Image(systemName:"chevron.up.chevron.down").font(.caption2)
+                                    }.font(.subheadline.bold()).foregroundStyle(Color.cobalt)
+                                        .frame(width:44,height:40).background(Color.cobalt.opacity(0.08),in:Capsule())
+                                }.buttonStyle(.borderless).accessibilityLabel(String(index+1)).accessibilityIdentifier("rank-"+lang.rawValue)
+                            } else {
+                                Image(systemName:"minus").foregroundStyle(Color.soft).frame(width:44)
                             }
-                        }.moveDisabled(library.hiddenResultLanguages.contains(lang))
-                    }.onMove { from,to in library.order.move(fromOffsets:from,toOffset:to) }
+                            let visible = enabled.contains(lang)
+                            Button {
+                                if visible {
+                                    library.hiddenResultLanguages.insert(lang)
+                                } else {
+                                    library.order = enabled + [lang] + disabled.filter { $0 != lang }
+                                    library.hiddenResultLanguages.remove(lang)
+                                }
+                            } label: {
+                                HStack {
+                                    Text(lang.native).foregroundStyle(visible ? Color.ink : Color.soft)
+                                    Spacer()
+                                    Capsule().fill(visible ? Color.cobalt : Color.secondary.opacity(0.25))
+                                        .frame(width:50,height:29)
+                                        .overlay(alignment:visible ? .trailing : .leading) {
+                                            Circle().fill(.white).padding(3)
+                                        }
+                                }.frame(minHeight:44).contentShape(Rectangle())
+                            }.buttonStyle(.plain)
+                                .accessibilityAddTraits(visible ? .isSelected : [])
+                                .accessibilityIdentifier("visible-"+lang.rawValue)
+                        }
+                    }
                 } header: { Text(ui.t("语言优先级")) }
-                footer: { Text(ui.t("拖动调整顺序。查词会跳过输入语言和已隐藏的语言。")) }
+                footer: { Text(ui.t("点数字调整译文顺序。关闭的语言仍可用来搜索。")) }
                 Section {
                     languageMenu("原句语言", "sun.max.fill", id: "daily-language", value: library.dailyLanguage) {
                         if let choice = $0 { library.dailyLanguage = choice }
@@ -429,7 +473,7 @@ struct Settings: View {
             }.navigationTitle(ui.t("设置")).navigationBarTitleDisplayMode(.inline)
                 .listSectionSpacing(15).scrollContentBackground(.hidden).background(Color.paper)
 
-                .environment(\.editMode, .constant(.active))
+
                 .onChange(of: phase) { if phase == .active { issue = Tutor.issue } }
         }
         .sheet(item: $keyProvider) { ChatConfiguration(provider: $0) }

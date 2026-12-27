@@ -116,7 +116,7 @@ struct ChatAPI {
             messages[0]["content"] = plan.instructions + """
 
             Return JSON with four string fields. \(main) \(help)
-            In \(plan.focus.language.native), add a short reusable topic in topic and one factual study sentence in summary. Omit personal details in both.
+            For topic choose one subject ID from \(PracticePlan.topicIDs). Write summary as one factual study sentence in \(plan.focus.language.native). Omit personal details in both.
             """
         }
         let schema: [String:Any] = [
@@ -135,7 +135,7 @@ struct ChatAPI {
             Use plain text without Markdown, headings or language labels. Verify verb lemmas, tenses and subjects before answering. Preserve the intended meaning of the learner's sentence. Use separate paragraphs for examples.
             Output protocol: the separators must be literal, on their own lines. Do not replace them with a title.
             \(help)
-            At the very end add one line ---INDEX--- followed by a short reusable topic and a one-sentence study summary in \(plan.focus.language.native), separated by |. Never include personal details in the index.
+            At the very end add one line ---INDEX--- followed by one subject ID from \(PracticePlan.topicIDs) and a one-sentence study summary in \(plan.focus.language.native), separated by |. Never include personal details in the index.
             """
             body["messages"] = messages
             body["response_format"] = nil

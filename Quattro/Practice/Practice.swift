@@ -121,6 +121,7 @@ struct PracticePlan {
     var customInstructions: String = ""
     var effort: ChatEffort = .thinking
     var detail: ChatDetail = .adaptive
+    static let topicIDs = "food, travel, sport, arts, health, work, money, pronunciation, grammar, people, feelings, life, phrases, learning, tech, nature, language"
     var expandedContext = false
     var verbGuide: String = ""
 

@@ -63,34 +63,20 @@ final class QuattroUITests: XCTestCase {
         let word = answer.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 67, dy: 10))
         XCTAssertTrue(answer.wait(for: \.isHittable, toEqual: true, timeout: 12))
         word.press(forDuration: 1.0)
-        XCTAssertTrue(app.buttons["lookup-selection"].waitForExistence(timeout: 12))
+        let speak = app.descendants(matching:.any).matching(NSPredicate(format:"label == %@", "朗读")).firstMatch
+        XCTAssertTrue(speak.waitForExistence(timeout:12))
         capture("ChatSelection")
         XCTAssertFalse(app.buttons["save-selection"].exists)
-        XCTAssertFalse(app.buttons["收藏"].exists)
-        app.buttons["clear-selection"].tap()
-        XCTAssertTrue(app.buttons["lookup-selection"].waitForNonExistence(timeout: 5))
+        let search = app.descendants(matching:.any).matching(NSPredicate(format:"label == %@ AND identifier != %@", "查词","magnifyingglass")).firstMatch
+        XCTAssertTrue(search.wait(for:\.isHittable,toEqual:true,timeout:10))
+        search.tap()
         let close = app.buttons["return-chat"]
-        XCTAssertTrue(answer.wait(for: \.isHittable, toEqual: true, timeout: 10))
-        word.tap()
-        if !close.waitForExistence(timeout: 8), answer.isHittable, !app.buttons["lookup-selection"].exists { word.tap() }
         XCTAssertTrue(app.buttons["ask-word"].waitForExistence(timeout: 12))
         XCTAssertTrue(close.wait(for: \.isHittable, toEqual: true, timeout: 5))
         close.tap()
         if !close.waitForNonExistence(timeout: 3), close.isHittable { close.tap() }
         XCTAssertTrue(close.waitForNonExistence(timeout: 5))
         capture("BackToChat")
-        XCTAssertTrue(answer.wait(for: \.isHittable, toEqual: true, timeout: 12))
-        word.press(forDuration: 1.0)
-        let search = app.buttons["lookup-selection"]
-        XCTAssertTrue(search.wait(for: \.isHittable, toEqual: true, timeout: 12))
-        XCTAssertTrue(search.label.contains("tiempo"))
-        search.tap()
-        XCTAssertTrue(close.waitForExistence(timeout: 12))
-        XCTAssertTrue(app.buttons["加入词迹"].exists)
-        XCTAssertFalse(app.staticTexts["chat-saved-note"].exists)
-        close.tap()
-        if !close.waitForNonExistence(timeout: 3), close.isHittable { close.tap() }
-        XCTAssertTrue(close.waitForNonExistence(timeout: 6))
         XCTAssertTrue(answer.wait(for: \.isHittable, toEqual: true, timeout: 12))
         word.press(forDuration: 1.0)
         let whole = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "查整句")).firstMatch
@@ -173,6 +159,30 @@ final class QuattroUITests: XCTestCase {
         option.tap()
         if !option.waitForNonExistence(timeout: 3), option.isHittable { option.tap() }
         XCTAssertTrue(option.waitForNonExistence(timeout: 5))
+    }
+
+    func testPreferences28() {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting","-resetTestDefaults","-testChatAPI"]
+        app.launch()
+        tab("设置")
+        let italian = app.buttons["visible-it"].firstMatch
+        XCTAssertTrue(italian.waitForExistence(timeout:12))
+        italian.tap()
+        XCTAssertTrue(app.buttons["rank-it"].waitForNonExistence(timeout:5))
+        italian.tap()
+        let rank = app.buttons["rank-it"]
+        XCTAssertTrue(rank.waitForExistence(timeout:5))
+        rank.tap()
+        app.buttons["1"].firstMatch.tap()
+        XCTAssertTrue(rank.wait(for:\.label,toEqual:"1",timeout:6))
+        capture("LanguageRanking")
+        tab("查词")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout:6))
+        app.swipeDown()
+        _ = app.keyboards.firstMatch.waitForNonExistence(timeout:3)
+        app.swipeDown()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout:8))
     }
 
     func testChat27() {

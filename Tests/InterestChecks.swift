@@ -95,8 +95,8 @@ struct InterestChecks {
         var madrid = Calendar(identifier:.gregorian)
         madrid.timeZone = TimeZone(identifier:"Europe/Madrid")!
         let xml = """
-        <rss><channel><title>Channel</title>
-        <item><description><![CDATA[<p>A goal in the last minute changed the game.</p><p>Fans stayed to celebrate.</p><a>Continue reading…</a>]]></description><title><![CDATA[Last-minute goal in a historic derby]]></title><pubDate>Sat, 14 Mar 2026 23:30:00 GMT</pubDate><link>https://www.bbc.com/sport/football/abc</link></item>
+        <rss xmlns:media="http://search.yahoo.com/mrss/"><channel><title>Channel</title>
+        <item><media:thumbnail url="https://ichef.bbci.co.uk/photo.jpg" width="640"/><description><![CDATA[<p>A goal in the last minute changed the game.</p><p>Fans stayed to celebrate.</p><a>Continue reading…</a>]]></description><title><![CDATA[Last-minute goal in a historic derby]]></title><pubDate>Sat, 14 Mar 2026 23:30:00 GMT</pubDate><link>https://www.bbc.com/sport/football/abc</link></item>
         <item><description><![CDATA[<p>A goal in the last minute changed the game.</p><p>Fans stayed to celebrate.</p><a>Continue reading…</a>]]></description><title>Old headline example</title><link>https://www.bbc.com/sport/football/a</link><pubDate>Sat, 14 Mar 2026 22:30:00 GMT</pubDate></item>
         <item><description><![CDATA[<p>A goal in the last minute changed the game.</p><p>Fans stayed to celebrate.</p><a>Continue reading…</a>]]></description><title>Future headline example</title><link>https://www.bbc.com/sport/football/b</link><pubDate>Sun, 15 Mar 2026 00:11:00 GMT</pubDate></item>
         <item><description><![CDATA[<p>A goal in the last minute changed the game.</p><p>Fans stayed to celebrate.</p><a>Continue reading…</a>]]></description><title>Another sports headline</title><link>https://bbc.com.example.org/test</link><pubDate>Sun, 15 Mar 2026 00:01:00 GMT</pubDate></item>
@@ -106,6 +106,9 @@ struct InterestChecks {
         let list = feed.items(data,for:.football,at:stamp,calendar:madrid)
         precondition(list.count == 1 && list[0].title.hasPrefix("Last-minute"))
         precondition(list[0].summary == "A goal in the last minute changed the game. Fans stayed to celebrate.")
+        precondition(list[0].imageURL?.host == "ichef.bbci.co.uk")
+        let foreign = xml.replacingOccurrences(of:"ichef.bbci.co.uk",with:"bbci.co.uk.example.org")
+        precondition(feed.items(Data(foreign.utf8),for:.football,at:stamp,calendar:madrid).first?.imageURL == nil)
         let ordered = xml.replacingOccurrences(of:"00:11:00",with:"00:03:00")
         let pair = feed.items(Data(ordered.utf8),for:.football,at:stamp,calendar:madrid)
         precondition(pair.count == 2)
@@ -127,6 +130,9 @@ struct InterestChecks {
         plan.accept(story,generated:nil,token:plan.draw.token,now:now)
         let copy = DailyPlan(defaults:defaults,deck:deck,now:now)
         let news = copy.lesson(source:.es,language:.zh,order:Lang.editorial)
+        precondition(news.context.contains(story.title) && news.context.contains(story.summary!))
+        precondition(!news.studyContext(story:nil).contains(story.title))
+        print("PASS news context, publisher thumbnail and unrelated host rejection")
         precondition(news.bulletin == story && !copy.lookupNeeded(at:now))
         precondition(copy.lookupNeeded(at:now.addingTimeInterval(901)))
         precondition(copy.lesson(source:.es,language:.zh,order:Lang.editorial,now:tomorrow).bulletin == nil)

@@ -137,7 +137,11 @@ final class QuattroUITests: XCTestCase {
         let control = app.tabBars.buttons[name]
         XCTAssertTrue(control.wait(for: \.isHittable, toEqual: true, timeout: 15))
         control.tap()
-        if !control.wait(for: \.isSelected, toEqual: true, timeout: 4) { control.tap() }
+        for _ in 0..<3 {
+            if control.wait(for: \.isSelected, toEqual:true, timeout:5) { return }
+            control.coordinate(withNormalizedOffset:CGVector(dx:0.5,dy:0.45)).tap()
+        }
+        XCTAssertTrue(control.wait(for: \.isSelected,toEqual:true,timeout:6))
     }
 
     private func openModels(_ name: String = "choose-model") {
@@ -159,6 +163,47 @@ final class QuattroUITests: XCTestCase {
         option.tap()
         if !option.waitForNonExistence(timeout: 3), option.isHittable { option.tap() }
         XCTAssertTrue(option.waitForNonExistence(timeout: 5))
+    }
+
+    func testTemplateSave() {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting","-resetTestDefaults","-testChatAPI"]
+        app.launch()
+        let settings = app.buttons["聊天模板"].firstMatch
+        XCTAssertTrue(settings.wait(for:\.isHittable,toEqual:true,timeout:25))
+        settings.tap()
+        let save = app.buttons["save-template"].firstMatch
+        for _ in 0..<5 where !save.isHittable { app.swipeUp() }
+        XCTAssertTrue(save.wait(for:\.isHittable,toEqual:true,timeout:10))
+        XCTAssertTrue(save.isEnabled)
+        save.tap()
+        XCTAssertTrue(app.buttons["新模板"].firstMatch.waitForExistence(timeout:10))
+        app.terminate()
+        app.launchArguments = ["-uiTesting","-testChatAPI"]
+        app.launch()
+        XCTAssertTrue(settings.wait(for:\.isHittable,toEqual:true,timeout:25))
+        settings.tap()
+        for _ in 0..<5 where !save.isHittable { app.swipeUp() }
+        XCTAssertTrue(app.buttons["新模板"].firstMatch.waitForExistence(timeout:10))
+    }
+
+    func testStudyVisibility() {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting","-resetTestDefaults","-testChatAPI"]
+        app.launch()
+        tab("设置")
+        let spanish = app.buttons["visible-es"].firstMatch
+        XCTAssertTrue(spanish.waitForExistence(timeout:12))
+        if !spanish.isHittable { app.swipeUp() }
+        spanish.tap()
+        XCTAssertTrue(app.buttons["rank-es"].waitForNonExistence(timeout:6))
+        tab("聊天")
+        let study = app.buttons["study-language"].firstMatch
+        XCTAssertTrue(study.wait(for:\.isHittable,toEqual:true,timeout:10))
+        XCTAssertFalse(study.label.contains("Español"))
+        study.tap()
+        XCTAssertTrue(app.buttons["English"].waitForExistence(timeout:10))
+        XCTAssertFalse(app.buttons["Español"].exists)
     }
 
     func testPreferences28() {
@@ -1103,6 +1148,23 @@ extension QuattroUITests {
         XCTAssertTrue(app.staticTexts["image-results"].waitForExistence(timeout:8))
     }
 
+    func testSynonymLayout() {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting","-resetTestDefaults"]
+        app.launch()
+        tab("查词")
+        search("entender")
+        app.buttons["target-en"].firstMatch.tap()
+        let words = app.textViews.matching(identifier:"source-近义词")
+        let first = words.element(boundBy:0)
+        let second = words.element(boundBy:1)
+        for _ in 0..<4 where !first.isHittable { app.swipeUp() }
+        XCTAssertTrue(second.waitForExistence(timeout:10))
+        XCTAssertEqual(first.frame.minY,second.frame.minY,accuracy:2)
+        XCTAssertLessThan(first.frame.maxX,second.frame.minX)
+        capture("Synonyms")
+    }
+
     func testDefinitionMenu() {
         continueAfterFailure = false
         app.launchArguments = ["-uiTesting","-resetTestDefaults"]
@@ -1123,6 +1185,9 @@ extension QuattroUITests {
         XCTAssertTrue(app.buttons["clear-selection"].exists)
         XCTAssertLessThan(selection.frame.minY - definition.frame.maxY,12)
         XCTAssertEqual(definition.frame.height,height,accuracy:1)
+        app.menuItems["查词"].tap()
+        XCTAssertTrue(app.buttons["切换来源 中文"].firstMatch.waitForExistence(timeout:15))
+        XCTAssertTrue(selection.waitForNonExistence(timeout:6))
     }
 
     func testTableware() {
@@ -1181,12 +1246,27 @@ extension QuattroUITests {
 }
 
 extension QuattroUITests {
+    func testDailySource() {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting","-resetTestDefaults","-sampleNBA"]
+        app.launch()
+        tab("Search")
+        let source = app.descendants(matching:.any)["daily-source"].firstMatch
+        XCTAssertTrue(source.wait(for:\.isHittable,toEqual:true,timeout:15))
+        capture("DailySource")
+        app.buttons["open-daily"].firstMatch.tap()
+        let article = app.descendants(matching:.any)["daily-article"].firstMatch
+        XCTAssertTrue(article.waitForExistence(timeout:15))
+        capture("DailyArticle")
+    }
+
     func testBasketballBrief() {
         continueAfterFailure = false
         app.launchArguments = ["-uiTesting","-resetTestDefaults","-sampleNBA"]
         app.launch()
-        tab("查词")
+        tab("Search")
         XCTAssertTrue(app.staticTexts["daily-publisher"].waitForExistence(timeout:15))
+        XCTAssertTrue(app.descendants(matching:.any)["daily-source"].firstMatch.waitForExistence(timeout:10))
         app.buttons["open-daily"].tap()
         XCTAssertTrue(app.buttons["brief-toggle"].waitForExistence(timeout:8))
         XCTAssertFalse(app.staticTexts["brief-translation-0"].exists)

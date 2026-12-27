@@ -119,8 +119,8 @@ struct Listen: View {
         } label: {
             Image(systemName: "speaker.wave.2.fill").font(.system(size: compact ? 14 : 17))
                 .symbolEffect(.bounce, value: count)
-                .foregroundStyle(Color.cobalt).frame(width: compact ? 30 : 42, height: compact ? 30 : 42)
-                .background(Color.cobalt.opacity(0.07), in: Circle())
+                .foregroundStyle(entry.source.tint).frame(width: compact ? 30 : 42, height: compact ? 30 : 42)
+                .background(entry.source.tint.opacity(0.07), in: Circle())
                 .frame(width: 42, height: 42).contentShape(Rectangle())
         }.buttonStyle(.plain).accessibilityLabel(library.ui.t("朗读") + " " + entry.word)
     }

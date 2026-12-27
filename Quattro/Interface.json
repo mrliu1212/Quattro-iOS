@@ -2394,5 +2394,95 @@
     "This question, answer and summary will be removed from this device and excluded from future context.",
     "La domanda, la risposta e il riepilogo saranno rimossi dal dispositivo ed esclusi dal contesto futuro.",
     "La pregunta, la respuesta y el resumen se eliminarán del dispositivo y se excluirán del contexto futuro."
+  ],
+  "点数字排序。至少保留一种语言。关闭后不会出现在译文和聊天语言菜单中，仍可作为查词来源。": [
+    "Tap a number to reorder. Keep one language enabled. Hidden languages remain available as lookup sources only in the dictionary and are hidden from Chat menus.",
+    "Tocca un numero per ordinare. Mantieni attiva almeno una lingua. Le lingue nascoste restano disponibili per la ricerca, ma non per le traduzioni o i menu della chat.",
+    "Toca un número para ordenar. Mantén un idioma activo. Los ocultos se pueden buscar, pero no aparecen en traducciones ni en el menú del chat.",
+    "Zum Sortieren auf eine Zahl tippen. Eine Sprache muss aktiv bleiben. Ausgeblendete Sprachen bleiben als Suchsprache verfügbar, entfallen aber in Übersetzungen und Chatmenüs."
+  ],
+  "上下文预算": [
+    "Context budget",
+    "Contesto",
+    "Contexto",
+    "Kontextbudget"
+  ],
+  "输出上限": [
+    "Output limit",
+    "Limite di risposta",
+    "Límite de salida",
+    "Ausgabelimit"
+  ],
+  "历史长度": [
+    "History length",
+    "Cronologia",
+    "Historial",
+    "Verlaufslänge"
+  ],
+  "字符": [
+    "characters",
+    "caratteri",
+    "caracteres",
+    "Zeichen"
+  ],
+  "上下文按估算值选取历史。输出上限包含模型使用的推理量。": [
+    "History uses estimated tokens. Reasoning counts toward the output limit.",
+    "Il contesto usa una stima dei token. Il ragionamento rientra nel limite di risposta.",
+    "El historial usa una estimación de tokens. El razonamiento cuenta para el límite de salida.",
+    "Der Verlauf nutzt geschätzte Tokenzahlen. Denkschritte zählen zum Ausgabelimit."
+  ],
+  "仅作用于主聊天。本机空间不足时会缩短历史重试。": [
+    "Main Chat only. On-device retries use less history if needed.",
+    "Solo chat principale. Se necessario, il dispositivo riprova con meno cronologia.",
+    "Solo chat principal. El dispositivo volverá a intentarlo con menos historial si hace falta.",
+    "Nur im Hauptchat. Bei Bedarf wird der Verlauf auf dem Gerät für einen neuen Versuch gekürzt."
+  ],
+  "云端模型": [
+    "Cloud models",
+    "Modelli cloud",
+    "Modelos en la nube",
+    "Cloud-Modelle"
+  ],
+  "模板名称（可选）": [
+    "Template name (optional)",
+    "Nome del modello (facoltativo)",
+    "Nombre de plantilla (opcional)",
+    "Vorlagenname (optional)"
+  ],
+  "请填写 1 到 2000 个字符的模板指令。": [
+    "Enter 1–2,000 characters of instructions.",
+    "Inserisci da 1 a 2000 caratteri di istruzioni.",
+    "Escribe instrucciones de entre 1 y 2000 caracteres.",
+    "Gib Anweisungen mit 1–2000 Zeichen ein."
+  ],
+  "新模板": [
+    "New template",
+    "Nuovo modello",
+    "Nueva plantilla",
+    "Neue Vorlage"
+  ],
+  "已保存并启用": [
+    "Saved and active",
+    "Salvato e attivo",
+    "Guardada y activa",
+    "Gespeichert und aktiv"
+  ],
+  "点「另存并使用」即可创建模板。留空名称会自动命名。": [
+    "Tap “Save as new and use” to create a template. Leave the name blank for an automatic name.",
+    "Salva un nuovo modello. Se lasci il nome vuoto, verrà assegnato automaticamente.",
+    "Guarda una plantilla nueva. Si dejas el nombre en blanco, se asignará uno automáticamente.",
+    "Speichere eine neue Vorlage. Ein leerer Name wird automatisch ergänzt."
+  ],
+  "原文": [
+    "Source",
+    "Fonte",
+    "Fuente",
+    "Quelle"
+  ],
+  "来源 · Lingora 离线练习": [
+    "Source · Lingora offline practice",
+    "Fonte · Esercizi offline di Lingora",
+    "Fuente · Práctica sin conexión de Lingora",
+    "Quelle · Lingora Offline-Übungen"
   ]
 }

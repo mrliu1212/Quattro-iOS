@@ -106,6 +106,8 @@ struct PracticeChecks {
         precondition(discussion.prompt.contains("Quisiera pedir cita con el dentista.") && !discussion.prompt.contains("the dentist."))
         let sourceFocus = PracticeFocus(entry:decir,language:.zh,quote:example,dialogue:true,study:.es,equivalent:"错误原形")
         precondition(sourceFocus.term == "decir" && sourceFocus.selectedLine == example.sentence)
+        let reference = PracticePlan(focus:aligned,context:"current card material",history:[],question:"Can you explain?")
+        precondition(reference.prompt.contains("current card material") && reference.request(compact:true).contains("current card material"))
         let selected = PracticePlan(focus:sourceFocus,context:"",history:[],question:"请用中文回答")
         precondition(!selected.prompt.contains(example.translation))
         precondition(!selected.valid(Example(sentence:"要跟她说什么？",translation:"")))

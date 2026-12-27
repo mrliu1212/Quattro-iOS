@@ -144,9 +144,9 @@ struct ChatAPI {
         switch provider {
         case .router:
             body["provider"] = ["require_parameters": true]
-            body["max_tokens"] = plan.expandedContext ? plan.effort.output : 1200
+            body["max_tokens"] = plan.expandedContext ? plan.outputLimit : 1200
         case .groq:
-            body["max_completion_tokens"] = plan.expandedContext ? plan.effort.output : 1500
+            body["max_completion_tokens"] = plan.expandedContext ? plan.outputLimit : 1500
             body["reasoning_effort"] = plan.expandedContext ? plan.effort.level : (model == .qwen ? "none" : "low")
             body["include_reasoning"] = false
         }

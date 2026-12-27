@@ -13,12 +13,42 @@ final class ChatSettings {
     var effort: ChatEffort = .thinking {
         didSet { defaults.set(effort.rawValue, forKey:"chat-effort") }
     }
+    var cloudContext = 0 { didSet { defaults.set(cloudContext,forKey:"main-cloud-context") } }
+    var cloudOutput = 0 { didSet { defaults.set(cloudOutput,forKey:"main-cloud-output") } }
+    var deviceHistory = 0 { didSet { defaults.set(deviceHistory,forKey:"main-device-history") } }
+    var deviceOutput = 0 { didSet { defaults.set(deviceOutput,forKey:"main-device-output") } }
     var detail: ChatDetail = .adaptive {
         didSet { defaults.set(detail.rawValue, forKey:"chat-detail") }
     }
     var explanation: Lang? {
         didSet { defaults.set(explanation?.rawValue, forKey:"chat-explanation") }
     }
+    var activePromptID: UUID? {
+        didSet { defaults.set(activePromptID?.uuidString,forKey:"chat-active-prompt-id") }
+    }
+
+    func use(_ prompt:SavedPrompt) {
+        activePromptID = prompt.id
+        customInstructions = prompt.text
+        template = .custom
+    }
+
+    func createPrompt(name:String, text:String, fallback:String) -> SavedPrompt? {
+        let body = text.trimmingCharacters(in:.whitespacesAndNewlines)
+        guard !body.isEmpty, body.count <= 2000 else { return nil }
+        let base = name.cleaned.isEmpty ? fallback : name.cleaned
+        var title = base
+        var suffix = 2
+        while prompts.contains(where:{ $0.name == title }) {
+            title = "\(base) \(suffix)"
+            suffix += 1
+        }
+        let item = SavedPrompt(name:title,text:body)
+        prompts.append(item)
+        use(item)
+        return item
+    }
+
     var prompts: [SavedPrompt] = [] {
         didSet { defaults.set(try? JSONEncoder().encode(prompts), forKey:"chat-prompts") }
     }
@@ -36,11 +66,17 @@ final class ChatSettings {
         self.defaults = defaults
         self.testing = testing
         effort = defaults.string(forKey:"chat-effort").flatMap(ChatEffort.init(rawValue:)) ?? .thinking
+        cloudContext = defaults.integer(forKey:"main-cloud-context")
+        cloudOutput = defaults.integer(forKey:"main-cloud-output")
+        deviceHistory = defaults.integer(forKey:"main-device-history")
+        deviceOutput = defaults.integer(forKey:"main-device-output")
         detail = defaults.string(forKey:"chat-detail").flatMap(ChatDetail.init(rawValue:)) ?? .adaptive
         explanation = defaults.string(forKey:"chat-explanation").flatMap(Lang.init)
         prompts = defaults.data(forKey:"chat-prompts").flatMap { try? JSONDecoder().decode([SavedPrompt].self, from:$0) } ?? []
         template = defaults.string(forKey: "chat-template").flatMap(ChatTemplate.init(rawValue:)) ?? .bilingual
         customInstructions = defaults.string(forKey: "chat-template-instructions") ?? ""
+        activePromptID = defaults.string(forKey:"chat-active-prompt-id").flatMap(UUID.init(uuidString:))
+            ?? prompts.first(where:{ $0.text == customInstructions })?.id
         for provider in ChatProvider.allCases {
             #if DEBUG && targetEnvironment(simulator)
             if testing, ProcessInfo.processInfo.arguments.contains("-resetTestDefaults") {

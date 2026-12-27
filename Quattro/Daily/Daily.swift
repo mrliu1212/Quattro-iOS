@@ -1,5 +1,15 @@
 import SwiftUI
 
+struct StoryBackground: View {
+    let story: Lesson.Bulletin?
+    var body: some View {
+        AsyncImage(url:story?.imageURL) { phase in
+            (phase.image ?? Image("Coast")).resizable().scaledToFill()
+        }
+        .accessibilityHidden(true)
+    }
+}
+
 struct DailyCard: View {
     @Environment(Library.self) private var library
     @Environment(\.scenePhase) private var phase
@@ -65,6 +75,12 @@ struct DailyCard: View {
                 .fixedSize(horizontal:false,vertical:true).padding(.top,7).padding(.trailing,18)
             HStack(spacing:12) {
                 Listen(entry:item.entry)
+                if let story = item.bulletin {
+                    Link(destination:story.url) {
+                        Label(ui.t("原文"),systemImage:"newspaper")
+                            .font(.subheadline.bold()).frame(minHeight:44)
+                    }.accessibilityIdentifier("daily-source")
+                }
                 Button { open(item) } label: {
                     HStack(spacing:5) {
                         Text(ui.t("查看拆解"))
@@ -75,14 +91,14 @@ struct DailyCard: View {
                 Bookmark(entry:bookmark,sense:Sense(id:"",gloss:"",terms:item.terms.mapValues { [$0] })) {
                     library.keepTranslations(item)
                 }
-            }.padding(.top,12)
+            }.lineLimit(1).minimumScaleFactor(0.78).padding(.top,12)
         }.padding(.leading,19).padding(.trailing,11).padding(.top,6).padding(.bottom,24)
             .frame(maxWidth:.infinity,alignment:.leading)
             .background {
                 GeometryReader { proxy in
                     let cream = Color(red:1,green:0.97,blue:0.89)
                     ZStack {
-                        Image("Coast").resizable().scaledToFill()
+                        StoryBackground(story:item.bulletin)
                             .frame(width:proxy.size.width,height:proxy.size.height,alignment:.bottomTrailing).clipped()
                         LinearGradient(colors:[cream.opacity(0.9),cream.opacity(0.93),cream.opacity(0.04)],
                                        startPoint:.init(x:0.24,y:0.3),endPoint:.init(x:0.98,y:0.98))

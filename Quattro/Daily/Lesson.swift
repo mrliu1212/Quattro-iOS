@@ -8,6 +8,7 @@ struct Lesson: Identifiable {
         let url: URL
         let published: Date
         var summary: String? = nil
+        var imageURL: URL? = nil
         var originalLanguage: Lang { publisher == "El País" ? .es : .en }
         func current(at now: Date, calendar: Calendar = .current) -> Bool {
             published <= now && calendar.isDate(published, inSameDayAs:now)
@@ -50,14 +51,22 @@ struct Lesson: Identifiable {
     let words: [String]
     var id: String { entry.id + language.rawValue }
     var line: String { entry.word }
-    var context: String {
-        """
+    var context: String { studyContext(story:bulletin) }
+    func studyContext(story:Bulletin?) -> String {
+        var lines = """
         Original (\(entry.source.native)): \(line)
         Meaning: \(meaning)
+        """
+        if let story {
+            lines += "\nSource: \(story.publisher) · \(story.published.ISO8601Format())\nHeadline: \(story.title)"
+            if let summary = story.summary { lines += "\nNews brief: \(summary)" }
+        }
+        lines += "\n" + """
         Usage: \(note)
         Example: \(example.word)
         Translation: \(translatedExample)
         """
+        return lines
     }
 
     init(index: Int, source: Lang, language: Lang, order: [Lang]) {

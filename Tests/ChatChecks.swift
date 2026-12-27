@@ -32,6 +32,25 @@ struct ChatChecks {
         precondition(payload["max_completion_tokens"] as? Int == 8192)
         precondition(ChatEffort.auto.resolved(plan.question,template:.bilingual) == .instant)
         precondition(ChatEffort.auto.resolved("详细分析",template:.free) == .deep)
+        var tuned = deep
+        tuned.cloudOutput = 2048
+        tuned.cloudContext = 2048
+        for model in [ChatModel.oss120, .router] {
+            let req = try ChatAPI.request(for:tuned, model:model,key:model == .router ? "sk-or-ignored-test-key" : "gsk_ignored-test-key")
+            let body = try JSONSerialization.jsonObject(with:req.httpBody!) as! [String:Any]
+            precondition(body[model == .router ? "max_tokens" : "max_completion_tokens"] as? Int == 2048)
+        }
+        let large = DialogueTurn(question:"describe",answer:String(repeating:"hello ",count:1200))
+        var bounds = PracticePlan(focus:focus,context:"",history:[large],question:"continue",effort:.deep,expandedContext:true)
+        precondition(bounds.transcript().count == 1)
+        bounds.cloudContext = 2048
+        precondition(bounds.transcript().isEmpty)
+        bounds.expandedContext = false
+        bounds.deviceHistory = 500
+        bounds.deviceOutput = 128
+        let localPair = bounds.transcript().first!
+        precondition(localPair.0.count + localPair.1.count + 12 <= 500 && bounds.localTokens(480) == 128)
+        print("PASS custom cloud context, both provider output limits and on-device history and output")
         let result = ChatAPI.splitReply("¿Qué tiempo hace?\n---HELP---\n天气怎么样？\n---INDEX---\n天气|询问天气")
         precondition(result.1 == "天气" && result.2 == "询问天气" && result.0.translation == "天气怎么样？")
         precondition(PracticePlan(focus: focus, context: "", history: history, question: "请用中文解释这个表达").explicitTarget == nil)

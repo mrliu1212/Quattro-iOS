@@ -7,6 +7,9 @@ struct LookupChecks {
         precondition(dictionary.label("appointment", language:.en,part:"名词")?.contains("/") == true)
         precondition(dictionary.label("libro", language:.it,part:"名词")?.contains("libri") == true)
         precondition(dictionary.label("casa", language:.es,part:"名词")?.contains("casas") == true)
+        for lang in Lang.allCases {
+            precondition(dictionary.lookup("sale",from:lang).entry.source == lang)
+        }
         let beef = dictionary.lookup("牛肉")
         precondition(beef.entry.source == .zh && beef.senses.count == 1)
         let meat = beef.senses[0]

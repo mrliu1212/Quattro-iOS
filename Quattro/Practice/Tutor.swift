@@ -322,7 +322,7 @@ enum Tutor {
             do {
                 if plan.flexible {
                     let result = try await model.respond(to: plan.request(compact: compact),
-                        options: .init(sampling: .random(top: 12), temperature: 0.45, maximumResponseTokens: 480))
+                        options: .init(sampling: .random(top: 12), temperature: 0.45, maximumResponseTokens: plan.localTokens(480)))
                     let pair = Example(sentence: PracticePlan.cleanReply(result.content), translation: "")
                     if plan.valid(pair) { return pair }
                     continue
@@ -332,7 +332,7 @@ enum Tutor {
                     let retry = compact ? "\nCorrect the languages: studyReply must be \(language.native). explanation must be \(support)." : ""
                     let response = try await model.respond(to: plan.request(compact: compact) + retry, generating: GuidedReply.self,
                         options: .init(sampling: .random(top: 10), temperature: 0.4,
-                                       maximumResponseTokens: plan.focus.dialogue ? 170 : 380)).content
+                                       maximumResponseTokens: plan.localTokens(plan.focus.dialogue ? 170 : 380))).content
                     try Task.checkCancellation()
                     let main = PracticePlan.cleanReply(response.studyReply)
                     var help = PracticePlan.cleanReply(response.explanation)
@@ -355,7 +355,7 @@ enum Tutor {
                         if plan.valid(pair) { return pair }
                     } else {
                         let result = try await model.respond(to: plan.request(compact: compact) + correction,
-                            options: .init(sampling: .random(top: 12), temperature: 0.45, maximumResponseTokens: 360))
+                            options: .init(sampling: .random(top: 12), temperature: 0.45, maximumResponseTokens: plan.localTokens(360)))
                         let reply = PracticePlan.cleanReply(result.content)
                         try Task.checkCancellation()
                         if PracticePlan.acceptsAnswer(reply, as: language) {
@@ -381,7 +381,7 @@ enum Tutor {
                     if plan.valid(pair) { return pair }
                     continue
                 }
-                let stream = model.streamResponse(to: plan.prompt, options: .init(sampling: .greedy, maximumResponseTokens: 550))
+                let stream = model.streamResponse(to: plan.prompt, options: .init(sampling: .greedy, maximumResponseTokens: plan.localTokens(550)))
                 for try await chunk in stream {
                     try Task.checkCancellation()
                     if !chunk.content.isEmpty { received = true; await update(chunk.content) }

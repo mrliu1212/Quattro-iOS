@@ -6,6 +6,7 @@ struct ShortRead: View {
     let story: Lesson.Bulletin?
     @Binding var expanded: Bool
     let choose: (Lang) -> Void
+    let materialReady: (ReadingMaterial) -> Void
     let discuss: (Example) -> Void
     @State private var article: ReadingMaterial?
     @State private var lookup: Entry?
@@ -22,6 +23,10 @@ struct ShortRead: View {
         VStack(alignment:.leading,spacing:15) {
             opener
             if story != nil || page != nil { brief(page) }
+            if story == nil {
+                Label(ui.t("来源 · Lingora 离线练习"),systemImage:"book.closed")
+                    .font(.caption).foregroundStyle(Color.soft)
+            }
             let vocabulary = examples(page,patterns:false)
             if !vocabulary.isEmpty {
                 group("重点词汇",rows:vocabulary,patterns:false)
@@ -35,8 +40,9 @@ struct ShortRead: View {
             guard let material = await ReadingMaterial.brief(story,study:study,help:help,library:library),
                   !Task.isCancelled else { return }
             article = material
+            materialReady(material)
             let notes = await material.annotated(for:lesson,library:library)
-            if !Task.isCancelled { article = notes }
+            if !Task.isCancelled { article = notes; materialReady(notes) }
         }
         .sheet(item:$lookup) { item in
             NavigationStack {
@@ -75,7 +81,7 @@ struct ShortRead: View {
         }.padding(.horizontal,16).padding(.top,4).padding(.bottom,15)
             .background {
                 GeometryReader { proxy in
-                    Image("Coast").resizable().scaledToFill()
+                    StoryBackground(story:story)
                         .frame(width:proxy.size.width,height:proxy.size.height,alignment:.bottomTrailing).clipped()
                         .overlay(LinearGradient(colors:[Color(red:1,green:0.94,blue:0.79),Color(red:1,green:0.94,blue:0.79).opacity(0.94),Color.white.opacity(0.50)],
                                                 startPoint:.leading,endPoint:.trailing))
@@ -96,7 +102,7 @@ struct ShortRead: View {
                 Link(destination:story.url) {
                     HStack(spacing:5) {
                         Image(systemName:"newspaper")
-                        Text(story.publisher)
+                        Text(ui.t("原文") + " · " + story.publisher)
                         Text("·")
                         Text(story.published.formatted(.dateTime.month(.abbreviated).day().hour().minute().locale(Locale(identifier:ui.voice))))
                         Image(systemName:"arrow.up.right")

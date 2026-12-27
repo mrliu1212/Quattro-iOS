@@ -98,6 +98,19 @@ struct NewsFeed {
         return lines.isEmpty ? nil : lines.joined(separator:" ")
     }
 
+    private func photo(_ fields:[String:String]) -> URL? {
+        let cdns = ["theguardian.com":["guim.co.uk"], "bbc.co.uk":["bbci.co.uk","bbc.com"],
+                    "elpais.com":["epimg.net"], "pitchfork.com":["pitchfork.com","condecdn.net"]]
+        let hosts = [domain] + (cdns[domain] ?? [])
+        for key in ["photo","thumb"] {
+            guard let raw = fields[key], let url = URL(string:raw),url.scheme == "https",
+                  url.port == nil,url.user == nil,url.password == nil,let host = url.host?.lowercased(),
+                  hosts.contains(where:{ host == $0 || host.hasSuffix("." + $0) }) else { continue }
+            return url
+        }
+        return nil
+    }
+
     func items(_ data: Data, for topic: Interest, at date: Date, calendar: Calendar = .current) -> [Lesson.Bulletin] {
         guard data.count <= 1_500_000, let text = String(data: data, encoding: .utf8),
               !text.contains("<!DOCTYPE"), !text.contains("<!ENTITY") else { return [] }
@@ -129,7 +142,7 @@ struct NewsFeed {
             if topic == .sport, url.path.contains("/football/") || words.contains("soccer") ||
                 (words.contains("football") && !words.contains("american")) { return nil }
             if topic == .football, url.path.contains("/american-football/") { return nil }
-            return Lesson.Bulletin(title: title, publisher: publisher, url: url, published: stamp, summary:summary)
+            return Lesson.Bulletin(title: title, publisher: publisher, url: url, published: stamp, summary:summary,imageURL:photo(fields))
         }
     }
 
@@ -161,6 +174,22 @@ private final class ChannelReader: NSObject, XMLParserDelegate {
     func parser(_ parser: XMLParser, didStartElement name: String, namespaceURI: String?, qualifiedName: String?,
                 attributes: [String:String] = [:]) {
         if name == "item" { current = [:] }
+        if current != nil, ["media:content","media:thumbnail","enclosure"].contains(name),
+           let url = attributes["url"], url.count < 4096 {
+            let type = attributes["type"] ?? ""
+            let medium = attributes["medium"] ?? ""
+            let ext = URL(string:url)?.pathExtension.lowercased() ?? ""
+            if name == "media:thumbnail" || type.hasPrefix("image/") || medium == "image" ||
+                (type.isEmpty && medium.isEmpty && ["jpg","jpeg","webp","png"].contains(ext)) {
+                let key = name == "media:thumbnail" ? "thumb" : "photo"
+                let width = Int(attributes["width"] ?? "") ?? 0
+                let previous = Int(current?[key+"Width"] ?? "") ?? -1
+                if width > previous {
+                    current?[key] = url
+                    current?[key+"Width"] = String(width)
+                }
+            }
+        }
         if current != nil, ["link","pubDate","title","description"].contains(name) { field = name }
     }
     func parser(_ parser: XMLParser, foundCharacters text: String) {

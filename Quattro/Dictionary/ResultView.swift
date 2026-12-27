@@ -1,27 +1,50 @@
 import SwiftUI
 import Translation
 
+// Own the SQLite handles on a dedicated actor, separate from UI-side dictionary work.
+private actor CardLookup {
+    static let shared = CardLookup()
+    private lazy var dictionary = Lexicon()
+    func fetch(_ entry:Entry) -> Lookup { dictionary.lookup(entry.word,from:entry.source) }
+}
+
 struct ResultView: View {
     @Environment(Library.self) private var library
     let entry: Entry
     var savedSense: String? = nil
     var chatExample: Example?
     @State private var recorded: String?
+    @State private var loaded: Lookup?
     @State private var override: Lang?
     @State private var selectedEntry: Entry?
 
     var body: some View {
-        let result = library.dictionary.lookup(entry.word, from: override ?? entry.source)
+        let requested = Entry(word:entry.word,source:override ?? entry.source)
+        Group {
+            if let loaded, loaded.entry.id == requested.id {
+                card(loaded)
+            } else {
+                ProgressView().frame(maxWidth:.infinity,maxHeight:.infinity)
+            }
+        }
+        .task(id:requested.id) {
+            guard loaded?.entry.id != requested.id else { return }
+            let result = await CardLookup.shared.fetch(requested)
+            if !Task.isCancelled { loaded = result }
+        }
+        .navigationDestination(item:$selectedEntry) { ResultView(entry:$0) }
+    }
+
+    private func card(_ result:Lookup) -> some View {
         let current = result.entry
         let saved = library.favorites.first { $0.id == current.id }
         let source = current.id == entry.id ? chatExample : nil
         let example = source ?? saved?.savedSentence.map { Example(sentence: $0, translation: saved?.chatNote ?? "") }
-        SenseList(result: result, savedSense: savedSense, chatExample: example, use: { override = $0 }) {
-            if $0.id != current.id { selectedEntry = $0 }
+        return SenseList(result: result, savedSense: savedSense, chatExample: example, use: { override = $0 }) {
+            if selectedEntry == nil, $0.id != current.id { selectedEntry = $0 }
         }
             .id(current.id)
             .background(Color.paper).navigationTitle(library.ui.t("词卡")).navigationBarTitleDisplayMode(.inline)
-            .navigationDestination(item: $selectedEntry) { ResultView(entry: $0) }
             .onChange(of: current.id, initial: true) {
                 guard recorded != current.id else { return }
                 recorded = current.id
@@ -125,6 +148,7 @@ private struct SenseList: View {
                 }
             }
         }
+        .tint(active.tint)
         .onChange(of:targets) { chosen = nil }
         .task(id:"alternatives-\(active.rawValue)-\(filter ?? -1)-\(showAll)") {
             guard !targets.isEmpty, #available(iOS 26,*), Tutor.issue == nil else { return }
@@ -217,7 +241,7 @@ private struct SenseList: View {
                 }
                 if !result.alternatives.isEmpty {
                     Text(ui.t("也可能是")).foregroundStyle(Color.soft)
-                    ForEach(result.alternatives) { lang in Button(ui.t(lang.name)) { use(lang) } }
+                    ForEach(result.alternatives) { lang in Button(ui.t(lang.name)) { use(lang) }.foregroundStyle(lang.tint) }
                 }
             }.font(.subheadline.weight(.semibold)).padding(.top,-6)
             if let note = chatExample?.translation, !note.isEmpty {
@@ -246,7 +270,7 @@ private struct SenseList: View {
             if let verb = focus.id.last == "v" ? focus : senses.first(where:{ $0.verbLemma != nil }) {
                 VerbLauncher(entry:entry,sense:verb,target:active,translation:term(verb,active) ?? "")
             }
-            let study = library.dailyLanguage
+            let study = library.enabledLanguages.contains(library.dailyLanguage) ? library.dailyLanguage : (library.enabledLanguages.first ?? entry.source)
             Button { chat = Discussion(request:request(focus)) } label: {
                 HStack {
                     Image(systemName:"sparkles")
@@ -584,13 +608,13 @@ private struct WordDetail: View {
                     } else if request.word.contains(where: \.isWhitespace) {
                         LookupText(text: request.word, language: target, identifier: "translated-headword",
                                    heading: true, mode: .wordCard) { open(Entry(word: $0, source: target)) }
-                        NavigationLink(value: entry) {
+                        Button { open(entry) } label: {
                             Image(systemName: "arrow.up.right").font(.subheadline.bold()).foregroundStyle(target.tint)
                                 .frame(minWidth: 32, minHeight: 44)
                         }.accessibilityLabel(request.word)
                         Listen(entry: entry)
                     } else {
-                    NavigationLink(value: entry) {
+                    Button { open(entry) } label: {
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
                             TermTitle(request.word,size:number == nil ? 22 : 19)
                                 .multilineTextAlignment(.leading).foregroundStyle(Color.ink)
@@ -684,7 +708,7 @@ private struct WordDetail: View {
                 Text(ui.t(origin)).font(.caption.weight(.medium))
                     .foregroundStyle(origin == "端侧 AI" ? Color.sky : Color.soft)
                     .padding(.top,3).fixedSize()
-                VStack(alignment:.leading,spacing:6) {
+                WordFlow {
                     ForEach(words,id:\.self) { word in
                         LookupText(text:word,language:target,identifier:"alternative-" + word,mode:.related) {
                             open(Entry(word:$0,source:target))
@@ -696,9 +720,9 @@ private struct WordDetail: View {
     }
 
     private func related(_ label: String, _ words: [String]) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Text(ui.t(label)).font(.caption.weight(.semibold)).foregroundStyle(Color.soft).fixedSize()
-            VStack(alignment:.leading,spacing:4) {
+        HStack(alignment: .top, spacing: 10) {
+            Text(ui.t(label)).font(.caption.weight(.semibold)).foregroundStyle(Color.soft).fixedSize().padding(.top,3)
+            WordFlow {
                 ForEach(Array(words.enumerated()),id:\.offset) { _,word in
                     LookupText(text:word,language:source,identifier:"source-" + label,mode:.related) {
                         open(Entry(word:$0,source:source))
@@ -772,6 +796,41 @@ private struct WordDetail: View {
             }
         } catch {
             if !Task.isCancelled { message = Tutor.issue ?? Tutor.problem(error) ?? "原词例句不足，已保留现有内容。" }
+        }
+    }
+}
+
+// Keep each selectable word intact. Re-measure after selection so its actions fit too.
+private struct WordFlow: Layout {
+    private func rows(_ width: CGFloat, _ items: Subviews) -> [CGRect] {
+        var x: CGFloat = 0, y: CGFloat = 0, height: CGFloat = 0
+        return items.map { item in
+            let ideal = item.sizeThatFits(.unspecified)
+            let w = min(width,ceil(ideal.width))
+            let size = item.sizeThatFits(.init(width:w,height:nil))
+            if x > 0 && x + w > width {
+                x = 0
+                y += height + 6
+                height = 0
+            }
+            let rect = CGRect(x:x,y:y,width:w,height:size.height)
+            height = max(height,size.height)
+            x += w + 12
+            return rect
+        }
+    }
+
+    func sizeThatFits(proposal:ProposedViewSize,subviews:Subviews,cache:inout ()) -> CGSize {
+        let width = proposal.width ?? .infinity
+        let frames = rows(width,subviews)
+        let natural = frames.map(\.maxX).max() ?? 0
+        return CGSize(width:width.isFinite ? width : natural,height:frames.map(\.maxY).max() ?? 0)
+    }
+
+    func placeSubviews(in bounds:CGRect,proposal:ProposedViewSize,subviews:Subviews,cache:inout ()) {
+        for (item,frame) in zip(subviews,rows(bounds.width,subviews)) {
+            item.place(at:CGPoint(x:bounds.minX+frame.minX,y:bounds.minY+frame.minY),
+                       anchor:.topLeading,proposal:ProposedViewSize(frame.size))
         }
     }
 }

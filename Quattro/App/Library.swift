@@ -36,6 +36,7 @@ final class Library {
     var focusSearch: Bool {
         didSet { defaults.set(focusSearch, forKey:"focus-search") }
     }
+    var enabledLanguages: [Lang] { order.filter { !hiddenResultLanguages.contains($0) } }
     func resultLanguages(from source: Lang) -> [Lang] {
         Lang.targets(for: source, order: order).filter { !hiddenResultLanguages.contains($0) }
     }
@@ -126,6 +127,8 @@ final class Library {
         visits = [:]
         file = folder.appending(path: prefix + "local-cache.json")
         cache = (try? JSONDecoder().decode([String:String].self, from: Data(contentsOf: file))) ?? [:]
+        if hiddenResultLanguages.count == Lang.allCases.count { hiddenResultLanguages.remove(dailyLanguage) }
+        if let lang = chat.explanation, hiddenResultLanguages.contains(lang) { chat.explanation = nil }
         #if DEBUG && targetEnvironment(simulator)
         if !prefix.isEmpty, let json = ProcessInfo.processInfo.environment["QUATTRO_TEST_TRANSLATIONS"],
            let values = try? JSONDecoder().decode([String:String].self, from: Data(json.utf8)) {

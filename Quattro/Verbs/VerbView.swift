@@ -292,14 +292,14 @@ private struct VerbPage: View {
                             .frame(minHeight: 34)
                     }.buttonStyle(.plain).accessibilityIdentifier("verb-expand")
                 }
-            }.font(.caption.bold()).foregroundStyle(Lang.it.tint).padding(.trailing, 10).frame(minHeight: 34)
+            }.font(.caption.bold()).foregroundStyle(table.lang.tint).padding(.trailing, 10).frame(minHeight: 34)
             ForEach(0..<(expanded ? items.count : min(items.count, 2)), id: \.self) { i in
                 let item = items[i]
                 if i > 0 { Divider() }
                 HStack(spacing: 6) {
                     VStack(alignment: .leading, spacing: 6) {
                         if i >= builtIn && !rows.isEmpty {
-                            Text(ui.t("本机生成的例句")).font(.caption2.bold()).foregroundStyle(Lang.it.tint)
+                            Text(ui.t("本机生成的例句")).font(.caption2.bold()).foregroundStyle(table.lang.tint)
                         }
                         LookupText(text:item.sentence,language:table.lang,identifier:i == 0 ? "verb-example" : "verb-example-\(i)") {
                             wordLookup = Entry(word:$0,source:table.lang)
@@ -320,7 +320,7 @@ private struct VerbPage: View {
                     .toolbar { Button(ui.t("完成")) { wordLookup = nil } }
             }
         }.padding(.leading, 14).padding(.trailing, 6).padding(.vertical, 5)
-            .background(Lang.it.tint.opacity(0.085), in: RoundedRectangle(cornerRadius: 18))
+            .background(table.lang.tint.opacity(0.085), in: RoundedRectangle(cornerRadius: 18))
     }
 
     private var practice: Example {

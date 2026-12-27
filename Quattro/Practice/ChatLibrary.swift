@@ -6,7 +6,15 @@ struct ChatPreferences: View {
     @State private var copied = false
     @State private var draft = ""
     @State private var name = ""
+    @State private var savedName: String?
+    @FocusState private var editing: Bool
     @Environment(\.dismiss) private var dismiss
+    private func limit(_ title:String,_ selection:Binding<Int>,_ options:[Int],_ unit:String,_ fallback:Int? = nil) -> some View {
+        Picker(library.ui.t(title),selection:selection) {
+            Text(fallback.map { "Auto · \($0)" } ?? "Auto").tag(0)
+            ForEach(options,id:\.self) { value in Text("\(value) \(unit)").tag(value) }
+        }
+    }
     var body: some View {
         @Bindable var chat = library.chat
         let ui = library.ui
@@ -23,56 +31,90 @@ struct ChatPreferences: View {
                 }
                 Picker(ui.t("解释"),selection:$chat.explanation) {
                     Text(ui.t("跟随提问")).tag(nil as Lang?)
-                    ForEach(library.order) { Text($0.native).tag(Optional($0)) }
+                    ForEach(library.enabledLanguages) { Text($0.native).tag(Optional($0)) }
                 }
                 Text(ui.t("推理强度适用于 Groq。Auto 根据问题选择速度和深度。")).font(.footnote).foregroundStyle(Color.soft)
-                if chat.effort != .auto {
-                    Text("Context ≈ \(chat.effort.budget) · Output ≤ \(chat.effort.output) tokens")
-                        .font(.caption.monospacedDigit()).foregroundStyle(Color.soft)
-                }
+            }
+            Section(ui.t("云端模型")) {
+                limit("上下文预算",$chat.cloudContext,[2048,4096,8192,16384],"tokens",chat.effort == .auto ? nil : chat.effort.budget)
+                limit("输出上限",$chat.cloudOutput,[512,1024,2048,4096,8192],"tokens",chat.effort == .auto ? nil : chat.effort.output)
+                Text(ui.t("上下文按估算值选取历史。输出上限包含模型使用的推理量。")).font(.footnote).foregroundStyle(Color.soft)
+            }
+            Section(ui.t("本机 AI")) {
+                limit("历史长度",$chat.deviceHistory,[500,1000,1500,2450,3200],ui.t("字符"),2450)
+                limit("输出上限",$chat.deviceOutput,[128,256,384,512,768],"tokens")
+                Text(ui.t("仅作用于主聊天。本机空间不足时会缩短历史重试。")).font(.footnote).foregroundStyle(Color.soft)
             }
             Section(ui.t("模板指令")) {
-                TextEditor(text:$draft).frame(minHeight:135).font(.callout)
+                TextEditor(text:$draft).frame(minHeight:135).font(.callout).focused($editing)
                     .accessibilityLabel(ui.t("自定义聊天提示词"))
                 Text("{study} · " + ui.t("学习语言") + "    {help} · " + ui.t("解释")).font(.caption).foregroundStyle(Color.soft)
-                TextField(ui.t("模板名称"),text:$name)
+                TextField(ui.t("模板名称（可选）"),text:$name)
+                    .focused($editing).submitLabel(.done).accessibilityIdentifier("template-name")
+                let count = draft.trimmingCharacters(in:.whitespacesAndNewlines).count
                 HStack {
                     Button(ui.t(copied ? "已复制" : "复制提示词")) {
                         UIPasteboard.general.string = draft
                         copied = true
-                    }.disabled(draft.cleaned.isEmpty)
-                        .onChange(of:draft) { copied = false }
+                    }.buttonStyle(.borderless).disabled(count == 0)
                     Spacer()
-                    Button(ui.t("另存并使用")) {
-                        chat.prompts.append(SavedPrompt(name:name.cleaned,text:draft))
-                        chat.customInstructions = draft
-                        chat.template = .custom
+                    Text("\(count) / 2000").font(.caption.monospacedDigit())
+                        .foregroundStyle(count > 2000 ? Color.red : Color.soft)
+                }
+                if count == 0 || count > 2000 {
+                    Text(ui.t("请填写 1 到 2000 个字符的模板指令。")).font(.footnote).foregroundStyle(.red)
+                }
+                Button {
+                    editing = false
+                    if let item = chat.createPrompt(name:name,text:draft,fallback:ui.t("新模板")) {
+                        draft = item.text
+                        savedName = item.name
                         name = ""
-                    }.disabled(name.cleaned.isEmpty || draft.cleaned.isEmpty || draft.count > 2000)
-                }.buttonStyle(.borderless)
-                if draft.count > 2000 { Text("2,000 max").foregroundStyle(.red) }
+                    }
+                } label: {
+                    Label(ui.t("另存并使用"),systemImage:"plus.circle.fill")
+                        .frame(maxWidth:.infinity,minHeight:44).contentShape(Rectangle())
+                }.buttonStyle(.borderedProminent).disabled(count == 0 || count > 2000)
+                    .accessibilityIdentifier("save-template")
+                if let savedName {
+                    Label(ui.t("已保存并启用") + " · " + savedName,systemImage:"checkmark.circle.fill")
+                        .font(.footnote).foregroundStyle(Lang.it.tint).accessibilityIdentifier("template-saved")
+                }
             }
             Section(ui.t("我的模板")) {
                 if chat.prompts.isEmpty {
-                    Text(ui.t("还没有保存的模板。编辑上方提示词并填写名称，点「另存并使用」即可保存。"))
+                    Text(ui.t("点「另存并使用」即可创建模板。留空名称会自动命名。"))
                         .font(.subheadline).foregroundStyle(Color.soft)
                 }
                 ForEach(chat.prompts) { prompt in
                     Button {
-                        chat.customInstructions = prompt.text
-                        chat.template = .custom
+                        chat.use(prompt)
+                        savedName = nil
                         draft = prompt.text
                     } label: {
                         HStack {
                             Text(prompt.name)
                             Spacer()
-                            if chat.template == .custom && prompt.text == chat.customInstructions { Image(systemName:"checkmark") }
+                            if chat.template == .custom && prompt.id == chat.activePromptID { Image(systemName:"checkmark") }
                         }
                     }
-                }.onDelete { chat.prompts.remove(atOffsets:$0) }
+                }.onDelete { offsets in
+                    let removingActive = offsets.contains { chat.prompts[$0].id == chat.activePromptID }
+                    chat.prompts.remove(atOffsets:offsets)
+                    if removingActive {
+                        savedName = nil
+                        chat.activePromptID = nil
+                        chat.customInstructions = ""
+                        if chat.template == .custom { chat.template = .free }
+                    }
+                }
             }
         }
+        .scrollDismissesKeyboard(.interactively)
+        .onChange(of:draft) { copied = false; if editing { savedName = nil } }
+        .onChange(of:name) { if !name.isEmpty { savedName = nil } }
         .onChange(of:chat.template,initial:true) {
+            if chat.template != .custom { savedName = nil }
             draft = chat.template == .custom && !chat.customInstructions.isEmpty ? chat.customInstructions : chat.template.prompt
         }
         .navigationTitle(ui.t("聊天模板")).navigationBarTitleDisplayMode(.inline)

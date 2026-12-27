@@ -86,6 +86,7 @@ struct SearchHome: View {
         suggestions = WordPicks.select(language: library.dailyLanguage, dictionary: library.dictionary,
                                        visits: library.visits, history: library.history, excluding: rotate ? suggestions : [])
     }
+    private var searchTint: Color { source?.tint ?? .cobalt }
     private func search() {
         guard !query.cleaned.isEmpty else { return }
         typing = false
@@ -130,11 +131,11 @@ struct SearchHome: View {
                         Button { query.cleaned.isEmpty ? (typing = true) : search() } label: {
                             Image(systemName: "arrow.right").font(.system(size: 15, weight: .bold))
                                 .frame(width:34,height:34).foregroundStyle(.white)
-                                .glassChip(.cobalt,in:Circle(),filled:true)
+                                .glassChip(searchTint,in:Circle(),filled:true)
                                 .frame(width:44,height:44).contentShape(Rectangle())
                         }.accessibilityLabel(ui.t("查询"))
                     }.padding(.leading, 14).padding(.trailing, 1).frame(minHeight: 46)
-                        .panel(22).overlay(RoundedRectangle(cornerRadius: 22).stroke(Color.cobalt.opacity(typing ? 0.6 : 0.10)))
+                        .panel(22).overlay(RoundedRectangle(cornerRadius: 22).stroke(searchTint.opacity(typing ? 0.6 : 0.10)))
                     HStack(spacing: 4) {
                         Menu {
                             Picker(ui.t("输入语言"), selection: $source) {
@@ -147,7 +148,7 @@ struct SearchHome: View {
                                 Text(ui.t(source?.name ?? "自动识别"))
                                 Image(systemName: "chevron.down").font(.caption2.weight(.bold))
                             }.font(.subheadline.weight(.medium)).frame(minHeight: 44)
-                        }.accessibilityLabel(ui.t("输入语言") + " " + ui.t(source?.name ?? "自动识别"))
+                        }.foregroundStyle(searchTint).accessibilityLabel(ui.t("输入语言") + " " + ui.t(source?.name ?? "自动识别"))
                         Spacer()
                         Text(library.order.filter { $0 != source && !library.hiddenResultLanguages.contains($0) }.map { $0 == .zh && ui == .zh ? "中" : $0.rawValue.uppercased() }.joined(separator: "  ·  "))
                             .font(.system(size: 12, weight: .semibold)).foregroundStyle(Color.soft)
@@ -335,7 +336,7 @@ struct Settings: View {
                         .font(.footnote).foregroundStyle(Color.soft)
                 }
                 Section {
-                    let enabled = library.order.filter { !library.hiddenResultLanguages.contains($0) }
+                    let enabled = library.enabledLanguages
                     let disabled = library.order.filter { library.hiddenResultLanguages.contains($0) }
                     ForEach(enabled + disabled) { lang in
                         HStack(spacing:10) {
@@ -365,7 +366,9 @@ struct Settings: View {
                             let visible = enabled.contains(lang)
                             Button {
                                 if visible {
+                                    guard enabled.count > 1 else { return }
                                     library.hiddenResultLanguages.insert(lang)
+                                    if chat.explanation == lang { chat.explanation = nil }
                                 } else {
                                     library.order = enabled + [lang] + disabled.filter { $0 != lang }
                                     library.hiddenResultLanguages.remove(lang)
@@ -382,11 +385,12 @@ struct Settings: View {
                                 }.frame(minHeight:44).contentShape(Rectangle())
                             }.buttonStyle(.plain)
                                 .accessibilityAddTraits(visible ? .isSelected : [])
+                                .disabled(visible && enabled.count == 1)
                                 .accessibilityIdentifier("visible-"+lang.rawValue)
                         }
                     }
                 } header: { Text(ui.t("语言优先级")) }
-                footer: { Text(ui.t("点数字调整译文顺序。关闭的语言仍可用来搜索。")) }
+                footer: { Text(ui.t("点数字排序。至少保留一种语言。关闭后不会出现在译文和聊天语言菜单中，仍可作为查词来源。")) }
                 Section {
                     languageMenu("原句语言", "sun.max.fill", id: "daily-language", value: library.dailyLanguage) {
                         if let choice = $0 { library.dailyLanguage = choice }

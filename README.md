@@ -86,7 +86,7 @@ The meter counts reported token usage on this device. Remaining amounts are esti
 
 Google Images is off by default. Enabling it sends the lookup term to Google when a word card loads. WebKit displays up to five available thumbnails. Swipe again at the end or tap the heading to open the full results. The separate Google Web button only opens a page on tap.
 
-Fresh news requires a network connection. When enabled, the app requests public RSS feeds for the selected interest and filters by the local day. Disable news in settings for offline exercises. Lingora has no hosted AI backend, advertising SDK or app account. [Architecture, storage and testing](Docs/Development.md)
+Fresh news requires a network connection. When enabled, the app requests public RSS feeds for the selected interest, filters by the local day and can load a story image from the publisher or its image CDN. Tap Source to open the original article. Disable news in settings for offline exercises. Lingora has no hosted AI backend, advertising SDK or app account. [Architecture, storage and testing](Docs/Development.md)
 
 ## Code and data
 

@@ -26,7 +26,15 @@ struct Conversation: View {
     let sense: Sense?
     @State private var quotedLanguage: Lang?
     @State private var selectedStudy: Lang?
-    private var study: Lang { selectedStudy ?? library.dailyLanguage }
+    private var studyOptions: [Lang] {
+        library.enabledLanguages.filter { lesson == nil || lesson?.phrases[$0] != nil }
+    }
+    private var study: Lang {
+        let options = studyOptions
+        if let selectedStudy, options.contains(selectedStudy) { return selectedStudy }
+        if options.contains(library.dailyLanguage) { return library.dailyLanguage }
+        return options.first ?? lesson?.entry.source ?? library.dailyLanguage
+    }
     private var promptLanguage: Lang { pageLanguage(for: study) }
     private func pageLanguage(for selected: Lang) -> Lang {
         if freeChat { return ui }
@@ -64,6 +72,7 @@ struct Conversation: View {
     @State private var passages: [UUID:[PracticePassage]] = [:]
     @State private var selectedTranslation: Lang?
     @State private var expandedBrief = false
+    @State private var displayedArticle: (String,ReadingMaterial)?
     private func readerLanguage(for chosen: Lang) -> Lang {
         let preferred = selectedTranslation ?? lesson?.translationLanguage ?? language
         if preferred != chosen { return preferred }
@@ -123,7 +132,10 @@ struct Conversation: View {
 
     var body: some View {
         let effort = library.chat.effort.resolved(turns.last?.question ?? "",template:library.chat.template)
-        let folded = PracticePlan.foldedIDs(turns, budget:freeChat ? effort.budget : 2450)
+        let local = !freeChat || library.chat.resolved(choice).provider == nil
+        let chars = freeChat && library.chat.deviceHistory > 0 ? library.chat.deviceHistory : 2450
+        let tokens = library.chat.cloudContext > 0 ? library.chat.cloudContext : effort.budget
+        let folded = PracticePlan.foldedIDs(turns, budget:local ? chars : tokens, characters:local)
         NavigationStack {
             ScrollViewReader { proxy in
                 List {
@@ -370,7 +382,9 @@ struct Conversation: View {
     private func breakdown(_ lesson: Lesson) -> some View {
         TimelineView(.everyMinute) { _ in
             let story = lesson.bulletin.flatMap { $0.current(at:Date()) && library.dailyPlan.news ? $0 : nil }
-            ShortRead(lesson:lesson,story:story,expanded:$expandedBrief,choose:changeTranslation) { example in
+            ShortRead(lesson:lesson,story:story,expanded:$expandedBrief,choose:changeTranslation,materialReady:{ page in
+                displayedArticle = (lesson.id + (story?.url.absoluteString ?? ""),page)
+            }) { example in
                 discuss(example,from:lesson.entry.source)
             }.id(lesson.id + (story?.url.absoluteString ?? "offline"))
         }
@@ -422,7 +436,7 @@ struct Conversation: View {
     private var studyMenu: some View {
         Menu {
             Picker(ui.t("学习语言"), selection: Binding(get: { study }, set: changeStudy)) {
-                ForEach(library.order.filter { lesson == nil || lesson?.phrases[$0] != nil }) { lang in Text(lang.native).tag(lang) }
+                ForEach(studyOptions) { lang in Text(lang.native).tag(lang) }
             }
         } label: {
             HStack(spacing: 7) {
@@ -439,7 +453,8 @@ struct Conversation: View {
         .accessibilityLabel(ui.t("学习语言") + " " + study.native)
         .accessibilityHint(ui.t("学习语言跟随每日一句。本次可以临时切换。"))
         .accessibilityIdentifier("study-language")
-        .disabled(running != nil)
+        .disabled(running != nil || studyOptions.isEmpty)
+        .onChange(of:studyOptions) { if let selectedStudy, !studyOptions.contains(selectedStudy) { self.selectedStudy = nil } }
     }
 
     private enum Starter: CaseIterable { case explain, example, dialogue, rephrase, quiz }
@@ -673,7 +688,7 @@ struct Conversation: View {
                     }
                     if let pair = turn.spoken, let focus = turn.focus {
                         if freeChat {
-                            ChatReply(pair: pair, focus: focus, replyLanguage: turn.replyLanguage) { lookup = ChatLookup(entry: $0, example: $1) }
+                            ChatReply(pair: pair, focus: focus, replyLanguage: turn.replyLanguage, question:turn.question) { lookup = ChatLookup(entry: $0, example: $1) }
                         } else {
                             guidedAnswer(pair, focus: focus)
                         }
@@ -796,6 +811,31 @@ struct Conversation: View {
         return nil
     }
 
+    private var referenceMaterial:String {
+        if let page = currentLesson {
+            let story = page.bulletin.flatMap { library.dailyPlan.news && $0.current(at:Date()) ? $0 : nil }
+            var reference = page.studyContext(story:story)
+            let key = page.id + (story?.url.absoluteString ?? "")
+            let article = story == nil ? ReadingMaterial.offline(page) : (displayedArticle?.0 == key ? displayedArticle?.1 : nil)
+            if let article {
+                if story?.originalLanguage != article.language {
+                    reference += "\nReading: " + (article.headline?.sentence ?? "") + " " + article.text
+                }
+                let points = (article.terms + article.patterns).map { $0.sentence }
+                if !points.isEmpty { reference += "\nExpressions: " + points.joined(separator:" · ") }
+            }
+            return reference
+        }
+        guard !freeChat else { return "" }
+        var lines = [context]
+        if !definition.isEmpty { lines.append("Definition: " + String(definition.prefix(350))) }
+        if let reading {
+            lines += reading.examples.prefix(2).map { "Example: \($0.sentence) — \($0.translation)" }
+        }
+        if let tip { lines.append("Usage: " + tip) }
+        return lines.joined(separator:"\n")
+    }
+
     private func send() {
         focused = false
         let question = draft.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -811,10 +851,12 @@ struct Conversation: View {
                                   quote: selectedExample, dialogue: playing, study: study,
                                   equivalent: terms[study], quoteLanguage: quotedLanguage,
                                   studyExample: studyExample, questionCode: questionCode(question), freeChat: freeChat)
-        let plan = PracticePlan(focus: focus, context: currentLesson?.context ?? context, history: turns, question: question,
+        let plan = PracticePlan(focus: focus, context: referenceMaterial, history: turns, question: question,
                                 template: freeChat ? library.chat.template : .bilingual,
                                 customInstructions: library.chat.customInstructions, effort:effort,
-                                detail:library.chat.detail, expandedContext:freeChat && model.provider != nil)
+                                detail:library.chat.detail, expandedContext:freeChat && model.provider != nil,
+                                cloudContext:library.chat.cloudContext,cloudOutput:library.chat.cloudOutput,
+                                deviceHistory:library.chat.deviceHistory,deviceOutput:library.chat.deviceOutput)
             .withVerbGuide(library.dictionary.verbs, sense: sense)
         let message = DialogueTurn(question: question, answer: "", focus: focus)
         turns.append(message)
@@ -1031,11 +1073,13 @@ private struct ChatReply: View {
     let pair: Example
     let focus: PracticeFocus
     let replyLanguage: Lang?
+    let question:String
     let open: (Entry, Example?) -> Void
 
     var body: some View {
         let ui = library.ui
-        let lang = replyLanguage ?? focus.spokenLanguage
+        let target = PracticePlan(focus:focus,context:"",history:[],question:question).explicitTarget
+        let lang = target ?? focus.study ?? replyLanguage ?? focus.spokenLanguage
         VStack(alignment: .leading, spacing: 9) {
             LookupText(text:pair.sentence,language:lang,identifier:"chat-answer-0",mode:.chatSentence) { word in
                 let full = word == ReadingText.query(pair.sentence)
@@ -1045,10 +1089,10 @@ private struct ChatReply: View {
             if !pair.translation.isEmpty {
                 Divider()
                 Label(ui.t("解释") + " · " + focus.explanationName, systemImage: "text.bubble")
-                    .font(.caption.bold()).foregroundStyle(Color.pine)
+                    .font(.caption.bold()).foregroundStyle((Lang(rawValue:focus.explanationCode) ?? lang).tint)
                 if let language = Lang(rawValue: focus.explanationCode) {
                     LookupText(text: pair.translation, language: language, identifier: "chat-explanation", mode: .chatExplanation) {
-                        open(Entry(word: $0, source: ReadingText.selectionLanguage($0,default:language)), nil)
+                        open(Entry(word: $0, source: ReadingText.selectionLanguage($0,default:language == .zh ? lang : language)), nil)
                     }
                 } else {
                     Text(pair.translation).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)

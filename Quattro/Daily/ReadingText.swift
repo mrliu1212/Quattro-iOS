@@ -14,7 +14,7 @@ struct ReadingText: UIViewRepresentable {
     let speak: (String) -> Void
     static func selectionLanguage(_ value:String, default fallback:Lang) -> Lang {
         if value.range(of:#"\p{Han}"#,options:.regularExpression) != nil { return .zh }
-        guard fallback == .zh || value.split(separator:" ").count >= 3 else { return fallback }
+        guard fallback == .zh else { return fallback }
         return Lang(rawValue:QuestionLanguage.detect(value,page:fallback)) ?? fallback
     }
 
@@ -66,17 +66,24 @@ struct ReadingText: UIViewRepresentable {
             let serif = base.fontDescriptor.withDesign(.serif) ?? base.fontDescriptor
             font = UIFontMetrics(forTextStyle:.title2).scaledFont(for:UIFont(descriptor:serif,size:base.pointSize))
         } else { font = UIFont.preferredFont(forTextStyle:mode == .definition ? .callout : .body) }
-        guard view.text != text || context.coordinator.size != size else { return }
+        if view.tintColor != UIColor(language.tint) { view.tintColor = UIColor(language.tint) }
+        guard view.text != text || coordinator.size != size || coordinator.renderedLanguage != language else { return }
+        coordinator.renderedLanguage = language
         context.coordinator.size = size
         let style = NSMutableParagraphStyle()
         style.lineSpacing = mode == .definition ? 4 : 5
+        coordinator.clearing = true
+        defer { coordinator.clearing = false }
         view.attributedText = NSAttributedString(string:text,attributes:[
-            .font:font, .paragraphStyle:style, .foregroundColor:UIColor(Color.ink)
+            .font:font, .paragraphStyle:style, .foregroundColor:UIColor(mode == .related ? language.tint : Color.ink)
         ])
-        view.tintColor = UIColor(language.tint)
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextView, context: Context) -> CGSize? {
+        if mode == .related, proposal.width == nil {
+            let ideal = uiView.sizeThatFits(CGSize(width:CGFloat(10000),height:CGFloat.greatestFiniteMagnitude))
+            return CGSize(width:ceil(ideal.width)+1,height:ceil(ideal.height))
+        }
         guard let width = proposal.width, width > 0 else { return nil }
         return CGSize(width:width,height:ceil(uiView.sizeThatFits(CGSize(width:width,height:.greatestFiniteMagnitude)).height))
     }
@@ -84,6 +91,7 @@ struct ReadingText: UIViewRepresentable {
     final class Coordinator: NSObject, UITextViewDelegate, UIGestureRecognizerDelegate {
         var parent: ReadingText
         var size: DynamicTypeSize?
+        var renderedLanguage:Lang?
         var clearing = false
         var lastReset = 0
         init(_ value: ReadingText) { parent = value }
@@ -124,12 +132,20 @@ struct ReadingText: UIViewRepresentable {
             if value != parent.selected { parent.selected = value }
         }
 
+        private func search(_ text:String, in view:UITextView?) {
+            clearing = true
+            view?.selectedRange = NSRange(location:0,length:0)
+            view?.resignFirstResponder()
+            clearing = false
+            parent.open(text)
+        }
+
         func textView(_ textView: UITextView, editMenuForTextIn range: NSRange,
                       suggestedActions: [UIMenuElement]) -> UIMenu? {
             let text = selection(range)
             guard !text.isEmpty else { return nil }
-            let search = UIAction(title:parent.searchTitle,image:UIImage(systemName:"magnifyingglass")) { [weak self] _ in
-                self?.parent.open(text)
+            let search = UIAction(title:parent.searchTitle,image:UIImage(systemName:"magnifyingglass")) { [weak self,weak textView] _ in
+                self?.search(text,in:textView)
             }
             let speak = UIAction(title:parent.readTitle,image:UIImage(systemName:"speaker.wave.2")) { [weak self] _ in
                 self?.parent.speak(text)
@@ -141,7 +157,7 @@ struct ReadingText: UIViewRepresentable {
                 let sentence = token.tokenRange(at:bounds.lowerBound)
                 let whole = ReadingText.query(String(parent.text[sentence]))
                 if whole != text && sentence.upperBound >= bounds.upperBound {
-                    actions.append(UIAction(title:parent.actionTitle) { [weak self] _ in self?.parent.open(whole) })
+                    actions.append(UIAction(title:parent.actionTitle) { [weak self,weak textView] _ in self?.search(whole,in:textView) })
                 }
             }
             return UIMenu(children:actions + suggestedActions)
@@ -160,14 +176,21 @@ struct LookupText: View {
     let open: (String) -> Void
     @State private var selected = ""
     @State private var reset = 0
+    @State private var navigating = false
 
     private func clear() {
         selected = ""
         reset += 1
     }
     private func lookup(_ word:String) {
+        guard !navigating, !word.cleaned.isEmpty else { return }
+        navigating = true
         clear()
-        open(word)
+        // Finish the edit-menu dismissal and release the text selection before navigating.
+        DispatchQueue.main.async {
+            open(word)
+            navigating = false
+        }
     }
 
     var body: some View {
@@ -196,6 +219,6 @@ struct LookupText: View {
                         .layoutPriority(1)
                 }.buttonStyle(.plain).foregroundStyle(language.tint)
             }
-        }.onChange(of:text) { clear() }
+        }.onChange(of:text) { clear() }.onChange(of:language) { clear() }
     }
 }

@@ -1,5 +1,13 @@
 # Release notes
 
+## 2.8.1 · Build 22
+
+- Search chat questions and replies across all days. Simplify Markdown for display and size outgoing bubbles to their text.
+- Drag either end of a selection and triple-tap a block to select it. Actions follow the selection.
+- Distinguish the question, explanation, primary and study languages in templates. Existing {help} placeholders still work.
+- Check examples for the original expression and displayed equivalent. Prioritize reviewed everyday senses and selected Spanish equivalents used in Spain. Compact translation tabs show up to 12 characters.
+- Pull down for search without starting a refresh.
+
 ## 2.8.0 · Build 21
 
 - Left-align chat controls and space the Topics header. Show the original article headline and shareable publisher URL in Daily Phrase.

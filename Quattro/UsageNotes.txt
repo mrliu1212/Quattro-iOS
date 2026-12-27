@@ -163,3 +163,12 @@ zh:牛肉;07663592-n;kene80254608de7914fa3n,kzha6b17d7e3a126bb939n
 我不吃牛肉。;I don’t eat beef.;Non mangio carne di manzo.;No como carne de res.;Ich esse kein Rindfleisch.
 把牛肉切成薄片。;Cut the beef into thin slices.;Taglia il manzo a fettine sottili.;Corta la carne de res en rodajas finas.;Schneide das Rindfleisch in dünne Scheiben.
 牛肉已经炖了两个小时了。;The beef has been simmering for two hours.;Il manzo cuoce a fuoco lento da due ore.;La carne de res lleva dos horas a fuego lento.;Das Rindfleisch schmort schon seit zwei Stunden.
+
+hola;q119-p;06632511-n,ken2b0f22249ec44f67b6p,kenaaa8dc1201737233ecp,kena1bad0884284f134ecp,kes755941e82d66dc691bp
+你好;hello;ciao · salve;hola;Hallo
+见面时常用的问候语。;A greeting when meeting someone.;Saluto informale quando si incontra qualcuno.;Saludo habitual al encontrarse con alguien.;Eine Begrüßung beim Treffen.
+你好，安娜！;Hello, Anna!;Ciao, Anna!;¡Hola, Ana!;Hallo, Anna!
+你好，最近怎么样？;Hello, how are you?;Ciao, come stai?;Hola, ¿cómo estás?;Hallo, wie geht es dir?
+你好，我叫路易斯。;Hello, my name is Luis.;Ciao, mi chiamo Luis.;Hola, me llamo Luis.;Hallo, ich heiße Luis.
+你好，可以进来吗？;Hello, may I come in?;Ciao, posso entrare?;Hola, ¿puedo pasar?;Hallo, darf ich reinkommen?
+你好，听得到我吗？;Hello, can you hear me?;Ciao, mi senti?;Hola, ¿me oyes?;Hallo, hörst du mich?

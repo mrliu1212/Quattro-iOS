@@ -68,6 +68,7 @@ struct Conversation: View {
     private var mode:ChatEffort { options.effort ?? library.chat.effort }
     @State private var deletion: DialogueTurn?
     @State private var archive = false
+    @State private var searchingArchive = false
     @State private var preferences = false
     @State private var jump: UUID?
     @State private var preview = ""
@@ -267,7 +268,10 @@ struct Conversation: View {
                     ToolbarItemGroup(placement:.topBarTrailing) {
                         Button { preferences = true } label: { Image(systemName:"slider.horizontal.3") }
                             .accessibilityLabel(ui.t("聊天模板"))
-                        Button { focused = false; archive = true } label: { Image(systemName:"calendar.badge.clock") }
+                        Button { focused = false; searchingArchive = true; archive = true } label: {
+                            Image(systemName:"magnifyingglass")
+                        }.disabled(running != nil).accessibilityLabel(ui.t("搜索聊天记录")).accessibilityIdentifier("chat-search")
+                        Button { focused = false; searchingArchive = false; archive = true } label: { Image(systemName:"calendar.badge.clock") }
                             .disabled(running != nil).accessibilityLabel(ui.t("聊天记录")).accessibilityIdentifier("chat-archive")
                     }
                 }
@@ -286,7 +290,7 @@ struct Conversation: View {
             .sheet(isPresented:$showOptions) { WindowControls(options:$options,model:destination) }
             .sheet(isPresented:$preferences) { NavigationStack { ChatPreferences() } }
             .sheet(isPresented:$archive) {
-                ChatArchive(turns:$turns) { id in
+                ChatArchive(turns:$turns,startSearch:searchingArchive) { id in
                     if let item = turns.first(where:{ $0.id == id }), folded.contains(id) { fold(item,collapsed:false) }
                     jump = id
                 }
@@ -524,6 +528,11 @@ struct Conversation: View {
         error = nil
     }
 
+    private func detectedName(_ text:String) -> String {
+        let code = QuestionLanguage.detect(text,page:ui)
+        return Lang(rawValue:code)?.native ?? Locale(identifier:"en").localizedString(forLanguageCode:code) ?? code
+    }
+
     private func questionCode(_ question: String) -> String {
         if freeChat { return library.chat.explanation?.rawValue ?? QuestionLanguage.detect(question, page: ui) }
         if Starter.allCases.contains(where: { question == prompt($0, in: study) }) {
@@ -692,7 +701,7 @@ struct Conversation: View {
                         ForEach(Array((passages[turn.id] ?? [.text(turn.answer)]).enumerated()), id: \.offset) { i, part in
                             switch part {
                             case .text(let content):
-                                LookupText(text:content,language:turn.replyLanguage ?? study,mode:.chatSentence,
+                                LookupText(text:ChatPresentation.text(content),language:turn.replyLanguage ?? study,mode:.chatSentence,
                                            quote:{ quote(turn,$0) }) { word in
                                     lookup = ChatLookup(entry:Entry(word:word,source:ReadingText.selectionLanguage(word,default:study)),example:nil)
                                 }
@@ -846,7 +855,8 @@ struct Conversation: View {
                                 detail:library.chat.detail, expandedContext:model.provider != nil,
                                 cloudContext:options.cloudContext ?? library.chat.cloudContext,cloudOutput:options.cloudOutput ?? library.chat.cloudOutput,
                                 deviceContext:options.deviceContext ?? library.chat.deviceContext,deviceOutput:options.deviceOutput ?? library.chat.deviceOutput,
-                                quotedText:quoteText,quotedID:quoteID)
+                                quotedText:quoteText,quotedID:quoteID,primaryLanguage:library.dailyExplanation ?? ui,
+                                questionLanguage:detectedName(question))
             .withVerbGuide(library.dictionary.verbs, sense: sense)
     }
 
@@ -1104,17 +1114,18 @@ private struct ChatReply: View {
         let target = PracticePlan(focus:focus,context:"",history:[],question:question).explicitTarget
         let lang = target ?? replyLanguage ?? focus.study ?? focus.spokenLanguage
         VStack(alignment: .leading, spacing: 9) {
-            LookupText(text:pair.sentence,language:lang,identifier:"chat-answer-0",mode:.chatSentence,quote:quote) { word in
-                let full = word == ReadingText.query(pair.sentence)
-                let source = full && PracticePlan.sentences(pair.sentence,language:lang).count == 1 ? pair : nil
-                open(Entry(word:source == nil ? word : pair.sentence.cleaned,source:ReadingText.selectionLanguage(word,default:lang)),source)
+            let visible = ChatPresentation.text(pair.sentence)
+            LookupText(text:visible,language:lang,identifier:"chat-answer-0",mode:.chatSentence,quote:quote) { word in
+                let full = word == ReadingText.query(visible)
+                let source = full && PracticePlan.sentences(visible,language:lang).count == 1 ? Example(sentence:visible,translation:pair.translation) : nil
+                open(Entry(word:source == nil ? word : visible.cleaned,source:ReadingText.selectionLanguage(word,default:lang)),source)
             }
             if !pair.translation.isEmpty {
                 Divider()
                 Label(ui.t("解释") + " · " + focus.explanationName, systemImage: "text.bubble")
                     .font(.caption.bold()).foregroundStyle((Lang(rawValue:focus.explanationCode) ?? lang).tint)
                 if let language = Lang(rawValue: focus.explanationCode) {
-                    LookupText(text: pair.translation, language: language, identifier: "chat-explanation", mode: .chatExplanation,quote:quote) {
+                    LookupText(text: ChatPresentation.text(pair.translation), language: language, identifier: "chat-explanation", mode: .chatExplanation,quote:quote) {
                         open(Entry(word: $0, source: ReadingText.selectionLanguage($0,default:language == .zh ? lang : language)), nil)
                     }
                 } else {

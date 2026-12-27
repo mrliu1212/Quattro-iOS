@@ -33,3 +33,12 @@ spoon;04284002-n
 勺子在抽屉里。;The spoon is in the drawer.;Il cucchiaio è nel cassetto.;La cuchara está en el cajón.
 这把勺子太大了。;This spoon is too big.;Questo cucchiaio è troppo grande.;Esta cuchara es demasiado grande.
 你喝汤需要勺子吗？;Do you need a spoon for the soup?;Ti serve un cucchiaio per la zuppa?;¿Necesitas una cuchara para la sopa?
+
+straw;04334232-n,kencf56b803ed189cb73fn,kzh48e908c01d3692a0d0n,kesf5a3f6c8174081d8b2n
+吸管;straw;cannuccia;pajita
+用来喝饮料的细管。;A narrow tube used to drink a beverage.;Tubetto usato per bere una bevanda.;Tubo fino que se usa para beber.
+请给我一根吸管。;A straw, please.;Una cannuccia, per favore.;Una pajita, por favor.
+我不用吸管喝果汁。;I drink juice without a straw.;Bevo il succo senza cannuccia.;Bebo el zumo sin pajita.
+这根吸管是纸做的。;This straw is made of paper.;Questa cannuccia è di carta.;Esta pajita es de papel.
+你的吸管掉了。;You dropped your straw.;Ti è caduta la cannuccia.;Se te ha caído la pajita.
+吸管在杯子里。;The straw is in the glass.;La cannuccia è nel bicchiere.;La pajita está en el vaso.

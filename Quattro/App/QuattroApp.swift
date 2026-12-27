@@ -244,9 +244,10 @@ struct SearchHome: View {
                 }.padding(.horizontal, 20).padding(.bottom, 22)
             }
             .scrollBounceBehavior(.always, axes:.vertical)
-            .refreshable {
-                guard selected, path.isEmpty, !history, lesson == nil else { return }
-                typing = true
+            .onScrollGeometryChange(for:Bool.self) { geometry in
+                geometry.contentOffset.y + geometry.contentInsets.top < -76
+            } action: { _, pulled in
+                if pulled && selected && path.isEmpty && !history && lesson == nil { typing = true }
             }
             .onChange(of:selected) { if !selected { typing = false } }
             .onChange(of:repeatSearch) {
@@ -452,7 +453,7 @@ struct Settings: View {
                     languageMenu("原句语言", "sun.max.fill", id: "daily-language", value: library.dailyLanguage) {
                         if let choice = $0 { library.dailyLanguage = choice }
                     }
-                    languageMenu("讲解和预填问题", "bubble.left.and.text.bubble.right.fill", id: "daily-explanation",
+                    languageMenu("主要语言", "bubble.left.and.text.bubble.right.fill", id: "daily-explanation",
                                  value: library.dailyExplanation, automatic: true) { library.dailyExplanation = $0 }
                     Button { interests = true } label: {
                         HStack {

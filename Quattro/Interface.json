@@ -2664,5 +2664,29 @@
     "{study} usa la lingua scelta o rilevata. {help} usa la lingua di spiegazione, normalmente quella della domanda.",
     "{study} usa el idioma elegido o detectado. {help} usa el idioma de explicación, por defecto el de la pregunta.",
     "{study} nutzt die gewählte oder erkannte Lernsprache. {help} nutzt die Erklärungssprache, standardmäßig die Sprache der Frage."
+  ],
+  "主要语言": [
+    "Primary language",
+    "Lingua principale",
+    "Idioma principal",
+    "Hauptsprache"
+  ],
+  "搜索聊天记录": [
+    "Search chats",
+    "Cerca nelle chat",
+    "Buscar chats",
+    "Chats durchsuchen"
+  ],
+  "搜索问题和回答": [
+    "Search questions and answers",
+    "Cerca domande e risposte",
+    "Buscar preguntas y respuestas",
+    "Fragen und Antworten suchen"
+  ],
+  "{study} 学习语言 · {questionLanguage} 提问语言 · {explanation} 解释语言 · {primary} 主要语言": [
+    "{study} Study language · {questionLanguage} Question language · {explanation} Explanation language · {primary} Primary language",
+    "{study} Lingua di studio · {questionLanguage} Lingua della domanda · {explanation} Lingua di spiegazione · {primary} Lingua principale",
+    "{study} Idioma de estudio · {questionLanguage} Idioma de la pregunta · {explanation} Idioma de explicación · {primary} Idioma principal",
+    "{study} Lernsprache · {questionLanguage} Fragesprache · {explanation} Erklärungssprache · {primary} Hauptsprache"
   ]
 }

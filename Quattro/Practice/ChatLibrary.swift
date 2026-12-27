@@ -51,7 +51,7 @@ struct ChatPreferences: View {
                 if chat.template == .free && draft.isEmpty { Text(ui.t("自由聊天没有预设指令。可在下方编写新模板。")).font(.footnote).foregroundStyle(Color.soft) }
                 TextEditor(text:$draft).frame(minHeight:135).font(.callout).focused($editing)
                     .accessibilityLabel(ui.t("自定义聊天提示词"))
-                Text(ui.t("{study} 使用所选或自动识别的学习语言。{help} 使用解释语言，默认跟随提问。")).font(.caption).foregroundStyle(Color.soft)
+                Text(ui.t("{study} 学习语言 · {questionLanguage} 提问语言 · {explanation} 解释语言 · {primary} 主要语言")).font(.caption).foregroundStyle(Color.soft)
                 TextField(ui.t("模板名称（可选）"),text:$name)
                     .focused($editing).submitLabel(.done).accessibilityIdentifier("template-name")
                 let count = draft.trimmingCharacters(in:.whitespacesAndNewlines).count
@@ -120,7 +120,7 @@ struct ChatPreferences: View {
         .onChange(of:name) { if !name.isEmpty { savedName = nil } }
         .onChange(of:chat.template,initial:true) {
             if chat.template != .custom { savedName = nil }
-            draft = chat.template == .custom && !chat.customInstructions.isEmpty ? chat.customInstructions : chat.template.prompt
+            draft = chat.template == .custom && !chat.customInstructions.isEmpty ? chat.customInstructions.replacingOccurrences(of:"{help}",with:"{explanation}") : chat.template.prompt
         }
         .navigationTitle(ui.t("聊天模板")).navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement:.confirmationAction) { Button(ui.t("完成")) { dismiss() } } }
@@ -189,6 +189,8 @@ struct ChatArchive: View {
     @Environment(Library.self) private var library
     @Environment(\.dismiss) private var dismiss
     @Binding var turns: [DialogueTurn]
+    var startSearch = false
+    @State private var searching = false
     let select: (UUID) -> Void
     @State private var byTopic = false
     @State private var date = Date()
@@ -233,10 +235,11 @@ struct ChatArchive: View {
         let currentTopic = topic.flatMap { grouped[$0] == nil ? nil : $0 }
         let filtered = turns.reversed().filter { turn in
             let matches = byTopic ? (currentTopic == nil || category(turn) == currentTopic) : Calendar.current.isDate(turn.date,inSameDayAs:date)
-            return matches && (query.isEmpty || [turn.question,turn.answer,turn.summary ?? "",turn.topic ?? "",ChatIndex.category(turn).title(ui),turn.focus?.spokenLanguage.native ?? ""].contains { $0.localizedCaseInsensitiveContains(query) })
+            return query.isEmpty ? matches : ( [turn.question,turn.answer,turn.summary ?? "",turn.topic ?? "",ChatIndex.category(turn).title(ui),turn.focus?.spokenLanguage.native ?? ""].contains { $0.localizedCaseInsensitiveContains(query) })
         }
         NavigationStack {
             List {
+                if query.isEmpty {
                 Picker(ui.t("聊天记录"),selection:$byTopic) {
                     Text(ui.t("日历")).tag(false)
                     Text(ui.t("主题")).tag(true)
@@ -276,6 +279,7 @@ struct ChatArchive: View {
                         }
                     }
                 }
+                }
                 Section(ui.t("聊天记录") + " · " + String(filtered.count)) {
                     ForEach(filtered) { item in
                         Button { select(item.id); dismiss() } label: {
@@ -287,16 +291,17 @@ struct ChatArchive: View {
                                     Spacer()
                                     Text(item.date,format:.dateTime.year().month().day().hour().minute()).foregroundStyle(Color.soft)
                                 }.font(.caption.weight(.medium))
-                                Text(item.question).lineLimit(2).font(.subheadline.bold()).foregroundStyle(Color.ink)
+                                Text(ChatPresentation.excerpt(item.question,query:query)).lineLimit(2).font(.subheadline.bold()).foregroundStyle(Color.ink)
                                 if let label = item.topic, ChatIndex.categories[label] == nil {
                                     Text(label).font(.caption).foregroundStyle(Color.soft).lineLimit(1)
                                 }
-                                Text(item.summary ?? item.answer).lineLimit(3).font(.footnote).foregroundStyle(Color.soft)
+                                Text(ChatPresentation.excerpt(ChatPresentation.text(query.isEmpty ? item.summary ?? item.answer : item.answer),query:query)).lineLimit(3).font(.footnote).foregroundStyle(Color.soft)
                             }.padding(.vertical,4)
                         }
                     }
                 }
-            }.searchable(text:$query)
+            }.searchable(text:$query,isPresented:$searching,prompt:ui.t("搜索问题和回答"))
+                .onAppear { if startSearch { searching = true } }
                 .navigationTitle(ui.t("聊天记录")).navigationBarTitleDisplayMode(.inline)
                 .toolbar { Button(ui.t("完成")) { dismiss() } }
                 .confirmationDialog(ui.t("每次最多整理 10 轮。云端模式会把这些问答的节选发送给所选服务商。"),isPresented:$confirm,titleVisibility:.visible) {

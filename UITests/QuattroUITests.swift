@@ -35,6 +35,37 @@ final class QuattroUITests: XCTestCase {
         return starter
     }
 
+    func testChatSearchAndSelect() {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting","-resetTestDefaults","-testChatAPI"]
+        app.launch()
+        let starter = app.buttons["starter-weather"]
+        XCTAssertTrue(starter.wait(for:\.isHittable,toEqual:true,timeout:30))
+        starter.tap()
+        let send = app.buttons["send"]
+        if !send.wait(for:\.isEnabled,toEqual:true,timeout:5) { starter.tap() }
+        send.tap()
+        let answer = app.descendants(matching:.any)["chat-answer-0"].firstMatch
+        XCTAssertTrue(answer.wait(for:\.isHittable,toEqual:true,timeout:15))
+        answer.tap(withNumberOfTaps:3,numberOfTouches:1)
+        let copy = app.buttons["copy-selection"].firstMatch
+        XCTAssertTrue(copy.waitForExistence(timeout:6))
+        let quote = app.buttons["quote-selection"].firstMatch
+        capture("triple")
+        quote.tap()
+        capture("quoted")
+        let banner = app.staticTexts["quoted-chat"].firstMatch
+        XCTAssertTrue(banner.waitForExistence(timeout:5))
+        XCTAssertTrue(banner.label.contains("Qué tiempo hace hoy"))
+        app.buttons["取消引用"].firstMatch.tap()
+        app.buttons["chat-search"].firstMatch.tap()
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout:10))
+        field.tap()
+        field.typeText("tiempo")
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format:"label CONTAINS[c] 'tiempo'")).firstMatch.waitForExistence(timeout:6))
+    }
+
     func testSelection32() {
         continueAfterFailure = false
         app.launchArguments = ["-uiTesting","-resetTestDefaults","-testChatAPI"]

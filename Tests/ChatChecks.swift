@@ -27,6 +27,13 @@ struct ChatChecks {
         precondition(autoTemplate.instructions.contains("Target Español, help Italiano"))
         precondition(PracticePlan.automaticStudy("再举例",enabled:[.it,.en],fallback:.en,previous:.es,material:.it) == .it)
         print("PASS automatic language, follow-up, enabled languages and template substitution")
+        var roles = autoTemplate
+        roles.primaryLanguage = .de
+        roles.questionLanguage = Lang.zh.native
+        roles.customInstructions = "{study}/{questionLanguage}/{explanation}/{primary}"
+        precondition(roles.instructions.contains("Español/" + Lang.zh.native + "/Italiano/Deutsch"))
+        precondition(ChatPresentation.text("## **Hola**\n- *Ciao*") == "Hola\n• Ciao")
+        precondition(ChatPresentation.excerpt(String(repeating:"a",count:400)+"hola",query:"hola").contains("hola"))
         let free = PracticePlan(focus: focus, context: "", history: history, question: "Answer in English", template: .free)
         precondition(free.valid(Example(sentence: "Here is an English reply.", translation: "")) && !free.needsExplanation)
         let custom = PracticePlan(focus: focus, context: "", history: history, question: "Let's chat", template: .custom,

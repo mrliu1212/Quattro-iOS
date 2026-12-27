@@ -240,15 +240,14 @@ private struct SenseList: View {
                         .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("chat-saved-note")
                 }.padding(14).frame(maxWidth: .infinity, alignment: .leading).panel(16)
             }
-            let multiline = targets.contains { TermTitle.width(term(focus,$0) ?? "",size:17) > 145 }
             if !targets.isEmpty {
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 7) {
-                        ForEach(targets) { lang in tab(lang, multiline: multiline) }
+                        ForEach(targets) { lang in tab(lang) }
                     }
                     ScrollView(.horizontal) {
                         HStack(spacing: 7) {
-                            ForEach(targets) { lang in tab(lang, multiline: multiline).frame(minWidth: 105) }
+                            ForEach(targets) { lang in tab(lang).frame(minWidth: 105) }
                         }
                     }.scrollIndicators(.hidden)
                 }.sensoryFeedback(.selection, trigger: active)
@@ -384,24 +383,22 @@ private struct SenseList: View {
         if !values.isEmpty { library.saveAll(values) }
     }
 
-    private func tab(_ lang: Lang, multiline: Bool) -> some View {
+    private func tab(_ lang: Lang) -> some View {
         let selected = active == lang
         let title = term(focus,lang)
-        let long = TermTitle.width(title ?? "", size: 17) > 145
+        let full = title ?? (selected && focus.id.isEmpty ? ui.t("翻译中") : lang.native)
+        let short = full.count > 12 ? String(full.prefix(12)) + "…" : full
         return Button {
             chosen = lang
         } label: {
             VStack(spacing: 6) {
                 HStack(spacing: 5) {
                     Circle().fill(selected ? .white : lang.tint).frame(width: 6, height: 6)
-                    Text(ui.t(lang.name)).font(.caption.weight(.semibold))
+                    Text(ui.t(lang.name)).font(.caption2.weight(.semibold))
                 }
-                Text(title ?? (selected && focus.id.isEmpty ? ui.t("翻译中") : lang.native))
-                    .font(.system(size: long ? 13 : 17, weight: .semibold, design: .serif))
-                    .lineLimit(long ? 2 : 1).minimumScaleFactor(long ? 0.96 : 0.74)
-                    .frame(height: multiline ? 34 : 21)
-            }
-            .padding(.horizontal, 5).frame(maxWidth: .infinity, minHeight: multiline ? 75 : 65)
+                Text(short).font(.system(size:14, weight:.semibold, design:.serif))
+                    .lineLimit(1).minimumScaleFactor(0.86).truncationMode(.tail)
+            }.padding(.horizontal,4).frame(maxWidth:.infinity,minHeight:51)
             .foregroundStyle(selected ? .white : lang.tint)
             .background(selected ? lang.tint : lang.tint.opacity(0.075), in: RoundedRectangle(cornerRadius: 16))
             .contentShape(Rectangle())
@@ -530,17 +527,18 @@ private struct WordDetail: View {
     var source: Lang { request.entry.source }
     var ui: Lang { library.ui }
     var local: Reading? {
-        request.alignedReading(translated) ?? request.verbReading(library.dictionary)
+        guard let page = request.alignedReading(translated) ?? request.verbReading(library.dictionary) else { return nil }
+        return Reading(note:page.note,examples:page.examples.filter { request.aligned($0.sentence,$0.translation) })
     }
     var cachedSource: Originals? { library.read(Originals.self, key: request.sourceKey) }
     var cachedPage: TranslatedPage? {
         guard var page = library.read(TranslatedPage.self,key:request.cacheKey) else { return nil }
         if !LessonRequest.fitsLanguage(page.definition,target) { page.definition = ""; page.definitionSource = nil }
-        page.pairs = page.pairs.filter { LessonRequest.fitsLanguage($0.value,target) }
+        page.pairs = page.pairs.filter { request.aligned($0.key,$0.value) }
         return page
     }
     var quotes: [String] { request.selectSentences(original.quotes ?? []) }
-    var storedPairs: [String:String] { original.translations(from: source, to: target) }
+    var storedPairs: [String:String] { original.translations(from: source, to: target).filter { request.aligned($0.key,$0.value) } }
     var credit: String {
         if request.sense.usage != nil { return ui.t("Lingora 词库") }
         if request.word.isEmpty { return ui.t("暂无译词") }
@@ -574,7 +572,10 @@ private struct WordDetail: View {
         let page = cachedPage
         let pairs = storedPairs
         let lines = request.selectSentences(quotes + (cachedSource?.sentences ?? []))
-        return lines.prefix(5).map { Example(sentence: $0, translation: pairs[$0] ?? page?.pairs[$0] ?? "") }
+        return Array(lines.compactMap { line -> Example? in
+            guard let translation = pairs[line] ?? page?.pairs[line] else { return nil }
+            return Example(sentence:line,translation:translation)
+        }.prefix(5))
     }
     var body: some View {
         let rows = examples
@@ -672,7 +673,7 @@ private struct WordDetail: View {
         .onChange(of: phase) {
             if phase == .active { today = Calendar.current.startOfDay(for: Date()) }
         }
-        .task(id: "\(attempt)-\(today)") { await populate() }
+        .task(id: "\(request.word)-\(attempt)-\(today)") { await populate() }
     }
 
     @ViewBuilder private func alternatives(_ words:[String],origin:String) -> some View {
@@ -725,7 +726,7 @@ private struct WordDetail: View {
     }
 
     @MainActor private func populate() async {
-        guard local?.examples.isEmpty != false else { return }
+        guard !request.word.isEmpty,local?.examples.isEmpty != false else { return }
         guard #available(iOS 26.0, *) else { message = Tutor.issue; return }
         let previous = cachedSource
         var lines = Array(request.selectSentences(quotes + (previous?.sentences ?? [])).prefix(5))

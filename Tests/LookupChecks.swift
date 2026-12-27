@@ -10,6 +10,16 @@ struct LookupChecks {
         for lang in Lang.allCases {
             precondition(dictionary.lookup("sale",from:lang).entry.source == lang)
         }
+        precondition(Lexicon.spanishOrder(["jugo","zumo"]) == ["zumo","jugo"])
+        precondition(Lexicon.spanishOrder(["jugo","extracto"]) == ["jugo","extracto"])
+        let straw = dictionary.lookup("吸管",from:.zh)
+        precondition(straw.senses.first?.terms[.es]?.first == "pajita")
+        let hello = dictionary.lookup("hola",from:.es)
+        let greeting = LessonRequest(entry:hello.entry,sense:hello.senses[0],target:.it,word:"ciao")
+        let pairs = dictionary.study(hello.senses[0],in:.it).reading(from:.es,to:.it)?.examples ?? []
+        precondition(pairs.count == 5 && pairs.allSatisfy { greeting.aligned($0.sentence,$0.translation) })
+        precondition(!greeting.aligned("¡Hola, Ana!", "Salve, Anna!") && !greeting.aligned("Una ola.", "Ciao, Anna!"))
+        print("PASS straw, greeting and source/target alignment")
         let beef = dictionary.lookup("牛肉")
         precondition(beef.entry.source == .zh && beef.senses.count == 1)
         let meat = beef.senses[0]

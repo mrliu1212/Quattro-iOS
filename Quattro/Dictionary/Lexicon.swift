@@ -229,7 +229,7 @@ final class Lexicon {
         let sql = """
         SELECT DISTINCT lang, ref, gloss, zh, en, it, es, score
         FROM item JOIN sense ON senseID = id WHERE word = ?
-        ORDER BY \(supplement ? "score / 10 DESC, id" : "score DESC, ref"), lang
+        ORDER BY \(supplement ? "score DESC, id" : "score DESC, ref"), lang
         """
         var query: OpaquePointer?
         guard sqlite3_prepare_v2(db, sql, -1, &query, nil) == SQLITE_OK else { return [] }
@@ -382,6 +382,15 @@ final class Lexicon {
                 return item
             }
         }
+        // Within each dictionary retain its score order. Prefer reviewed lessons and
+        // everyday direct hits over specialist, historical and regional entries.
+        func rank(_ sense:Sense) -> Int {
+            if sense.id.hasPrefix("q") || sense.usage != nil || tableware.contains(where:{ $0.ids.contains(sense.id) }) { return 0 }
+            let gloss = sense.gloss.lowercased()
+            if ["archaic", "obsolete", "historical", "now extinct", "taxonomic", "rarely used"].contains(where:gloss.contains) { return 3 }
+            return sense.terms[source]?.first?.lowercased() == word.lowercased() || sense.verbLemma != nil ? 1 : 2
+        }
+        senses.sort { rank($0) < rank($1) }
         // A direct common use can appear below a distant synonym from another
         // dictionary. Reorder only reviewed homographs and retain every sense.
         if let preferred = Self.commonUses[source]?[word.lowercased()],
@@ -401,6 +410,12 @@ final class Lexicon {
                 if let bridge { senses[index].terms[.de] = bridge.terms[.de] }
             }
             if senses.isEmpty { senses = bridges }
+        }
+        if source != .es {
+            for index in senses.indices {
+                guard let terms = senses[index].terms[.es],terms.count > 1 else { continue }
+                senses[index].terms[.es] = Self.spanishOrder(terms)
+            }
         }
         if senses.isEmpty { senses = [Sense(id: "", gloss: "", terms: [source: [word]])] }
         return Lookup(entry: Entry(word: word, source: source), alternatives: options,
@@ -557,6 +572,21 @@ struct LessonRequest {
         return remainder.split(whereSeparator: { $0.isWhitespace }).count >= 3
     }
 
+    func includesTerm(_ text:String, _ term:String, in lang:Lang) -> Bool {
+        let term = term.cleaned.lowercased()
+        guard !term.isEmpty else { return false }
+        let haystack = text.lowercased()
+        if lang == .zh { return haystack.contains(term) }
+        let literal = NSRegularExpression.escapedPattern(for:term)
+        return haystack.range(of:"(?<![\\p{L}\\p{N}])" + literal + "(?![\\p{L}\\p{N}])",options:.regularExpression) != nil
+    }
+
+    func aligned(_ original:String, _ translated:String) -> Bool {
+        guard acceptsTranslation(translated,of:original),
+              !selectSentences([original]).isEmpty else { return false }
+        return !word.cleaned.isEmpty && includesTerm(translated,word,in:target)
+    }
+
     func selectSentences(_ candidates: [String]) -> [String] {
         var used = Set<String>()
         let needle = NSRegularExpression.escapedPattern(for: entry.word.cleaned.lowercased())
@@ -613,6 +643,28 @@ extension Lexicon {
             notes = Dictionary(uniqueKeysWithValues:zip(codes,lines[2]))
             examples = lines.dropFirst(3).map { Study.Aligned(scene:"",lines:Dictionary(uniqueKeysWithValues:zip(codes,$0))) }
         }
+    }
+
+    // Only choose among equivalents present in the same sense. Keep regional forms
+    // searchable. Explicit teaching examples already use the selected expression.
+    static func spanishOrder(_ terms:[String]) -> [String] {
+        let preferences = [
+            ["ordenador","computadora","computador"], ["móvil","celular"], ["coche","carro","auto"],
+            ["patata","papa"], ["zumo","jugo"], ["zumo de fruta","jugo de fruta"],
+            ["melocotón","durazno"], ["piso","departamento"], ["nevera","heladera","refrigerador"],
+            ["billete","pasaje","boleto"], ["gafas","anteojos"], ["pajita","absorbente","calimete"],
+            ["autobús","camión","colectivo"], ["bolígrafo","lapicero"], ["camarero","mesero"],
+            ["fresa","frutilla"], ["plátano","banana"], ["cacahuete","cacahuate","maní"]
+        ]
+        guard let first = terms.first else { return terms }
+        for equivalents in preferences where equivalents.dropFirst().contains(first.lowercased()) {
+            if let i = terms.firstIndex(where:{ $0.lowercased() == equivalents[0] }) {
+                var ordered = terms
+                ordered.insert(ordered.remove(at:i),at:0)
+                return ordered
+            }
+        }
+        return terms
     }
 
     private static let commonUses: [Lang:[String:String]] = [
@@ -763,7 +815,7 @@ struct MeaningReview {
             guard !request.distinctTerms([term],excluding:seen).isEmpty,
                   request.validDefinition(item.definition),
                   !request.selectSentences([item.example]).isEmpty,
-                  request.acceptsTranslation(item.translation,of:item.example),
+                  request.aligned(item.example,item.translation),
                   definitions.insert(item.definition.cleaned.lowercased()).inserted else { continue }
             output.append(item)
             seen.append(term)

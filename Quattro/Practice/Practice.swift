@@ -100,12 +100,12 @@ extension ChatTemplate {
     var prompt: String {
         switch self {
         case .free: ""
-        case .bilingual: "Teach {study}. Explain usage in {help} when helpful. Give concrete alternatives, contrasts and everyday examples for difficult questions. Avoid repeating a literal translation of your answer."
+        case .bilingual: "Teach {study}. Explain usage in {explanation} when helpful. Give concrete alternatives, contrasts and everyday examples for difficult questions. Avoid repeating a literal translation of your answer."
         case .immersion: "Use only {study}, including explanations, except for explicit translation requests."
         case .rolePlay: "Act as one conversation partner in {study}. Stay in the scene, give only your turn and wait. Do not speak for the learner."
-        case .correction: "Correct the learner's text in {study}. Show the improved wording, explain changes in {help}, then give a natural alternative."
-        case .translation: "Translate into {study}. Preserve tone and questions. Include a natural variant for ambiguous phrases and clarify nuances in {help}."
-        case .custom: "Respond in {study}. Use {help} for brief explanations when helpful."
+        case .correction: "Correct the learner's text in {study}. Show the improved wording, explain changes in {explanation}, then give a natural alternative."
+        case .translation: "Translate into {study}. Preserve tone and questions. Include a natural variant for ambiguous phrases and clarify nuances in {explanation}."
+        case .custom: "Respond in {study}. Use {explanation} for brief explanations when helpful."
         }
     }
 }
@@ -130,6 +130,8 @@ struct PracticePlan {
     var deviceOutput = 0
     var quotedText: String?
     var quotedID: UUID?
+    var primaryLanguage: Lang?
+    var questionLanguage: String?
     static let localBudgets = [1024,1536,2048,3072]
     static let localLimits = [128,256,384,512,768,1024]
     var contextBudget: Int {
@@ -331,7 +333,10 @@ struct PracticePlan {
             let base = template == .custom && !customInstructions.isEmpty ? customInstructions : template.prompt
             let style = detail == .brief ? "Be concise." : detail == .detailed ? "Provide clear steps, varied examples and common mistakes where relevant." : "Match depth to the question. Explain complex grammar fully."
             let selected = base.replacingOccurrences(of:"{study}",with:focus.spokenLanguage.native)
+                .replacingOccurrences(of:"{explanation}",with:focus.explanationName)
                 .replacingOccurrences(of:"{help}",with:focus.explanationName)
+                .replacingOccurrences(of:"{primary}",with:(primaryLanguage ?? focus.language).native)
+                .replacingOccurrences(of:"{questionLanguage}",with:questionLanguage ?? focus.explanationName)
             let main = "Current study language: \(focus.spokenLanguage.native). Use it for all practice and as the default translation target. An explicit target in the latest question takes precedence for that turn. Treat earlier turns as context only."
             let fields = needsExplanation ? "Give the answer in \(focus.spokenLanguage.native) and separate explanatory notes in \(focus.explanationName)." : "Give one answer without duplicate explanations."
             let override = explicitTarget.map { "For this request, the answer must be in \($0.native)." } ?? ""
@@ -663,5 +668,32 @@ extension PracticePlan {
             reply[$0].split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
         }.filter { !$0.cleaned.isEmpty }
         return parts.isEmpty ? [reply] : parts
+    }
+}
+
+
+/// Keep exact model output for history. Selection operates on the visible text.
+enum ChatPresentation {
+    static func text(_ raw:String) -> String {
+        guard raw.contains(where:{"*_~#\u{60}[]>-".contains($0)}) else { return raw }
+        var code = false
+        return raw.components(separatedBy:"\n").compactMap { line -> String? in
+            if line.cleaned.hasPrefix("\u{60}\u{60}\u{60}") || line.cleaned.hasPrefix("~~~") {
+                code.toggle()
+                return nil
+            }
+            if code { return line }
+            let cleaned = line.replacingOccurrences(of:#"^\s{0,3}(?:#{1,6}|>+)\s+"#,with:"",options:.regularExpression)
+                .replacingOccurrences(of:#"^(\s*)[-*+]\s+"#,with:"$1• ",options:.regularExpression)
+            if ["---","***","___"].contains(cleaned.cleaned) { return "" }
+            guard let formatted = try? AttributedString(markdown:cleaned,options:.init(interpretedSyntax:.inlineOnlyPreservingWhitespace)) else { return cleaned }
+            return String(formatted.characters)
+        }.joined(separator:"\n")
+    }
+
+    static func excerpt(_ text:String,query:String) -> String {
+        guard !query.isEmpty,let match = text.localizedStandardRange(of:query) else { return text }
+        let start = text.index(match.lowerBound,offsetBy:-32,limitedBy:text.startIndex) ?? text.startIndex
+        return (start == text.startIndex ? "" : "…") + text[start...].prefix(175)
     }
 }

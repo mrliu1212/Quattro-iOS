@@ -18,6 +18,7 @@ struct ReadingText: UIViewRepresentable {
     }
 
     @Binding var selection:NSRange?
+    var controls:[SelectionCommand]
     var identifier = "daily-reading"
     var heading = false
     @Environment(\.dynamicTypeSize) private var size
@@ -36,9 +37,13 @@ struct ReadingText: UIViewRepresentable {
         view.setContentCompressionResistancePriority(.defaultLow,for:.horizontal)
         view.accessibilityIdentifier = identifier
         let tap = UITapGestureRecognizer(target:context.coordinator,action:#selector(Coordinator.lookup(_:)))
+        let all = UITapGestureRecognizer(target:context.coordinator,action:#selector(Coordinator.whole(_:)))
+        all.numberOfTapsRequired = 3
+        view.addGestureRecognizer(all)
         let drag = UILongPressGestureRecognizer(target:context.coordinator,action:#selector(Coordinator.extend(_:)))
         drag.minimumPressDuration = 0.35
         tap.require(toFail:drag)
+        tap.require(toFail:all)
         view.addGestureRecognizer(tap)
         view.addGestureRecognizer(drag)
         view.isAccessibilityElement = true
@@ -71,6 +76,11 @@ struct ReadingText: UIViewRepresentable {
             display.addAttribute(.backgroundColor,value:UIColor(mode == .question ? .white : language.tint).withAlphaComponent(0.23),range:selection)
         }
         view.attributedText = display
+        coordinator.present(view)
+    }
+
+    static func dismantleUIView(_ view:UITextView,coordinator:Coordinator) {
+        coordinator.dismiss()
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextView, context: Context) -> CGSize? {
@@ -78,7 +88,11 @@ struct ReadingText: UIViewRepresentable {
             let ideal = uiView.sizeThatFits(CGSize(width:CGFloat(10000),height:CGFloat.greatestFiniteMagnitude))
             return CGSize(width:ceil(ideal.width)+1,height:ceil(ideal.height))
         }
-        guard let width = proposal.width, width > 0 else { return nil }
+        guard var width = proposal.width, width > 0 else { return nil }
+        if mode == .question {
+            let ideal = uiView.attributedText.boundingRect(with:CGSize(width:10000,height:10000),options:[.usesLineFragmentOrigin,.usesFontLeading],context:nil)
+            width = min(width,ceil(ideal.width)+3)
+        }
         return CGSize(width:width,height:ceil(uiView.sizeThatFits(CGSize(width:width,height:.greatestFiniteMagnitude)).height))
     }
 
@@ -92,6 +106,27 @@ struct ReadingText: UIViewRepresentable {
         private let tokenizer = NLTokenizer(unit:.word)
 
         init(_ value:ReadingText) { parent = value }
+
+        private var floating:SelectionBar?
+
+        func dismiss() {
+            floating?.close()
+            floating = nil
+        }
+
+        func present(_ view:UITextView) {
+            guard let highlight, !parent.controls.isEmpty else { dismiss(); return }
+            if floating == nil {
+                floating = SelectionBar(text:view,commands:parent.controls) { [weak self] value in
+                    self?.select(value)
+                }
+            }
+            floating?.update(highlight,commands:parent.controls)
+        }
+
+        @objc func whole(_ gesture:UITapGestureRecognizer) {
+            select(NSRange(location:0,length:parent.text.utf16.count))
+        }
 
         private func token(_ gesture:UIGestureRecognizer) -> NSRange? {
             guard let view = gesture.view as? UITextView,
@@ -160,43 +195,40 @@ struct LookupText: View {
     }
 
     var body: some View {
-        VStack(alignment:.leading,spacing:2) {
-            ReadingText(text:text,language:language,mode:mode,
-                    selection:$selection,identifier:identifier,heading:heading)
+        ReadingText(text:text,language:language,mode:mode,
+                    selection:$selection,controls:commands,identifier:identifier,heading:heading)
             .fixedSize(horizontal:false,vertical:true)
             .accessibilityAction(named:Text(library.ui.t("查词"))) { selection = NSRange(location:0,length:text.utf16.count) }
-            if !selected.isEmpty {
-                HStack(spacing:3) {
-                    action("magnifyingglass","查词","lookup") { lookup(selected) }
-                    action("speaker.wave.2","朗读","read") {
-                        library.pronounce(selected,ReadingText.selectionLanguage(selected,default:language))
-                    }
-                    if let quote {
-                        if mode == .chatSentence, let match = bounds {
-                            action("text.alignleft","查整句","sentence") {
-                                let tokenizer = NLTokenizer(unit:.sentence)
-                                tokenizer.string = text
-                                lookup(ReadingText.query(String(text[tokenizer.tokenRange(at:match.lowerBound)])))
-                            }
-                        }
-                        action("quote.bubble","引用","quote") {
-                            let excerpt = bounds.map { String(text[$0]) } ?? selected
-                            clear()
-                            DispatchQueue.main.async { quote(excerpt) }
-                        }
-                    }
-                    action("doc.on.doc","复制","copy") { UIPasteboard.general.string = bounds.map { String(text[$0]) } ?? selected }
-                    action("xmark","取消选中","clear",clear)
-                }.fixedSize(horizontal:mode == .related,vertical:true).buttonStyle(.plain).foregroundStyle(mode == .question ? Color.white : language.tint)
-                    .padding(.horizontal,4).background(language.tint.opacity(0.09),in:Capsule())
-            }
-        }.onChange(of:text) { clear() }.onChange(of:language) { clear() }
+            .onChange(of:text) { clear() }.onChange(of:language) { clear() }
+            .onDisappear { clear() }
     }
 
-    private func action(_ image:String,_ title:String,_ id:String,_ perform:@escaping ()->Void) -> some View {
-        Button(action:perform) {
-            Image(systemName:image).font(.subheadline.weight(.semibold))
-                .frame(minWidth:26,idealWidth:35,maxWidth:35,minHeight:38).contentShape(Rectangle())
-        }.accessibilityLabel(library.ui.t(title)).accessibilityIdentifier(id + "-selection")
+    private var commands:[SelectionCommand] {
+        guard !selected.isEmpty else { return [] }
+        let excerpt = bounds.map { String(text[$0]) } ?? selected
+        let value = selected
+        let ui = library.ui
+        var items:[SelectionCommand] = [
+            .init("magnifyingglass",ui.t("查词"),"lookup") { lookup(value) },
+            .init("speaker.wave.2",ui.t("朗读"),"read") {
+                library.pronounce(value,ReadingText.selectionLanguage(value,default:language))
+            }
+        ]
+        if let quote {
+            if mode == .chatSentence,let match = bounds {
+                items.append(.init("text.alignleft",ui.t("查整句"),"sentence") {
+                    let tokenizer = NLTokenizer(unit:.sentence)
+                    tokenizer.string = text
+                    lookup(ReadingText.query(String(text[tokenizer.tokenRange(at:match.lowerBound)])))
+                })
+            }
+            items.append(.init("quote.bubble",ui.t("引用"),"quote") {
+                clear()
+                DispatchQueue.main.async { quote(excerpt) }
+            })
+        }
+        items.append(.init("doc.on.doc",ui.t("复制"),"copy") { UIPasteboard.general.string = excerpt })
+        items.append(.init("xmark",ui.t("取消选中"),"clear",clear))
+        return items
     }
 }

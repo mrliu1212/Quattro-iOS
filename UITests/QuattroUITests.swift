@@ -1282,8 +1282,13 @@ extension QuattroUITests {
         let term = app.textViews["reading-term"]
         if !term.isHittable { app.swipeUp() }
         term.coordinate(withNormalizedOffset:.zero).withOffset(CGVector(dx:12,dy:9)).press(forDuration:1)
-        XCTAssertTrue(app.buttons["clear-selection"].waitForExistence(timeout:5))
-        app.buttons["clear-selection"].tap()
+        let clear = app.buttons["clear-selection"].firstMatch
+        XCTAssertTrue(clear.waitForExistence(timeout:5))
+        if !clear.isHittable || clear.frame.maxY > app.windows.firstMatch.frame.height * 0.72 {
+            app.swipeUp(velocity:.slow)
+        }
+        XCTAssertTrue(clear.wait(for:\.isHittable,toEqual:true,timeout:6))
+        clear.tap()
         XCTAssertTrue(selection.waitForNonExistence(timeout:5))
         XCTAssertTrue(app.textViews["reading-pattern"].waitForExistence(timeout:5))
     }

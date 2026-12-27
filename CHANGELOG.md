@@ -1,5 +1,10 @@
 # Release notes
 
+## 2.8.2 · Build 23
+
+- Show the publisher and linked headline on the Daily card. Keep today’s news accessible after rotating to offline practice, with an explicit return or retry action.
+- Show the original RSS excerpt alongside translated news on demand. The full article opens on the publisher’s site.
+
 ## 2.8.1 · Build 22
 
 - Search chat questions and replies across all days. Simplify Markdown for display and size outgoing bubbles to their text.

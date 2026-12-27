@@ -47,7 +47,7 @@ struct DailyCard: View {
                 Button { withAnimation(.easeInOut(duration:0.22)) { plan.rotate() } } label: {
                     Image(systemName:"arrow.triangle.2.circlepath").font(.subheadline.bold())
                         .frame(width:44,height:44).contentShape(Rectangle())
-                }.accessibilityLabel(ui.t("换一句"))
+                }.accessibilityLabel(ui.t("换一句")).accessibilityIdentifier("rotate-daily")
             }.foregroundStyle(Color.ink)
             HStack(spacing:9) {
                 Button { choosing = true } label: {
@@ -73,14 +73,30 @@ struct DailyCard: View {
                 .padding(.top,13).padding(.trailing,10)
             Text(item.meaning).font(.subheadline.weight(.medium)).foregroundStyle(Color.ink.opacity(0.8))
                 .fixedSize(horizontal:false,vertical:true).padding(.top,7).padding(.trailing,18)
+            if plan.news {
+                VStack(alignment:.leading,spacing:6) {
+                    if let story = item.bulletin ?? plan.draw.story.flatMap({ $0.current(at:Date()) ? $0 : nil }) {
+                        Link(destination:story.url) {
+                            VStack(alignment:.leading,spacing:4) {
+                                Label(ui.t("阅读新闻原文") + " · " + story.publisher,systemImage:"arrow.up.right.square")
+                                    .font(.caption.bold())
+                                Text(story.title).font(.footnote.weight(.medium)).lineLimit(2)
+                                    .multilineTextAlignment(.leading).foregroundStyle(Color.ink)
+                            }.frame(maxWidth:.infinity,alignment:.leading).contentShape(Rectangle())
+                        }.accessibilityIdentifier("daily-source")
+                    } else if plan.draw.checked != nil {
+                        Text(ui.t("暂未获取到今日新闻")).font(.caption).foregroundStyle(Color.soft)
+                    }
+                    if plan.draw.offset != 0 || (item.bulletin == nil && plan.draw.checked != nil) {
+                        Button { plan.returnToNews() } label: {
+                            Label(ui.t(plan.draw.offset != 0 ? "返回今日新闻" : "重试"),systemImage:"arrow.clockwise")
+                                .font(.caption.bold()).frame(minHeight:32)
+                        }.accessibilityIdentifier("daily-news-retry")
+                    }
+                }.padding(.trailing,10).padding(.top,10)
+            }
             HStack(spacing:12) {
                 Listen(entry:item.entry)
-                if let story = item.bulletin {
-                    Link(destination:story.url) {
-                        Label(ui.t("原文"),systemImage:"newspaper")
-                            .font(.subheadline.bold()).frame(minHeight:44)
-                    }.accessibilityIdentifier("daily-source")
-                }
                 Button { open(item) } label: {
                     HStack(spacing:5) {
                         Text(ui.t("查看拆解"))

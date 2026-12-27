@@ -1333,6 +1333,12 @@ extension QuattroUITests {
         tab("Search")
         let source = app.buttons["daily-source"].firstMatch
         XCTAssertTrue(source.wait(for:\.isHittable,toEqual:true,timeout:15))
+        app.buttons["rotate-daily"].firstMatch.tap()
+        let back = app.buttons["daily-news-retry"].firstMatch
+        XCTAssertTrue(back.waitForExistence(timeout:8))
+        XCTAssertTrue(source.exists)
+        back.tap()
+        XCTAssertTrue(back.waitForNonExistence(timeout:8))
         let open = app.buttons["open-daily"].firstMatch
         if !open.isHittable { app.swipeUp(velocity:.slow) }
         XCTAssertTrue(open.wait(for:\.isHittable,toEqual:true,timeout:10))

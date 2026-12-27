@@ -104,7 +104,7 @@ struct ShortRead: View {
                         VStack(alignment:.leading,spacing:5) {
                             HStack(spacing:4) {
                                 Image(systemName:"newspaper")
-                                Text(ui.t("原文") + " · " + story.publisher)
+                                Text(ui.t("阅读新闻原文") + " · " + story.publisher)
                                 Image(systemName:"arrow.up.right")
                             }.font(.caption.bold()).foregroundStyle(violet)
                             Text(story.title).font(.subheadline.weight(.medium)).foregroundStyle(Color.ink)
@@ -121,6 +121,13 @@ struct ShortRead: View {
                     }.accessibilityIdentifier("share-article")
                 }.buttonStyle(.plain).padding(11)
                     .background(violet.opacity(0.06),in:RoundedRectangle(cornerRadius:15))
+            }
+            if let story, let summary = story.summary, page?.language != story.originalLanguage {
+                DisclosureGroup(ui.t("原文摘录") + " · " + story.originalLanguage.native) {
+                    LookupText(text:summary,language:story.originalLanguage,identifier:"original-excerpt",mode:.definition) {
+                        show($0,language:story.originalLanguage)
+                    }.padding(.top,6)
+                }.font(.footnote.weight(.medium)).tint(violet)
             }
             if let page {
                 if page.language != study {

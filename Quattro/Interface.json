@@ -2473,6 +2473,10 @@
     "Guarda una plantilla nueva. Si dejas el nombre en blanco, se asignará uno automáticamente.",
     "Speichere eine neue Vorlage. Ein leerer Name wird automatisch ergänzt."
   ],
+  "阅读新闻原文": ["Read original article", "Leggi l’articolo originale", "Leer artículo original", "Originalartikel lesen"],
+  "原文摘录": ["Original excerpt", "Estratto originale", "Extracto original", "Originalauszug"],
+  "返回今日新闻": ["Back to today’s news", "Torna alle notizie di oggi", "Volver a las noticias de hoy", "Zurück zu den heutigen Nachrichten"],
+  "暂未获取到今日新闻": ["No news available yet today.", "Nessuna notizia disponibile per oggi.", "Aún no hay noticias de hoy.", "Heute sind noch keine Nachrichten verfügbar."],
   "原文": [
     "Source",
     "Fonte",

@@ -131,6 +131,10 @@ struct InterestChecks {
         precondition(plan.draw.story == nil)
         while plan.draw.offset != 0 { plan.rotate() }
         plan.accept(story,generated:nil,token:plan.draw.token,now:now)
+        plan.rotate()
+        precondition(plan.draw.story == story && plan.lesson(source:.es,language:.zh,order:Lang.editorial,now:now).bulletin == nil)
+        plan.returnToNews(now:now)
+        precondition(plan.lesson(source:.es,language:.zh,order:Lang.editorial,now:now).bulletin?.url == story.url)
         let copy = DailyPlan(defaults:defaults,deck:deck,now:now)
         let news = copy.lesson(source:.es,language:.zh,order:Lang.editorial)
         precondition(news.context.contains(story.title) && news.context.contains(story.summary!))

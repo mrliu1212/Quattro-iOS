@@ -182,6 +182,16 @@ final class DailyPlan {
         persist()
     }
 
+    func returnToNews(now: Date = Date()) {
+        guard news else { return }
+        roll(now)
+        state.draw?.offset = 0
+        state.draw?.token = UUID()
+        if draw.story?.current(at:now) != true { state.draw?.checked = nil }
+        version += 1
+        persist()
+    }
+
     func lookupNeeded(at now: Date) -> Bool {
         guard news, draw.offset == 0 else { return false }
         if let story = draw.story, !story.current(at:now) || story.summary == nil { return true }

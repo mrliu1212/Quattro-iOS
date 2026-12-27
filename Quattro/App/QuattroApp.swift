@@ -10,6 +10,9 @@ struct QuattroApp: App {
         if ProcessInfo.processInfo.arguments.contains("-uiTesting") {
             if ProcessInfo.processInfo.arguments.contains("-resetTestDefaults") { UserDefaults.standard.removePersistentDomain(forName: "QuattroUITests") }
             let testDefaults = UserDefaults(suiteName: "QuattroUITests")!
+            if ProcessInfo.processInfo.arguments.contains("-testImageStrip") {
+                testDefaults.set(true,forKey:"google-images-inline")
+            }
             if ProcessInfo.processInfo.arguments.contains("-legacySaved") {
                 let old = [Entry(word: "pan", source: .es)]
                 testDefaults.set(try? JSONEncoder().encode(old), forKey: "favorites")
@@ -58,7 +61,7 @@ struct QuattroApp: App {
                     }
                 }
             }
-            .environment(library).environment(\.locale, Locale(identifier: ui.voice)).tint(.cobalt).foregroundStyle(Color.ink)
+            .environment(library).environment(\.locale, Locale(identifier: ui.voice)).tint(tab == 0 ? Color.sky : tab == 2 ? WordTopic.pine : Color.cobalt).foregroundStyle(Color.ink)
             .alert(ui.t("无法保存记录"), isPresented: $library.storageIssue) { Button(ui.t("知道了")) {} }
             .alert(ui.t("无法朗读"), isPresented: $library.audioIssue) {
                 Button(ui.t("知道了")) {}
@@ -105,11 +108,11 @@ struct SearchHome: View {
                         Button { history = true } label: {
                             Image(systemName: "clock.arrow.circlepath").font(.system(size: 21, weight: .medium))
                                 .foregroundStyle(Color.ink).frame(width: 44, height: 44)
-                                .background(.white, in: Circle())
+                                .glassChip(.cobalt,in:Circle())
                         }.accessibilityLabel(ui.t("查询历史"))
-                    }.padding(.top, 12).padding(.bottom, 21)
+                    }.padding(.top, 10).padding(.bottom, 14)
                     HStack(spacing: 10) {
-                        Image(systemName: "magnifyingglass").font(.title3.weight(.medium)).foregroundStyle(Color.soft)
+                        Image(systemName: "magnifyingglass").font(.body.weight(.medium)).foregroundStyle(Color.soft)
                         TextField(ui.t("输入单词或短语"), text: $query).font(.subheadline)
                             .textInputAutocapitalization(.never).autocorrectionDisabled()
                             .submitLabel(.search).onSubmit(search).focused($typing)
@@ -125,10 +128,12 @@ struct SearchHome: View {
                             }.accessibilityLabel(ui.t("清空输入"))
                         }
                         Button { query.cleaned.isEmpty ? (typing = true) : search() } label: {
-                            Image(systemName: "arrow.right").font(.system(size: 19, weight: .bold))
-                                .frame(width: 44, height: 44).foregroundStyle(.white).background(Color.cobalt, in: Circle())
+                            Image(systemName: "arrow.right").font(.system(size: 15, weight: .bold))
+                                .frame(width:34,height:34).foregroundStyle(.white)
+                                .glassChip(.cobalt,in:Circle(),filled:true)
+                                .frame(width:44,height:44).contentShape(Rectangle())
                         }.accessibilityLabel(ui.t("查询"))
-                    }.padding(.leading, 17).padding(.trailing, 9).frame(minHeight: 55)
+                    }.padding(.leading, 14).padding(.trailing, 1).frame(minHeight: 46)
                         .panel(22).overlay(RoundedRectangle(cornerRadius: 22).stroke(Color.cobalt.opacity(typing ? 0.6 : 0.10)))
                     HStack(spacing: 4) {
                         Menu {
@@ -325,6 +330,9 @@ struct Settings: View {
                     }
                     Toggle(ui.t("搜索时自动打开键盘"),isOn:$library.focusSearch)
                     Toggle(ui.t("Google 网页"),isOn:$library.webResults)
+                    Toggle(ui.t("Google 图片"),isOn:$library.imagePreview).accessibilityIdentifier("google-images")
+                    Text(ui.t("开启图片预览后，每次打开词卡都会将查询发送给 Google。"))
+                        .font(.footnote).foregroundStyle(Color.soft)
                 }
                 Section {
                     let enabled = library.order.filter { !library.hiddenResultLanguages.contains($0) }

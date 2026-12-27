@@ -365,7 +365,7 @@ final class Lexicon {
             l != source && (rows.contains { $0.0 == l } || hits.contains { $0.lang == l })
         }
         var senses = rows.filter { $0.0 == source }.map { $0.1 }
-        if source == .es, let groups = usage[word.lowercased()] {
+        if let groups = usage[source.rawValue + ":" + word.lowercased()] ?? (source == .es ? usage[word.lowercased()] : nil) {
             var included = Set<String>()
             senses = senses.compactMap { sense in
                 // The English homonyms dating (geology) and appointment (a position)
@@ -377,7 +377,7 @@ final class Lexicon {
                 item.equivalentIDs = group.ids
                 if let pages = group.pages {
                     item.usage = pages
-                    for (lang,term) in group.terms { item.terms[lang] = [term] }
+                    for (lang,term) in group.terms { item.terms[lang] = term.components(separatedBy:" · ") }
                 }
                 return item
             }
@@ -510,6 +510,30 @@ struct LessonRequest {
         return "lesson-v4|" + fields.map { "\($0.utf8.count):" + $0 }.joined()
     }
 
+    var comparisonKey: String {
+        "compare-v1|" + cacheKey + "|" + (sense.terms[target] ?? []).joined(separator:"\u{1f}")
+    }
+
+    private func normalizedTerm(_ text:String) -> String {
+        var words = text.cleaned.lowercased().folding(options:[.widthInsensitive],locale:nil)
+            .trimmingCharacters(in:.punctuationCharacters).split(whereSeparator:\.isWhitespace).map(String.init)
+        let articles: [Lang:Set<String>] = [.en:["the","a","an"], .it:["il","lo","la","un","uno","una"],
+            .es:["el","la","un","una"], .de:["der","die","das","ein","eine"]]
+        if words.count > 1, let first = words.first, articles[target]?.contains(first) == true { words.removeFirst() }
+        return words.joined(separator:" ")
+    }
+
+    func distinctTerms(_ candidates:[String], excluding:[String]) -> [String] {
+        var seen = Set(excluding.map(normalizedTerm))
+        return candidates.map(\.cleaned).filter { candidate in
+            let key = normalizedTerm(candidate)
+            return !key.isEmpty && candidate.count <= 64 && candidate.split(separator:" ").count <= 7
+                && candidate.rangeOfCharacter(from:CharacterSet(charactersIn:"|;:：；,，/()（）[]{}<>")) == nil
+                && acceptsTranslation(candidate,of:entry.word)
+                && seen.insert(key).inserted
+        }
+    }
+
     // Reject blank, duplicated, untranslated or off-topic examples before caching.
     func accepts(_ value: String, language: Lang) -> Bool {
         let text = value.cleaned
@@ -566,8 +590,8 @@ extension Lexicon {
             primary = header[1]
             ids = Set(header[2].split(separator:",").map(String.init)).union([header[1]])
             if lines.count == 1 { return }
-            guard (5...8).contains(lines.count), lines.dropFirst().allSatisfy({ $0.count == 4 }) else { return nil }
-            let order: [Lang] = [.zh,.en,.it,.es]
+            let order: [Lang] = lines[1].count == 5 ? [.zh,.en,.it,.es,.de] : Lang.editorial
+            guard (5...8).contains(lines.count), lines.dropFirst().allSatisfy({ $0.count == order.count }) else { return nil }
             terms = Dictionary(uniqueKeysWithValues:zip(order,lines[1]))
             let codes = order.map(\.rawValue)
             let examples = lines.dropFirst(3).map { Study.Aligned(scene:"",lines:Dictionary(uniqueKeysWithValues:zip(codes,$0))) }

@@ -6,7 +6,7 @@ import NaturalLanguage
 struct ReadingText: UIViewRepresentable {
     let text: String
     let language: Lang
-    enum Mode { case reading, chatSentence, chatExplanation, wordCard, related }
+    enum Mode { case reading, chatSentence, chatExplanation, wordCard, related, definition }
     let mode: Mode
     let actionTitle: String
     let searchTitle: String
@@ -23,7 +23,7 @@ struct ReadingText: UIViewRepresentable {
     }
 
     let open: (String) -> Void
-    @Binding var selected: String
+    @Binding var selected:String
     var identifier = "daily-reading"
     var heading = false
     var reset = 0
@@ -65,11 +65,11 @@ struct ReadingText: UIViewRepresentable {
             let base = UIFont.systemFont(ofSize:text.count > 58 ? 18 : 21,weight:.bold)
             let serif = base.fontDescriptor.withDesign(.serif) ?? base.fontDescriptor
             font = UIFontMetrics(forTextStyle:.title2).scaledFont(for:UIFont(descriptor:serif,size:base.pointSize))
-        } else { font = UIFont.preferredFont(forTextStyle:.body) }
+        } else { font = UIFont.preferredFont(forTextStyle:mode == .definition ? .callout : .body) }
         guard view.text != text || context.coordinator.size != size else { return }
         context.coordinator.size = size
         let style = NSMutableParagraphStyle()
-        style.lineSpacing = 5
+        style.lineSpacing = mode == .definition ? 4 : 5
         view.attributedText = NSAttributedString(string:text,attributes:[
             .font:font, .paragraphStyle:style, .foregroundColor:UIColor(Color.ink)
         ])
@@ -84,8 +84,8 @@ struct ReadingText: UIViewRepresentable {
     final class Coordinator: NSObject, UITextViewDelegate, UIGestureRecognizerDelegate {
         var parent: ReadingText
         var size: DynamicTypeSize?
-        var lastReset = 0
         var clearing = false
+        var lastReset = 0
         init(_ value: ReadingText) { parent = value }
 
         func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
@@ -118,47 +118,38 @@ struct ReadingText: UIViewRepresentable {
             return ReadingText.query(String(parent.text[bounds]))
         }
 
-        func textViewDidChangeSelection(_ textView: UITextView) {
-            guard !clearing else { return }
-            guard parent.mode != .chatSentence && parent.mode != .chatExplanation else { return }
-            let text = selection(textView.selectedRange)
-            if parent.selected != text { parent.selected = text }
+        func textViewDidChangeSelection(_ textView:UITextView) {
+            guard !clearing, parent.mode != .chatSentence, parent.mode != .chatExplanation else { return }
+            let value = selection(textView.selectedRange)
+            if value != parent.selected { parent.selected = value }
         }
 
         func textView(_ textView: UITextView, editMenuForTextIn range: NSRange,
                       suggestedActions: [UIMenuElement]) -> UIMenu? {
             let text = selection(range)
             guard !text.isEmpty else { return nil }
-            if parent.mode == .chatSentence || parent.mode == .chatExplanation {
-                let search = UIAction(title:parent.searchTitle,image:UIImage(systemName:"magnifyingglass")) { [weak self] _ in
-                    self?.parent.open(text)
-                }
-                let speak = UIAction(title:parent.readTitle,image:UIImage(systemName:"speaker.wave.2")) { [weak self] _ in
-                    self?.parent.speak(text)
-                }
-                var actions:[UIMenuElement] = [search,speak]
-                if parent.mode == .chatSentence,let bounds = Range(range,in:parent.text) {
-                    let token = NLTokenizer(unit:.sentence)
-                    token.string = parent.text
-                    let sentence = token.tokenRange(at:bounds.lowerBound)
-                    let whole = ReadingText.query(String(parent.text[sentence]))
-                    if whole != text && sentence.upperBound >= bounds.upperBound {
-                        actions.append(UIAction(title:parent.actionTitle) { [weak self] _ in self?.parent.open(whole) })
-                    }
-                }
-                return UIMenu(children:actions + suggestedActions)
+            let search = UIAction(title:parent.searchTitle,image:UIImage(systemName:"magnifyingglass")) { [weak self] _ in
+                self?.parent.open(text)
             }
-            let query = text
-            let action = UIAction(title: parent.actionTitle, image: UIImage(systemName: "character.book.closed")) { [weak self] _ in
-                self?.parent.open(query)
+            let speak = UIAction(title:parent.readTitle,image:UIImage(systemName:"speaker.wave.2")) { [weak self] _ in
+                self?.parent.speak(text)
             }
-            return UIMenu(children: [action] + suggestedActions)
+            var actions:[UIMenuElement] = [search,speak]
+            if parent.mode == .chatSentence,let bounds = Range(range,in:parent.text) {
+                let token = NLTokenizer(unit:.sentence)
+                token.string = parent.text
+                let sentence = token.tokenRange(at:bounds.lowerBound)
+                let whole = ReadingText.query(String(parent.text[sentence]))
+                if whole != text && sentence.upperBound >= bounds.upperBound {
+                    actions.append(UIAction(title:parent.actionTitle) { [weak self] _ in self?.parent.open(whole) })
+                }
+            }
+            return UIMenu(children:actions + suggestedActions)
         }
     }
 }
 
-/// Every selectable span owns its own native selection. A blank selection hides
-/// the controls, and an explicit cancel also dismisses the handles and edit menu.
+/// Chat uses only the native menu. Other surfaces add a compact lookup row below the text.
 struct LookupText: View {
     @Environment(Library.self) private var library
     let text: String
@@ -180,36 +171,31 @@ struct LookupText: View {
     }
 
     var body: some View {
-        VStack(alignment:.leading,spacing:6) {
+        VStack(alignment:.leading,spacing:2) {
             ReadingText(text:text,language:language,mode:mode,
-                        actionTitle:library.ui.t(mode == .chatSentence ? "查整句" : "查词"),
-                        searchTitle:library.ui.t("查词"),readTitle:library.ui.t("朗读"),
-                        speak:{ library.pronounce($0,ReadingText.selectionLanguage($0,default:language)) },open:lookup,
-                        selected:$selected,identifier:identifier,heading:heading,reset:reset)
-                .fixedSize(horizontal:false,vertical:true)
-            if !selected.isEmpty && mode != .chatSentence && mode != .chatExplanation {
-                HStack(spacing:3) {
+                    actionTitle:library.ui.t("查整句"),searchTitle:library.ui.t("查词"),
+                    readTitle:library.ui.t("朗读"),speak:{ value in
+                        library.pronounce(value,mode == .chatSentence || mode == .chatExplanation
+                            ? ReadingText.selectionLanguage(value,default:language) : language)
+                    },open:lookup,selected:$selected,identifier:identifier,heading:heading,reset:reset)
+            .fixedSize(horizontal:false,vertical:true)
+            if mode != .chatSentence && mode != .chatExplanation && !selected.isEmpty {
+                HStack(spacing:4) {
                     Button { lookup(selected) } label: {
-                        Label(library.ui.t("查词") + " · " + selected, systemImage: "magnifyingglass")
-                            .font(mode == .reading ? .subheadline.bold() : .caption.weight(.semibold))
-                            .lineLimit(mode == .reading ? 2 : 1).multilineTextAlignment(.leading)
-                            .padding(.horizontal, mode == .reading ? 12 : 10).padding(.vertical, 6)
-                            .frame(minHeight: mode == .reading ? 36 : 30)
-                            .background(language.tint.opacity(0.10), in: Capsule())
-                            .frame(minHeight: 44).contentShape(Rectangle())
+                        Label(library.ui.t("查词") + " · " + selected,systemImage:"magnifyingglass")
+                            .font(.caption.weight(.semibold)).lineLimit(1).truncationMode(.tail)
+                            .padding(.horizontal,10).frame(height:29)
+                            .background(language.tint.opacity(0.10),in:Capsule())
+                            .frame(minHeight:38).contentShape(Rectangle())
                     }.accessibilityIdentifier("lookup-selection")
                     Button(action:clear) {
-                        Image(systemName:"xmark").font(.system(size:12,weight:.bold))
-                            .frame(width:28,height:28).background(language.tint.opacity(0.13),in:Circle())
-                            .frame(width:44,height:44).contentShape(Rectangle())
+                        Image(systemName:"xmark").font(.caption.bold()).frame(width:28,height:28)
+                            .background(language.tint.opacity(0.12),in:Circle())
+                            .frame(width:38,height:38).contentShape(Rectangle())
                     }.accessibilityLabel(library.ui.t("取消选中")).accessibilityIdentifier("clear-selection")
-                    Spacer(minLength:0)
+                        .layoutPriority(1)
                 }.buttonStyle(.plain).foregroundStyle(language.tint)
-                    // For a one-line answer iOS can place its edit menu directly
-                    // below the handles. Keep the selection actions tappable.
-                    .padding(.top, mode == .reading || mode == .wordCard ? 0 : 58)
             }
-        }
-        .onChange(of:text) { clear() }
+        }.onChange(of:text) { clear() }
     }
 }

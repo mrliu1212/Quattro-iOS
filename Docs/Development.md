@@ -38,7 +38,7 @@ The app folder is an Xcode synchronized group. Add Swift files in the relevant s
 1. Search cleans the query and calls `Lexicon.lookup`. The app ranks a direct curated match, senses from the supplement and verb candidates. An explicit source language takes precedence.
 2. `ResultView` records an entry once per source. Changing a translation tab does not count as another lookup. `SenseList` preserves an explicitly selected sense. A validated verb form can change the displayed title without rewriting the entry ID. Keep non-verb homonyms such as `cita` intact.
 3. The active target selects the translation of examples. The source language owns example sentences. A separate study language controls the tutor. Current prompts default to the page language, with a fallback if it is the study language.
-4. Word, example and verb discussions share a thread per source and lemma when available. Daily phrases have their own threads. Recent turns are bounded for the model. Folding a turn never deletes its stored text.
+4. Word, example and verb discussions share a thread per source and lemma when available. Daily phrases have their own threads. Recent turns are bounded for the model. PracticePlan.foldedIDs counts explicit lines and estimates tokens from newest to oldest. It keeps the latest visible, honors explicit overrides and only affects display. Confirmed deletion removes the scoped SQLite row (including its summary and topic) and the in-memory turn before the next request. Other turns and previously sent requests are unchanged.
 
 ### Storage
 
@@ -137,4 +137,4 @@ git push -u origin HEAD
 
 ### App icon
 
-Edit the two vector layers in `Quattro/Lingora.icon` with Icon Composer. Both build configurations select Lingora. The white background and independent azure and violet glass layers are compiled by Xcode. Refresh `Docs/Images/LingoraIcon.png` after artwork changes.
+Edit the three vector layers in `Quattro/Lingora.icon` with Icon Composer. Both build configurations select Lingora. The white background and independent sky blue, blue and green glass layers are compiled by Xcode. Refresh `Docs/Images/LingoraIcon.png` after artwork changes.

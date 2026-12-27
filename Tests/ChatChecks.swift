@@ -102,6 +102,19 @@ struct ChatChecks {
         precondition((try? ChatAPI.request(for: plan, model: .device, key: groqKey)) == nil)
         precondition((try? ChatAPI.request(for: plan, model: .router, key: groqKey)) == nil)
         precondition((try? ChatAPI.request(for: plan, model: .auto, key: groqKey)) == nil)
+        let isolated = ActivityLog(path:":memory:")
+        var removed = previous
+        removed.summary = "deleted-summary-marker"
+        precondition(isolated.save(removed,in:"chat|general") && isolated.save(local,in:"chat|general"))
+        precondition(isolated.deleteTurn(removed.id,in:"chat|general"))
+        let retained = isolated.turns(in:"chat|general")
+        for model in [ChatModel.oss120, .router] {
+            let nextPlan = PracticePlan(focus:focus,context:"",history:retained,question:"continue",effort:.deep,expandedContext:true)
+            let nextRequest = try ChatAPI.request(for:nextPlan,model:model,key:model == .router ? "sk-or-ignored-test-key" : "gsk_ignored-test-key")
+            let json = String(decoding:nextRequest.httpBody!,as:UTF8.self)
+            precondition(json.contains("local question") && !json.contains("cloud question") && !json.contains("cloud answer") && !json.contains("deleted-summary-marker"))
+        }
+        print("PASS removed exchange excluded from both provider request bodies")
         print("PASS cross-model history, language changes, collapsed turns, route priority and key isolation")
         func meter(_ code: Int, _ data: String, _ headers: [String:String] = [:]) -> ChatResponse {
             let http = HTTPURLResponse(url: ChatProvider.groq.endpoint, statusCode: code,

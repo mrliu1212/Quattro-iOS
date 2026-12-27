@@ -1,7 +1,8 @@
 import SwiftUI
 
 extension Color {
-    static let paper = Color(red: 0.977, green: 0.974, blue: 0.954)
+    static let sky = Color(red:0.00,green:0.48,blue:0.72)
+    static let paper = Color(red:0.965,green:0.978,blue:0.988)
     static let ink = Color(red: 0.095, green: 0.14, blue: 0.22)
     static let cobalt = Color(red: 0.12, green: 0.30, blue: 0.82)
     static let soft = Color(red: 0.39, green: 0.42, blue: 0.49)
@@ -58,6 +59,15 @@ struct Badge: View {
 }
 
 extension View {
+    @ViewBuilder func glassChip<S:Shape>(_ tint:Color, in shape:S, filled:Bool = false) -> some View {
+        if #available(iOS 26, *) {
+            self.background(filled ? tint : Color.clear,in:shape)
+                .glassEffect(.regular.tint(tint.opacity(filled ? 0.70 : 0.10)),in:shape)
+        } else {
+            self.background(tint.opacity(filled ? 1 : 0.10),in:shape)
+        }
+    }
+
     func panel(_ radius: CGFloat = 22) -> some View {
         self.background(.white, in: RoundedRectangle(cornerRadius: radius))
             .overlay(RoundedRectangle(cornerRadius: radius).stroke(.black.opacity(0.045)))
@@ -196,5 +206,30 @@ struct ExampleTools: View {
                 .accessibilityIdentifier(id)
                 .accessibilityLabel(library.ui.t("问这句") + " " + row.sentence)
         }
+    }
+}
+
+/// Two rounded lobes and a smiling face, drawn at the menu label's scale.
+struct ThinkingBadge: View {
+    var body: some View {
+        ZStack {
+            HStack(spacing:-2) {
+                ForEach(0..<2,id:\.self) { i in
+                    VStack(spacing:-5) {
+                        Circle().frame(width:10,height:10)
+                        Circle().frame(width:12,height:12)
+                        Circle().frame(width:10,height:10)
+                    }.offset(x:i == 0 ? 1 : -1)
+                }
+            }.foregroundStyle(Color.sky.gradient)
+            HStack(spacing:4) {
+                Circle().frame(width:2,height:2)
+                Circle().frame(width:2,height:2)
+            }.offset(y:-1.5)
+            Path { p in
+                p.move(to:CGPoint(x:8,y:12))
+                p.addQuadCurve(to:CGPoint(x:14,y:12),control:CGPoint(x:11,y:16))
+            }.stroke(.white,style:StrokeStyle(lineWidth:1.4,lineCap:.round))
+        }.foregroundStyle(.white).frame(width:22,height:20).accessibilityHidden(true)
     }
 }

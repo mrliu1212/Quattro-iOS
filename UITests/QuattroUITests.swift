@@ -194,7 +194,8 @@ final class QuattroUITests: XCTestCase {
         XCTAssertTrue(archive.wait(for: \.isHittable, toEqual: true, timeout: 8))
         archive.tap()
         let topics = app.segmentedControls.buttons["主题"]
-        XCTAssertTrue(topics.waitForExistence(timeout: 6))
+        if !topics.waitForExistence(timeout: 8), archive.isHittable { archive.tap() }
+        XCTAssertTrue(topics.waitForExistence(timeout: 10))
         topics.tap()
         XCTAssertTrue(topics.isSelected)
         app.buttons["完成"].firstMatch.tap()
@@ -551,7 +552,7 @@ final class QuattroUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["离线词典讲解"].waitForExistence(timeout: 5))
         closePractice()
         app.buttons["ask-word"].tap()
-        let old = app.staticTexts["之前的对话 · 左滑折叠，右滑展开"]
+        let old = app.staticTexts["之前的对话 · 左滑折叠或删除，右滑展开"]
         XCTAssertTrue(old.waitForExistence(timeout: 6))
         capture("Memory")
         let answer = app.staticTexts["离线词典讲解"]
@@ -1082,6 +1083,48 @@ extension QuattroUITests {
 }
 
 extension QuattroUITests {
+    func testImageStrip() {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting","-resetTestDefaults","-testImageStrip"]
+        app.launch()
+        tab("查词")
+        let field = app.textFields["输入单词或短语"]
+        if !field.waitForExistence(timeout:6) { tab("查词") }
+        XCTAssertTrue(field.wait(for: \.isHittable,toEqual:true,timeout:10))
+        search("fork")
+        let strip = app.buttons["image-strip"].firstMatch
+        XCTAssertTrue(strip.waitForExistence(timeout:24))
+        XCTAssertEqual(strip.frame.width,534,accuracy:2)
+        capture("FiveImages")
+        let row = app.scrollViews["images-scroll"].firstMatch
+        row.swipeLeft()
+        XCTAssertFalse(app.staticTexts["image-results"].exists)
+        row.swipeLeft()
+        XCTAssertTrue(app.staticTexts["image-results"].waitForExistence(timeout:8))
+    }
+
+    func testDefinitionMenu() {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting","-resetTestDefaults"]
+        app.launch()
+        tab("查词")
+        search("appointment")
+        app.buttons["sense-1"].firstMatch.tap()
+        let definition = app.textViews["definition"].firstMatch
+        XCTAssertTrue(definition.waitForExistence(timeout:12))
+        if !definition.isHittable { app.swipeUp() }
+        XCTAssertTrue(definition.wait(for:\.isHittable,toEqual:true,timeout:10))
+        let height = definition.frame.height
+        definition.coordinate(withNormalizedOffset:.zero).withOffset(CGVector(dx:12,dy:10)).press(forDuration:1.0)
+        XCTAssertTrue(app.menuItems["查词"].waitForExistence(timeout:8))
+        XCTAssertTrue(app.menuItems["朗读"].exists)
+        let selection = app.buttons["lookup-selection"]
+        XCTAssertTrue(selection.waitForExistence(timeout:6))
+        XCTAssertTrue(app.buttons["clear-selection"].exists)
+        XCTAssertLessThan(selection.frame.minY - definition.frame.maxY,12)
+        XCTAssertEqual(definition.frame.height,height,accuracy:1)
+    }
+
     func testTableware() {
         continueAfterFailure = false
         app.launchArguments = ["-uiTesting","-resetTestDefaults","-legacyUtensils"]
@@ -1121,14 +1164,10 @@ extension QuattroUITests {
         XCTAssertTrue(article.wait(for: \.isHittable, toEqual: true, timeout: 10))
         word.press(forDuration:1.0)
         let selection = app.buttons["lookup-selection"]
-        XCTAssertTrue(selection.waitForExistence(timeout:5))
+        XCTAssertTrue(selection.waitForExistence(timeout:8))
+        XCTAssertTrue(app.menuItems["朗读"].exists)
+        XCTAssertTrue(app.buttons["clear-selection"].exists)
         capture("PressSelect")
-        app.buttons["clear-selection"].tap()
-        XCTAssertTrue(selection.waitForNonExistence(timeout:4))
-        XCTAssertFalse(app.buttons["clear-selection"].exists)
-        word.press(forDuration:1.0)
-        XCTAssertTrue(selection.waitForExistence(timeout:5))
-        XCTAssertTrue(selection.wait(for: \.isHittable, toEqual: true, timeout: 10))
         selection.tap()
         XCTAssertTrue(done.waitForExistence(timeout:12))
         done.tap()

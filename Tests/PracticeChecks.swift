@@ -30,6 +30,30 @@ struct PracticeChecks {
         precondition(store.mergePracticeHistory(dictionary: dictionary))
         var turns = store.turns(in:key)
         precondition(turns.map(\.id) == [first.id,second.id] && turns[0].collapsed == true)
+        let window = (1...11).map { DialogueTurn(question:"q\($0)",answer:"a") }
+        precondition(PracticePlan.foldedIDs(window,budget:4096) == [window[0].id])
+        var manual = window
+        manual[0].collapsed = false
+        precondition(PracticePlan.foldedIDs(manual,budget:4096).isEmpty)
+        let long = DialogueTurn(question:"long",answer:String(repeating:"z",count:13000))
+        precondition(PracticePlan.foldedIDs([long,second],budget:4096) == [long.id])
+        precondition(PracticePlan.foldedIDs([long,second],budget:8192).isEmpty)
+        precondition(PracticePlan.foldedIDs([long],budget:4096).isEmpty)
+        var hidden = first
+        hidden.summary = "private-summary"
+        hidden.topic = "private-topic"
+        hidden.collapsed = true
+        let room = "chat|general"
+        let keep = DialogueTurn(question:"keep",answer:"kept")
+        precondition(store.save(hidden,in:key))
+        precondition(store.save(keep,in:room))
+        precondition(store.deleteTurn(hidden.id,in:key))
+        let after = ActivityLog(path:path.path)
+        precondition(after.turns(in:key).map(\.id) == [second.id])
+        precondition(after.turns(in:room).map(\.id) == [keep.id])
+        let cleaned = PracticePlan(focus:PracticeFocus(entry:decir,language:.zh,dialogue:true),context:"",history:after.turns(in:key),question:"go on")
+        precondition(!cleaned.prompt.contains("李华") && !cleaned.prompt.contains("private-summary"))
+        print("PASS automatic folding, manual expansion and scoped deletion after reopening")
         for i in 1...4 { turns.append(DialogueTurn(question:"Q\(i)",answer:"A\(i)")) }
         let focus = PracticeFocus(entry:decir,language:.zh,dialogue:true)
         let opening = PracticePlan(focus:focus,context:"",history:turns,question:"跟我练一段生活对话。")

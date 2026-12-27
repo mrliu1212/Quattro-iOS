@@ -202,6 +202,26 @@ struct PracticePlan {
 
     // Approximate usage. Keep whole exchanges, then consult older summaries and relevant text.
     static func cost(_ text: String) -> Int { max(1, (text.utf8.count + 2) / 3) }
+    // Display only. Never prune the request history just because a row is folded.
+    static func foldedIDs(_ turns: [DialogueTurn], budget: Int) -> Set<UUID> {
+        var ids = Set<UUID>()
+        var lines = 0, tokens = 0
+        for turn in turns.reversed() where !turn.answer.isEmpty {
+            let newest = lines == 0
+            if lines > 20 || tokens > budget {
+                if turn.collapsed != false { ids.insert(turn.id) }
+                continue
+            }
+            let text = turn.question + "\n" + turn.answer
+            lines += text.split(omittingEmptySubsequences:false, whereSeparator: \.isNewline).count
+            tokens += cost(text) + cost(turn.focus?.description ?? "") + 10
+            if turn.collapsed ?? (!newest && (lines > 20 || tokens > budget)) {
+                ids.insert(turn.id)
+            }
+        }
+        return ids
+    }
+
     private func learningHistory() -> [(String,String)] {
         var remaining = max(0, effort.budget - Self.cost(instructions) - Self.cost(question) - 320)
         var items: [(Int,String,String)] = []

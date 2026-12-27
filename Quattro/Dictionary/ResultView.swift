@@ -80,6 +80,9 @@ private struct SenseList: View {
             ScrollView {
                 VStack(alignment:.leading, spacing:16) {
                     heading
+                    if library.imagePreview {
+                        GoogleImages(query:entry.word).id(entry.id)
+                    }
                     if library.webResults {
                         WebLookup(query: entry.word)
                     }
@@ -123,6 +126,23 @@ private struct SenseList: View {
             }
         }
         .onChange(of:targets) { chosen = nil }
+        .task(id:"alternatives-\(active.rawValue)-\(filter ?? -1)-\(showAll)") {
+            guard !targets.isEmpty, #available(iOS 26,*), Tutor.issue == nil else { return }
+            // One on-device comparison at a time, independently of example availability.
+            let indices = filter.map { [$0] } ?? Array(visible.prefix(5))
+            for index in indices {
+                let item = request(senses[index])
+                guard !Task.isCancelled else { return }
+                guard !item.word.isEmpty, item.sense.terms[active]?.contains(item.word) == true,
+                      library.cached(item.comparisonKey) == nil else { continue }
+                do {
+                    try await Task.sleep(for:.milliseconds(220))
+                    let extra = try await Tutor.additionalTranslations(item)
+                    try Task.checkCancellation()
+                    library.store(extra,key:item.comparisonKey)
+                } catch { if Task.isCancelled { return } }
+            }
+        }
         .task(id:active.rawValue + String(showAll)) { if !targets.isEmpty { await translateMeanings() } }
         .sheet(item:$chat) { selection in conversation(selection) }
     }
@@ -587,9 +607,16 @@ private struct WordDetail: View {
                 }
                 if !request.word.isEmpty {
                     Text(ui.t("译词") + " · " + credit).font(.caption2.weight(.medium)).foregroundStyle(Color.soft)
+                    let terms = request.sense.terms[target] ?? []
+                    let offline = request.distinctTerms(terms,excluding:[request.word])
+                    alternatives(offline,origin:"离线词典")
+                    let extra = library.read([String].self,key:request.comparisonKey) ?? []
+                    alternatives(request.distinctTerms(extra,excluding:terms + [request.word]),origin:"端侧 AI")
                 }
                 if !text.isEmpty {
-                    Text(text).font(.callout).lineSpacing(4).textSelection(.enabled).accessibilityIdentifier("definition")
+                    LookupText(text:text, language:target, identifier:"definition", mode:.definition) {
+                        open(Entry(word:$0,source:target))
+                    }
                 } else {
                     Text(ui.t(loading ? "正在准备释义…" : "暂无释义"))
                         .font(.subheadline).foregroundStyle(Color.soft).frame(maxWidth:.infinity,alignment:loading ? .center : .leading)
@@ -649,6 +676,23 @@ private struct WordDetail: View {
             if phase == .active { today = Calendar.current.startOfDay(for: Date()) }
         }
         .task(id: "\(attempt)-\(today)") { await populate() }
+    }
+
+    @ViewBuilder private func alternatives(_ words:[String],origin:String) -> some View {
+        if !words.isEmpty {
+            HStack(alignment:.top,spacing:10) {
+                Text(ui.t(origin)).font(.caption.weight(.medium))
+                    .foregroundStyle(origin == "端侧 AI" ? Color.sky : Color.soft)
+                    .padding(.top,3).fixedSize()
+                VStack(alignment:.leading,spacing:6) {
+                    ForEach(words,id:\.self) { word in
+                        LookupText(text:word,language:target,identifier:"alternative-" + word,mode:.related) {
+                            open(Entry(word:$0,source:target))
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private func related(_ label: String, _ words: [String]) -> some View {

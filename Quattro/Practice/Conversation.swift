@@ -1,7 +1,7 @@
 import SwiftUI
 
 private extension Color {
-    static let iris = Color(red: 0.35, green: 0.24, blue: 0.67)
+    static let iris = Color.sky
     static let pine = Color(red: 0.02, green: 0.40, blue: 0.35)
     static let clay = Color(red: 0.68, green: 0.26, blue: 0.10)
     static let cream = Color(red: 1.0, green: 0.925, blue: 0.75)
@@ -46,6 +46,7 @@ struct Conversation: View {
     @State private var contactingAPI = false
     @State private var choosingModel = false
     private var choice: ChatModel { library.chat.preferred }
+    @State private var deletion: DialogueTurn?
     @State private var archive = false
     @State private var preferences = false
     @State private var jump: UUID?
@@ -121,6 +122,8 @@ struct Conversation: View {
     }
 
     var body: some View {
+        let effort = library.chat.effort.resolved(turns.last?.question ?? "",template:library.chat.template)
+        let folded = PracticePlan.foldedIDs(turns, budget:freeChat ? effort.budget : 2450)
         NavigationStack {
             ScrollViewReader { proxy in
                 List {
@@ -158,7 +161,7 @@ struct Conversation: View {
                             }
                         }
                         if !previous.isEmpty {
-                            Label(ui.t("之前的对话 · 左滑折叠，右滑展开"), systemImage: "clock.arrow.circlepath")
+                            Label(ui.t("之前的对话 · 左滑折叠或删除，右滑展开"), systemImage: "clock.arrow.circlepath")
                                 .font(.caption.weight(.medium)).foregroundStyle(Color.soft)
                         }
                     }.buttonStyle(.borderless).listRowInsets(chatInsets)
@@ -167,7 +170,7 @@ struct Conversation: View {
                             if !previous.isEmpty && !previous.contains(turn.id) && index == previous.count {
                                 Text(ui.t("本次对话")).font(.caption.bold()).foregroundStyle(Color.iris)
                             }
-                            if turn.collapsed == true {
+                            if folded.contains(turn.id) {
                                 Button { fold(turn, collapsed: false) } label: {
                                     HStack(spacing: 10) {
                                         Image(systemName: "chevron.right.circle.fill").foregroundStyle(Color.iris)
@@ -184,14 +187,19 @@ struct Conversation: View {
                         }.id(turn.id).listRowInsets(chatInsets)
                         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                             if activeID != turn.id {
-                                Button { fold(turn, collapsed: turn.collapsed != true) } label: {
-                                    Label(ui.t(turn.collapsed == true ? "展开" : "折叠"),
-                                          systemImage: turn.collapsed == true ? "chevron.down" : "chevron.up")
+                                Button { fold(turn, collapsed: !folded.contains(turn.id)) } label: {
+                                    Label(ui.t(folded.contains(turn.id) ? "展开" : "折叠"),
+                                          systemImage: folded.contains(turn.id) ? "chevron.down" : "chevron.up")
                                 }.tint(Color.iris).accessibilityIdentifier("fold-turn")
+                                if running == nil {
+                                    Button { deletion = turn } label: {
+                                        Label(ui.t("删除"),systemImage:"trash")
+                                    }.tint(.red).accessibilityIdentifier("delete-turn")
+                                }
                             }
                         }
                         .swipeActions(edge: .leading, allowsFullSwipe: true) {
-                            if turn.collapsed == true {
+                            if folded.contains(turn.id) {
                                 Button { fold(turn, collapsed: false) } label: {
                                     Label(ui.t("展开"), systemImage: "chevron.down")
                                 }.tint(Color.pine).accessibilityIdentifier("unfold-turn")
@@ -242,10 +250,18 @@ struct Conversation: View {
                     ToolbarItem(placement: .confirmationAction) { Button(ui.t("完成")) { dismiss() } }
                 }
             }
+            .alert(ui.t("删除这轮问答？"),isPresented:Binding(
+                get:{ deletion != nil },set:{ if !$0 { deletion = nil } }
+            ),presenting:deletion) { item in
+                Button(ui.t("删除"),role:.destructive) { removeTurn(item) }
+                Button(ui.t("取消"),role:.cancel) {}
+            } message: { _ in
+                Text(ui.t("问题、回答和本轮摘要将从本机移除，后续对话不再引用这一轮。"))
+            }
             .sheet(isPresented:$preferences) { NavigationStack { ChatPreferences() } }
             .sheet(isPresented:$archive) {
                 ChatArchive(turns:$turns) { id in
-                    if let item = turns.first(where:{ $0.id == id }), item.collapsed == true { fold(item,collapsed:false) }
+                    if let item = turns.first(where:{ $0.id == id }), folded.contains(id) { fold(item,collapsed:false) }
                     jump = id
                 }
             }
@@ -287,9 +303,23 @@ struct Conversation: View {
 
     private var chatInsets: EdgeInsets { EdgeInsets(top: 8, leading: 18, bottom: 8, trailing: 18) }
 
+    private func removeTurn(_ turn: DialogueTurn) {
+        guard running == nil, library.log.deleteTurn(turn.id,in:thread) else {
+            error = ui.t("无法保存记录")
+            return
+        }
+        if turns.last?.id == turn.id {
+            rolePlaying = false
+            selectedExample = nil
+            quotedLanguage = nil
+        }
+        previous.remove(turn.id)
+        turns.removeAll { $0.id == turn.id }
+    }
+
     private func fold(_ turn: DialogueTurn, collapsed: Bool) {
         guard let index = turns.firstIndex(where: { $0.id == turn.id }) else { return }
-        var copy = turn
+        var copy = turns[index]
         copy.collapsed = collapsed
         guard library.log.save(copy, in: thread) else { error = ui.t("无法保存记录"); return }
         withAnimation(.easeInOut(duration: 0.18)) { turns[index] = copy }
@@ -603,7 +633,7 @@ struct Conversation: View {
                 }
                 Text(turn.question).lineSpacing(3).textSelection(.enabled)
                     .foregroundStyle(.white).padding(.vertical, 12).padding(.horizontal, 15)
-                    .background(Color.pine, in: UnevenRoundedRectangle(topLeadingRadius: 20,
+                    .background(freeChat ? Color.sky : Color.pine, in: UnevenRoundedRectangle(topLeadingRadius: 20,
                         bottomLeadingRadius: 20, bottomTrailingRadius: 5, topTrailingRadius: 20))
             }.frame(maxWidth: .infinity, alignment: .trailing).padding(.leading, 36)
             if turn.id == activeID && !preview.isEmpty {
@@ -617,7 +647,7 @@ struct Conversation: View {
             } else {
             HStack(alignment: .top, spacing: 9) {
                 Image(systemName: turn.isReference ? "book.fill" : "sparkles").font(.subheadline.bold()).foregroundStyle(.white)
-                    .frame(width: 32, height: 32).background(Color.iris.gradient, in: Circle())
+                    .frame(width: 32, height: 32).glassChip(.sky,in:Circle(),filled:true)
                 VStack(alignment: .leading, spacing: 7) {
                     HStack(spacing: 6) {
                         Text(turn.isReference ? ui.t(turn.focus?.dialogue != true ? "离线词典讲解" : "离线对练示例") : (turn.provider ?? ui.t("本机 AI")))
@@ -714,7 +744,10 @@ struct Conversation: View {
                                 }
                             }
                         } label: {
-                            Label(library.chat.effort.title,systemImage:"brain").font(.caption.bold())
+                            HStack(spacing:4) {
+                                ThinkingBadge()
+                                Text(library.chat.effort.title)
+                            }.font(.caption.bold()).foregroundStyle(Color.sky)
                                 .lineLimit(1).minimumScaleFactor(0.7).frame(minHeight:40)
                         }.disabled(running != nil)
                     }
@@ -726,7 +759,7 @@ struct Conversation: View {
                 } else { suggestions }
             }.padding(.horizontal, 16)
             input
-        }.padding(.top, 8).background(.ultraThinMaterial)
+        }.padding(.top, 8).padding(.bottom,focused ? 1 : 9).background(.ultraThinMaterial)
     }
 
     private var input: some View {
@@ -739,13 +772,13 @@ struct Conversation: View {
                 if running != nil { finishFailure("已停止", allowReading: false) } else { send() }
             } label: {
                 Image(systemName: running == nil ? "arrow.up" : "stop.fill").font(.headline)
-                    .foregroundStyle(.white).frame(width: 44,height: 44)
-                    .background(Color.iris.gradient, in: Circle())
+                    .foregroundStyle(.white).frame(width:36,height:36)
+                    .glassChip(.sky,in:Circle(),filled:true).frame(width:44,height:44).contentShape(Rectangle())
             }.accessibilityLabel(ui.t(running == nil ? "发送" : "停止"))
                 .accessibilityIdentifier("send")
                 .disabled(running == nil && draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         }
-        .padding(.leading, 14).padding(.trailing, 6).padding(.vertical, 4)
+        .padding(.leading, 14).padding(.trailing, 2).padding(.vertical, 2)
         .panel(24).overlay(RoundedRectangle(cornerRadius: 24).stroke(Color.iris.opacity(focused ? 0.75 : 0.2)))
         .padding(.horizontal, 15).padding(.vertical, 5)
     }
@@ -958,15 +991,15 @@ private extension Conversation {
             HStack(spacing: 12) {
                 Image(systemName: "bubble.left.and.bubble.right.fill")
                     .font(.title2).foregroundStyle(.white).frame(width: 50, height: 50)
-                    .background(Color.iris.gradient, in: RoundedRectangle(cornerRadius: 18))
+                    .glassChip(.sky,in:RoundedRectangle(cornerRadius:18),filled:true)
                 Text(ui.t("今天想聊什么？")).font(.system(.title2, design: .serif).bold())
             }
             Text(ui.t(library.chat.template.title) + " · " + study.native)
                 .font(.callout).foregroundStyle(Color.soft)
             VStack(spacing: 10) {
-                starter("今天天气怎么样怎么说？", symbol: "cloud.sun.fill", color: .clay, id: "weather")
+                starter("今天天气怎么样怎么说？", symbol: "cloud.sun.fill", color: .sky, id: "weather")
                 starter("模拟在咖啡店点单，你先说。", symbol: "cup.and.saucer.fill", color: .pine, id: "cafe")
-                starter("教我三种自然的打招呼方式。", symbol: "hand.wave.fill", color: .iris, id: "greet")
+                starter("教我三种自然的打招呼方式。", symbol: "hand.wave.fill", color: .cobalt, id: "greet")
             }.padding(.top, 5)
             Label(ui.t("轻点查词，长按选中文字后可搜索或朗读。"), systemImage: "hand.tap")
                 .font(.footnote).foregroundStyle(Color.soft).fixedSize(horizontal: false, vertical: true)
@@ -983,7 +1016,7 @@ private extension Conversation {
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: symbol).frame(width: 36, height: 36)
-                    .background(color.opacity(0.10), in: Circle())
+                    .glassChip(color,in:Circle())
                 Text(ui.t(text)).font(.callout.weight(.medium)).multilineTextAlignment(.leading)
                     .foregroundStyle(Color.ink)
                 Spacer(minLength: 0)

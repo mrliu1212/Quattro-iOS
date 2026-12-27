@@ -255,6 +255,10 @@ final class ActivityLog {
             """, [turn.id.uuidString, thread, String(decoding: data, as: UTF8.self)])
     }
 
+    func deleteTurn(_ id: UUID, in thread: String) -> Bool {
+        run("DELETE FROM chat WHERE id=? AND thread=?", [id.uuidString,thread])
+    }
+
     func turns(in thread: String) -> [DialogueTurn] {
         var items: [DialogueTurn] = []
         run("SELECT content FROM chat WHERE thread=? ORDER BY rowid", [thread]) { statement in

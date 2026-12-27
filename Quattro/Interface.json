@@ -2364,5 +2364,35 @@
     "Work",
     "Lavoro",
     "Trabajo"
+  ],
+  "开启图片预览后，每次打开词卡都会将查询发送给 Google。": [
+    "With image previews on, each word card sends its search term to Google.",
+    "Con le anteprime attive, ogni scheda invia il termine a Google.",
+    "Al activar las imágenes, cada ficha envía la consulta a Google."
+  ],
+  "继续滑动，查看全部图片": [
+    "Swipe again for all images",
+    "Scorri ancora per tutte le immagini",
+    "Desliza de nuevo para ver todas las imágenes"
+  ],
+  "打开图片搜索": [
+    "Open image search",
+    "Apri la ricerca per immagini",
+    "Abrir búsqueda de imágenes"
+  ],
+  "之前的对话 · 左滑折叠或删除，右滑展开": [
+    "History · Swipe left to fold or delete, right to expand",
+    "Cronologia · Scorri a sinistra per chiudere o eliminare, a destra per aprire",
+    "Historial · Desliza a la izquierda para plegar o eliminar, a la derecha para abrir"
+  ],
+  "删除这轮问答？": [
+    "Delete this exchange?",
+    "Eliminare questo scambio?",
+    "¿Eliminar este intercambio?"
+  ],
+  "问题、回答和本轮摘要将从本机移除，后续对话不再引用这一轮。": [
+    "This question, answer and summary will be removed from this device and excluded from future context.",
+    "La domanda, la risposta e il riepilogo saranno rimossi dal dispositivo ed esclusi dal contesto futuro.",
+    "La pregunta, la respuesta y el resumen se eliminarán del dispositivo y se excluirán del contexto futuro."
   ]
 }

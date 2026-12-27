@@ -129,7 +129,7 @@ struct SavedWords: View {
                 focused = searching
             } label: {
                 Image(systemName: searching ? "xmark" : "magnifyingglass")
-                    .font(.headline).frame(width: 42, height: 42).foregroundStyle(Color.ink).background(.white, in: Circle())
+                    .font(.headline).frame(width: 42, height: 42).foregroundStyle(WordTopic.pine).glassChip(WordTopic.pine,in:Circle())
             }.accessibilityLabel(ui.t(searching ? "关闭" : "搜索已收藏的词")).accessibilityIdentifier("journal-search")
         }
     }
@@ -147,7 +147,7 @@ struct SavedWords: View {
             Label(ui.t(title), systemImage: icon).font(.subheadline.bold())
                 .foregroundStyle(byTopic == topics ? .white : Color.soft)
                 .frame(maxWidth: .infinity, minHeight: 39)
-                .background(byTopic == topics ? (topics ? WordTopic.iris : WordTopic.pine) : Color.clear, in: Capsule())
+                .background(byTopic == topics ? WordTopic.pine : Color.clear, in: Capsule())
                 .contentShape(Capsule())
         }.buttonStyle(.plain)
             .accessibilityAddTraits(byTopic == topics ? .isSelected : [])
@@ -190,7 +190,7 @@ struct SavedWords: View {
                         VStack(alignment: .leading, spacing: 7) {
                             HStack {
                                 Image(systemName: topic.icon).font(.body.bold()).foregroundStyle(.white)
-                                    .frame(width: 36, height: 36).background(topic.color.gradient, in: Circle())
+                                    .frame(width: 36, height: 36).glassChip(topic.color,in:Circle(),filled:true)
                                 Spacer()
                                 Text("\(group.count)").font(.headline).monospacedDigit().foregroundStyle(topic.color)
                                 if managing {

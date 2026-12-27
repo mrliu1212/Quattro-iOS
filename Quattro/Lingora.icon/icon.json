@@ -11,7 +11,7 @@
           "glass": true,
           "hidden": false,
           "fill": {
-            "solid": "srgb:0.00,0.62,0.94,1.00000"
+            "solid": "srgb:0.00,0.68,0.97,1.00000"
           }
         }
       ],
@@ -21,18 +21,18 @@
       },
       "translucency": {
         "enabled": true,
-        "value": 0.74
+        "value": 0.8
       }
     },
     {
       "layers": [
         {
-          "name": "Violet",
-          "image-name": "Violet.svg",
+          "name": "Blue",
+          "image-name": "Blue.svg",
           "glass": true,
           "hidden": false,
           "fill": {
-            "solid": "srgb:0.47,0.31,0.97,1.00000"
+            "solid": "srgb:0.09,0.33,0.92,1.00000"
           }
         }
       ],
@@ -42,7 +42,28 @@
       },
       "translucency": {
         "enabled": true,
-        "value": 0.74
+        "value": 0.8
+      }
+    },
+    {
+      "layers": [
+        {
+          "name": "Mint",
+          "image-name": "Mint.svg",
+          "glass": true,
+          "hidden": false,
+          "fill": {
+            "solid": "srgb:0.00,0.76,0.53,1.00000"
+          }
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.18
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 0.8
       }
     }
   ],

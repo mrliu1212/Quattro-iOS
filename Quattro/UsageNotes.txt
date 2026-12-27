@@ -154,3 +154,12 @@ banco;ken4af6e47619d1ddba83v;
 在拉普拉塔地区的口语中，banco 来自动词 bancar，可表示忍受或支持。;In River Plate Spanish, banco is a form of bancar and can mean tolerating or supporting someone.;Nel parlato rioplatense banco viene da bancar e può esprimere sopportazione o appoggio.;En el habla rioplatense es la primera persona de bancar, con sentido de tolerar o apoyar.
 我受不了这噪音。;I can't put up with this noise.;Non sopporto questo rumore.;No me banco este ruido.
 无论发生什么，我都支持你。;I'll back you no matter what.;Ti sostengo qualunque cosa accada.;Te banco pase lo que pase.
+
+zh:牛肉;07663592-n;kene80254608de7914fa3n,kzha6b17d7e3a126bb939n
+牛肉;beef;manzo · carne di manzo · carne bovina;carne de res · carne de vaca · carne de vacuno;Rindfleisch
+供食用的牛的肉。;Meat from cattle, used as food.;Carne di bovino destinata al consumo alimentare.;Carne de ganado vacuno destinada al consumo humano.;Fleisch vom Rind, das als Lebensmittel verwendet wird.
+我买了半公斤牛肉。;I bought half a kilo of beef.;Ho comprato mezzo chilo di carne di manzo.;Compré medio kilo de carne de res.;Ich habe ein halbes Kilo Rindfleisch gekauft.
+这道菜用的是牛肉还是猪肉？;Is this dish made with beef or pork?;Questo piatto è a base di manzo o di maiale?;¿Este plato lleva carne de res o de cerdo?;Ist das Gericht mit Rindfleisch oder Schweinefleisch zubereitet?
+我不吃牛肉。;I don’t eat beef.;Non mangio carne di manzo.;No como carne de res.;Ich esse kein Rindfleisch.
+把牛肉切成薄片。;Cut the beef into thin slices.;Taglia il manzo a fettine sottili.;Corta la carne de res en rodajas finas.;Schneide das Rindfleisch in dünne Scheiben.
+牛肉已经炖了两个小时了。;The beef has been simmering for two hours.;Il manzo cuoce a fuoco lento da due ore.;La carne de res lleva dos horas a fuego lento.;Das Rindfleisch schmort schon seit zwei Stunden.

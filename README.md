@@ -78,9 +78,13 @@ Chat opens first. Use the calendar to revisit an exchange by date or topic. Choo
 
 For cloud access, open the provider in Settings and save your own [Groq Free key](https://console.groq.com/keys) or [OpenRouter key](https://openrouter.ai/settings/keys). Paid Groq accounts may incur charges. Lingora cannot check the billing plan. The two credentials stay separate in this device’s Keychain. Existing 2.4 keys require confirmation of the new sharing behavior.
 
+Swipe left on an exchange to fold or delete it. Confirmed deletion removes that exchange and its summary from future requests. It cannot retract earlier requests or remove quotes in other messages.
+
 **Shared history** stays within each conversation. Cloud sends include the current question, study material and a bounded selection of exchanges and summaries, including on-device, other-provider and folded turns. Organizing older chats with a cloud model sends excerpts after confirmation. OpenRouter forwards the request to its selected provider. Local answers, automatic dictionary enrichment and the Journal do not initiate cloud AI requests.
 
 The meter counts reported token usage on this device. Remaining amounts are estimates against [Groq free-plan limits](https://console.groq.com/docs/rate-limits) or [OpenRouter’s free request cap](https://openrouter.ai/pricing). Provider reset times and use elsewhere may differ. Apple’s local model has no cloud token balance.
+
+Google Images is off by default. Enabling it sends the lookup term to Google when a word card loads. WebKit displays up to five available thumbnails. Swipe again at the end or tap the heading to open the full results. The separate Google Web button only opens a page on tap.
 
 Fresh news requires a network connection. When enabled, the app requests public RSS feeds for the selected interest and filters by the local day. Disable news in settings for offline exercises. Lingora has no hosted AI backend, advertising SDK or app account. [Architecture, storage and testing](Docs/Development.md)
 

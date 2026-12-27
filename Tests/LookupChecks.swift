@@ -7,6 +7,19 @@ struct LookupChecks {
         precondition(dictionary.label("appointment", language:.en,part:"名词")?.contains("/") == true)
         precondition(dictionary.label("libro", language:.it,part:"名词")?.contains("libri") == true)
         precondition(dictionary.label("casa", language:.es,part:"名词")?.contains("casas") == true)
+        let beef = dictionary.lookup("牛肉")
+        precondition(beef.entry.source == .zh && beef.senses.count == 1)
+        let meat = beef.senses[0]
+        precondition(meat.terms[.it]?.first == "manzo" && meat.terms[.en] == ["beef"])
+        precondition(meat.terms[.es]?.contains("carne de res") == true)
+        for target in [Lang.en,.es,.it,.de] {
+            let examples = dictionary.study(meat,in:target).reading(from:.zh,to:target)?.examples ?? []
+            precondition(examples.count == 5 && examples.allSatisfy { $0.sentence.contains("牛肉") && !$0.translation.isEmpty })
+        }
+        let check = LessonRequest(entry:beef.entry,sense:meat,target:.it,word:"manzo")
+        precondition(check.distinctTerms(["Manzo","il manzo","carne di manzo","牛肉","carne bovina","carne bovina"],excluding:["manzo","carne di manzo"]) == ["carne bovina"])
+        precondition(check.comparisonKey != LessonRequest(entry:beef.entry,sense:meat,target:.en,word:"beef").comparisonKey)
+        print("PASS beef sense, equivalents, aligned examples, duplicate rejection and comparison cache")
         let appointment = dictionary.lookup("预约")
         precondition(appointment.entry.source == .zh)
         let noun = appointment.senses[0]

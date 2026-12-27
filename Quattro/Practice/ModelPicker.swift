@@ -14,7 +14,7 @@ private extension ChatModel {
 
     var tint: Color {
         switch self {
-        case .auto, .qwen: Lang.zh.tint
+        case .auto, .qwen: Color.sky
         case .oss120, .router: .cobalt
         case .device, .oss20: Lang.it.tint
         }
@@ -34,7 +34,7 @@ struct ChatEnginePicker: View {
                 Image(systemName: "chevron.up.chevron.down").font(.caption2.bold())
             }.font(.footnote.bold()).foregroundStyle(model.tint)
                 .padding(.horizontal, 10).frame(height: 31)
-                .background(model.tint.opacity(0.11), in: Capsule())
+                .glassChip(model.tint,in:Capsule())
                 .frame(minHeight: 40).contentShape(Rectangle())
         }.buttonStyle(.plain)
             .accessibilityLabel(ui.t("默认模型") + " · " + ui.t(model.title))

@@ -201,7 +201,7 @@ struct VoiceButton: View {
         }
     }
     private var microphone: some View {
-        Image(systemName: "mic.fill").font(.system(size: 19))
+        Image(systemName: "mic.fill").font(.system(size: 16))
             .foregroundStyle(Color.soft).frame(width: 38, height: 44)
     }
     private func start(_ lang: Lang) {

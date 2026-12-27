@@ -27,6 +27,9 @@ final class Library {
     var hiddenResultLanguages: Set<Lang> {
         didSet { defaults.set(hiddenResultLanguages.map(\.rawValue).sorted(), forKey: "hidden-result-languages") }
     }
+    var imagePreview: Bool {
+        didSet { defaults.set(imagePreview,forKey:"google-images-inline") }
+    }
     var webResults: Bool {
         didSet { defaults.set(webResults, forKey: "lookup-google-web") }
     }
@@ -56,6 +59,7 @@ final class Library {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         hiddenResultLanguages = Set((defaults.stringArray(forKey: "hidden-result-languages") ?? []).compactMap(Lang.init))
+        imagePreview = defaults.bool(forKey:"google-images-inline")
         webResults = defaults.bool(forKey: "lookup-google-web")
         focusSearch = defaults.object(forKey:"focus-search") as? Bool ?? true
         removedTopics = Set(defaults.stringArray(forKey:"journal-removed-topics") ?? [])

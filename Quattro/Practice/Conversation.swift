@@ -756,10 +756,6 @@ struct Conversation: View {
                     focused = false
                     choosingModel = true
                 }.disabled(running != nil)
-                Spacer(minLength:0)
-                Text(destination == .device ? ui.t("仅在本机回答") : destination.title)
-                    .font(.caption2.weight(.medium)).foregroundStyle(Color.soft)
-                    .lineLimit(1).minimumScaleFactor(0.75).accessibilityIdentifier("next-destination")
                 Button { focused = false; showOptions = true } label: {
                     HStack(spacing:5) {
                         ThinkingBadge()
@@ -768,6 +764,10 @@ struct Conversation: View {
                     }.font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.7)
                         .padding(.horizontal,10).frame(height:32).glassChip(.sky,in:Capsule())
                 }.disabled(running != nil).accessibilityIdentifier("window-options")
+                Text(destination == .device ? ui.t("仅在本机回答") : destination.title)
+                    .font(.caption2.weight(.medium)).foregroundStyle(Color.soft)
+                    .lineLimit(1).minimumScaleFactor(0.75).accessibilityIdentifier("next-destination")
+                Spacer(minLength:0)
             }.padding(.horizontal, 16)
             if !freeChat { suggestions.padding(.horizontal,16) }
             input

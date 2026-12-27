@@ -99,16 +99,28 @@ struct ShortRead: View {
                 if let page { Listen(entry:Entry(word:page.text,source:page.language)) }
             }
             if let story {
-                Link(destination:story.url) {
-                    HStack(spacing:5) {
-                        Image(systemName:"newspaper")
-                        Text(ui.t("原文") + " · " + story.publisher)
-                        Text("·")
-                        Text(story.published.formatted(.dateTime.month(.abbreviated).day().hour().minute().locale(Locale(identifier:ui.voice))))
-                        Image(systemName:"arrow.up.right")
-                    }.font(.caption.weight(.semibold)).foregroundStyle(violet)
-                        .frame(maxWidth:.infinity,alignment:.leading).contentShape(Rectangle())
-                }.accessibilityIdentifier("daily-article")
+                HStack(alignment:.top,spacing:6) {
+                    Link(destination:story.url) {
+                        VStack(alignment:.leading,spacing:5) {
+                            HStack(spacing:4) {
+                                Image(systemName:"newspaper")
+                                Text(ui.t("原文") + " · " + story.publisher)
+                                Image(systemName:"arrow.up.right")
+                            }.font(.caption.bold()).foregroundStyle(violet)
+                            Text(story.title).font(.subheadline.weight(.medium)).foregroundStyle(Color.ink)
+                                .multilineTextAlignment(.leading).fixedSize(horizontal:false,vertical:true)
+                            Text(verbatim:story.url.absoluteString).font(.caption2).foregroundStyle(violet)
+                                .lineLimit(1).truncationMode(.middle).accessibilityIdentifier("article-url")
+                            Text(story.published.formatted(.dateTime.month(.abbreviated).day().hour().minute().locale(Locale(identifier:ui.voice))))
+                                .font(.caption2).foregroundStyle(Color.soft)
+                        }.frame(maxWidth:.infinity,alignment:.leading).contentShape(Rectangle())
+                    }.accessibilityIdentifier("daily-article")
+                    ShareLink(item:story.url) {
+                        Image(systemName:"square.and.arrow.up").font(.subheadline.weight(.medium))
+                            .frame(width:36,height:36).glassChip(violet,in:Circle())
+                    }.accessibilityIdentifier("share-article")
+                }.buttonStyle(.plain).padding(11)
+                    .background(violet.opacity(0.06),in:RoundedRectangle(cornerRadius:15))
             }
             if let page {
                 if page.language != study {

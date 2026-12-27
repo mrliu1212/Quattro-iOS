@@ -240,9 +240,9 @@ struct ChatArchive: View {
                 Picker(ui.t("聊天记录"),selection:$byTopic) {
                     Text(ui.t("日历")).tag(false)
                     Text(ui.t("主题")).tag(true)
-                }.pickerStyle(.segmented).listRowBackground(Color.clear)
+                }.pickerStyle(.segmented).listRowBackground(Color.clear).listRowSeparator(.hidden)
                 if byTopic {
-                    VStack(spacing:10) {
+                    VStack(alignment:.leading,spacing:12) {
                         HStack(spacing:8) {
                             Button { topic = nil } label: {
                                 Label(ui.t("全部") + " · " + String(turns.count),systemImage:"square.grid.2x2.fill")
@@ -250,7 +250,6 @@ struct ChatArchive: View {
                                     .glassChip(.sky,in:Capsule(),filled:topic == nil)
                                     .foregroundStyle(topic == nil ? Color.white : Color.sky)
                             }
-                            Spacer(minLength:0)
                             if turns.contains(where:{ $0.summary == nil }) {
                                 Button {
                                     if processing { task?.cancel() } else { confirm = true }
@@ -262,7 +261,9 @@ struct ChatArchive: View {
                             }
                         }.buttonStyle(.plain).font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.72)
                         topicGrid(grouped)
-                    }.listRowBackground(Color.clear).listRowInsets(EdgeInsets())
+                    }.padding(.top,12).padding(.bottom,5).padding(.horizontal,4)
+                        .frame(maxWidth:.infinity,alignment:.leading)
+                        .listRowSeparator(.hidden).listRowBackground(Color.clear).listRowInsets(EdgeInsets())
                 } else {
                     DatePicker("",selection:$date,in:...Date(),displayedComponents:.date)
                         .datePickerStyle(.graphical).labelsHidden()

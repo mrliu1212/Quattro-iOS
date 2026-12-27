@@ -1,6 +1,8 @@
 # Release notes
 
-## 2.8.0 · Build 20
+## 2.8.0 · Build 21
+
+- Left-align chat controls and space the Topics header. Show the original article headline and shareable publisher URL in Daily Phrase.
 
 - Auto study language uses the question, current material and follow-up context. Templates resolve the target and explanation languages separately.
 - Shared defaults and per-window model controls across Chat, dictionary and Daily Phrase. Added expandable token usage, budget-based history badges, quotes and untemplated Free Chat.

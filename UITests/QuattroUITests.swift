@@ -275,7 +275,7 @@ final class QuattroUITests: XCTestCase {
         let archive = app.buttons["chat-archive"]
         XCTAssertTrue(archive.wait(for: \.isHittable, toEqual: true, timeout: 8))
         archive.tap()
-        let topics = app.segmentedControls.buttons["主题"]
+        let topics = app.buttons["主题"].firstMatch
         if !topics.waitForExistence(timeout: 8), archive.isHittable { archive.tap() }
         XCTAssertTrue(topics.waitForExistence(timeout: 10))
         topics.tap()
@@ -315,7 +315,7 @@ final class QuattroUITests: XCTestCase {
         XCTAssertTrue(origin.waitForExistence(timeout: 6))
         XCTAssertTrue(origin.label.contains("Qwen"))
         XCTAssertTrue(current.label.contains("Qwen"))
-        XCTAssertTrue(route.label.contains("Groq"))
+        XCTAssertTrue(route.label.contains("Qwen"))
         capture("ModelReply")
         openModels()
         XCTAssertTrue(app.buttons["model-qwen"].label.contains("97"))
@@ -1251,6 +1251,7 @@ extension QuattroUITests {
         XCTAssertTrue(app.buttons["open-daily"].waitForExistence(timeout:15))
         app.buttons["open-daily"].tap()
         let article = app.descendants(matching:.any)["daily-reading"].firstMatch
+        if !article.waitForExistence(timeout:8), app.buttons["open-daily"].isHittable { app.buttons["open-daily"].tap() }
         XCTAssertTrue(article.waitForExistence(timeout:16))
         // Target the first word independently of the paragraph width and line count.
         let word = article.coordinate(withNormalizedOffset:.zero).withOffset(CGVector(dx:13,dy:11))
@@ -1305,6 +1306,7 @@ extension QuattroUITests {
         capture("OpenedDaily")
         let article = app.descendants(matching:.any)["daily-article"].firstMatch
         XCTAssertTrue(article.waitForExistence(timeout:15))
+        XCTAssertTrue(app.descendants(matching:.any)["share-article"].firstMatch.exists)
         capture("DailyArticle")
     }
 

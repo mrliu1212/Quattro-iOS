@@ -30,6 +30,8 @@ struct ChatResponse {
     let remainingRequests: Int?
     let retryAfter: TimeInterval?
     let totalTokens: Int?
+    let inputTokens, outputTokens: Int?
+    let finishReason:String?
     let modelID: String?
     let quotaExceeded: Bool
 
@@ -39,6 +41,8 @@ struct ChatResponse {
             let prompt_tokens: Int?
             let completion_tokens: Int?
         }
+        struct End:Decodable { let finish_reason:String? }
+        let choices:[End]?
         let usage: Meter?
         let model: String?
     }
@@ -51,6 +55,9 @@ struct ChatResponse {
         retryAfter = http.value(forHTTPHeaderField: "retry-after").flatMap(TimeInterval.init)
         // Groq's x-ratelimit-remaining-tokens represents a minute, never a day.
         let info = try? JSONDecoder().decode(Metadata.self, from: data)
+        inputTokens = info?.usage?.prompt_tokens
+        outputTokens = info?.usage?.completion_tokens
+        finishReason = info?.choices?.first?.finish_reason
         modelID = info?.model
         if let total = info?.usage?.total_tokens { totalTokens = total }
         else if let input = info?.usage?.prompt_tokens, let output = info?.usage?.completion_tokens,
@@ -76,6 +83,10 @@ struct ChatAPI {
     private struct Fields: Decodable {
         let studyReply: String
         let explanation: String
+    }
+
+    static func rawText(_ data:Data) -> String? {
+        (try? JSONDecoder().decode(Envelope.self,from:data))?.choices?.first?.message.content
     }
 
     static func indexFields(_ data: Data) -> (String,String)? {
@@ -110,7 +121,7 @@ struct ChatAPI {
             }
         }
         messages.append(["role":"user", "content":plan.prompt])
-        let indexed = plan.expandedContext && provider == .router
+        let indexed = plan.expandedContext && plan.focus.freeChat == true && provider == .router
         let fields = ["studyReply","explanation"] + (indexed ? ["topic","summary"] : [])
         if indexed {
             messages[0]["content"] = plan.instructions + """
@@ -128,7 +139,10 @@ struct ChatAPI {
             "model": modelID, "messages": messages,
             "response_format":["type":"json_schema","json_schema":["name":"language_reply","strict":true,"schema":schema]]
         ]
-        if plan.expandedContext, provider == .groq {
+        if plan.plain {
+            body["messages"] = Array(messages.dropFirst())
+            body["response_format"] = nil
+        } else if plan.expandedContext, plan.focus.freeChat == true, provider == .groq {
             let help = plan.needsExplanation ? "Put ALL explanations after a line containing only ---HELP---. Never put explanations before it. Write explanations in \(plan.focus.explanationName)." : "Omit the help section."
             messages[0]["content"] = plan.instructions + """
 
@@ -144,10 +158,10 @@ struct ChatAPI {
         switch provider {
         case .router:
             body["provider"] = ["require_parameters": true]
-            body["max_tokens"] = plan.expandedContext ? plan.outputLimit : 1200
+            body["max_tokens"] = plan.cloudOutput > 0 ? plan.cloudOutput : plan.effort.output
         case .groq:
-            body["max_completion_tokens"] = plan.expandedContext ? plan.outputLimit : 1500
-            body["reasoning_effort"] = plan.expandedContext ? plan.effort.level : (model == .qwen ? "none" : "low")
+            body["max_completion_tokens"] = plan.cloudOutput > 0 ? plan.cloudOutput : plan.effort.output
+            body["reasoning_effort"] = plan.effort.level
             body["include_reasoning"] = false
         }
         var request = URLRequest(url: provider.endpoint, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: plan.expandedContext ? 65 : 25)

@@ -23,10 +23,11 @@ private extension ChatModel {
 
 struct ChatEnginePicker: View {
     @Environment(Library.self) private var library
+    let current:ChatModel
     let choose: () -> Void
     var body: some View {
         let ui = library.ui
-        let model = library.chat.preferred
+        let model = current
         Button(action: choose) {
             HStack(spacing: 6) {
                 Image(systemName: model.symbol)
@@ -68,7 +69,7 @@ struct ModelPicker: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 15) {
                     if !choosingDefault {
-                        Text(ui.t("只用于下一条消息，之后恢复默认。") + "  " + ui.t("默认模型") + " · " + ui.t(settings.preferred.title))
+                        Text(ui.t("只在当前窗口使用。") + "  " + ui.t("默认模型") + " · " + ui.t(settings.preferred.title))
                             .font(.footnote).foregroundStyle(Color.soft)
                     }
                     row(.auto).panel(18)

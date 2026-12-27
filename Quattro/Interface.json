@@ -2484,5 +2484,185 @@
     "Fonte · Esercizi offline di Lingora",
     "Fuente · Práctica sin conexión de Lingora",
     "Quelle · Lingora Offline-Übungen"
+  ],
+  "AI 补充义项": [
+    "Additional AI meanings",
+    "Altri significati dall’IA",
+    "Otros significados de IA",
+    "Weitere KI-Bedeutungen"
+  ],
+  "Token 用量": [
+    "Token Usage",
+    "Token utilizzati",
+    "Uso de tokens",
+    "Tokenverbrauch"
+  ],
+  "≈ 为估算，实际用量以服务商为准。": [
+    "≈ marks estimates. Providers report actual usage.",
+    "≈ indica una stima. Il fornitore indica il consumo effettivo.",
+    "≈ indica estimaciones. El proveedor indica el consumo real.",
+    "≈ markiert Schätzungen. Der Anbieter meldet den Verbrauch."
+  ],
+  "三个聊天窗口共用默认值。本机自动使用最高档，失败时降低一档重试。": [
+    "All three chats share defaults. On-device Auto starts at the highest limits and retries one step lower.",
+    "Le tre chat condividono i valori predefiniti. Auto sul dispositivo parte dal massimo e riprova un livello sotto.",
+    "Los tres chats comparten ajustes. Auto local inicia al máximo y reintenta un nivel más bajo.",
+    "Die drei Chats nutzen dieselben Vorgaben. Auto startet lokal mit den höchsten Grenzen und versucht es bei Bedarf eine Stufe niedriger."
+  ],
+  "先显示离线释义。选择 Auto 或云端模型后，会将查词和已有释义发送给启用的服务商。": [
+    "Offline definitions appear first. Auto or a cloud model sends the term and definitions to an enabled provider.",
+    "Prima le definizioni offline. Auto o un modello cloud invia il termine e le definizioni a un fornitore attivo.",
+    "Primero se muestran las definiciones sin conexión. Auto o un modelo en la nube envía el término y sus definiciones al proveedor activo.",
+    "Zuerst erscheinen Offline-Bedeutungen. Auto oder ein Cloud-Modell sendet den Begriff und die Bedeutungen an einen aktivierten Anbieter."
+  ],
+  "历史": [
+    "History",
+    "Cronologia",
+    "Historial",
+    "Verlauf"
+  ],
+  "参数": [
+    "Controls",
+    "Opzioni",
+    "Opciones",
+    "Optionen"
+  ],
+  "只在当前窗口使用。": [
+    "Applies to this chat only.",
+    "Solo per questa chat.",
+    "Solo para este chat.",
+    "Nur für diesen Chat."
+  ],
+  "已降档重试": [
+    "Retried at lower limits",
+    "Riprovato con limiti inferiori",
+    "Reintento con límites más bajos",
+    "Mit niedrigeren Grenzen wiederholt"
+  ],
+  "引用": [
+    "Quote",
+    "Cita",
+    "Citar",
+    "Zitieren"
+  ],
+  "当前窗口": [
+    "This chat",
+    "Questa chat",
+    "Este chat",
+    "Dieser Chat"
+  ],
+  "恢复跟随设置": [
+    "Use Settings defaults",
+    "Ripristina impostazioni",
+    "Usar ajustes por defecto",
+    "Standardwerte übernehmen"
+  ],
+  "模型": [
+    "Model",
+    "Modello",
+    "Modelo",
+    "Modell"
+  ],
+  "系统指令": [
+    "Instructions",
+    "Istruzioni",
+    "Instrucciones",
+    "Anweisungen"
+  ],
+  "结束原因": [
+    "Finish reason",
+    "Motivo di arresto",
+    "Motivo de finalización",
+    "Endgrund"
+  ],
+  "聊天默认跟随设置。窗口内的调整仅对当前窗口生效。": [
+    "Chats use these defaults. In-chat changes apply to that window only.",
+    "Le chat usano questi valori. Le modifiche nella chat valgono solo per quella finestra.",
+    "Los chats usan estos ajustes. Los cambios en un chat solo afectan a esa ventana.",
+    "Änderungen in einem Chat gelten nur für das aktuelle Fenster."
+  ],
+  "自由聊天没有预设指令。可在下方编写新模板。": [
+    "Free Chat has no preset instructions. Write a new template below.",
+    "Chat libera non ha istruzioni predefinite. Scrivi un modello qui sotto.",
+    "El chat libre no tiene instrucciones predefinidas. Escribe una plantilla abajo.",
+    "Der freie Chat hat keine Vorgaben. Hier kannst du eine Vorlage schreiben."
+  ],
+  "词典补义": [
+    "Dictionary enrichment",
+    "Significati aggiuntivi",
+    "Significados adicionales",
+    "Zusätzliche Bedeutungen"
+  ],
+  "跟随设置": [
+    "Use default",
+    "Predefinito",
+    "Por defecto",
+    "Standard"
+  ],
+  "输入": [
+    "Input",
+    "Input",
+    "Entrada",
+    "Eingabe"
+  ],
+  "输出": [
+    "Output",
+    "Output",
+    "Salida",
+    "Ausgabe"
+  ],
+  "问题与材料": [
+    "Question & material",
+    "Domanda e materiale",
+    "Pregunta y material",
+    "Frage und Material"
+  ],
+  "已引用": [
+    "Quoted",
+    "Citato",
+    "Citado",
+    "Zitiert"
+  ],
+  "未纳入": [
+    "Excluded",
+    "Escluso",
+    "Excluido",
+    "Ausgelassen"
+  ],
+  "已纳入": [
+    "Included",
+    "Incluso",
+    "Incluido",
+    "Enthalten"
+  ],
+  "节选": [
+    "Excerpt",
+    "Estratto",
+    "Fragmento",
+    "Auszug"
+  ],
+  "摘要": [
+    "Summary",
+    "Sintesi",
+    "Resumen",
+    "Zusammenfassung"
+  ],
+  "之前的对话 · 左滑折叠或删除，右滑引用": [
+    "Swipe left to fold or delete, right to quote",
+    "Scorri a sinistra per comprimere o eliminare, a destra per citare",
+    "Desliza a la izquierda para contraer o borrar, a la derecha para citar",
+    "Nach links zum Einklappen oder Löschen, nach rechts zum Zitieren"
+  ],
+  "所有聊天": [
+    "All chats",
+    "Tutte le chat",
+    "Todos los chats",
+    "Alle Chats"
+  ],
+  "{study} 使用所选或自动识别的学习语言。{help} 使用解释语言，默认跟随提问。": [
+    "{study} uses the selected or detected study language. {help} uses the explanation language, which follows your question by default.",
+    "{study} usa la lingua scelta o rilevata. {help} usa la lingua di spiegazione, normalmente quella della domanda.",
+    "{study} usa el idioma elegido o detectado. {help} usa el idioma de explicación, por defecto el de la pregunta.",
+    "{study} nutzt die gewählte oder erkannte Lernsprache. {help} nutzt die Erklärungssprache, standardmäßig die Sprache der Frage."
   ]
 }

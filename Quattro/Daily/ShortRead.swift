@@ -232,24 +232,13 @@ struct ShortRead: View {
             ForEach(rows.indices,id:\.self) { i in
                 if i > 0 { Divider() }
                 let row = rows[i]
-                Button { show(row.sentence,language:study) } label: {
-                    HStack(spacing:8) {
-                        if patterns {
-                            VStack(alignment:.leading,spacing:5) {
-                                Text(row.sentence).font(.body.bold()).foregroundStyle(study.tint)
-                                Text(row.translation).lineSpacing(3).font(.subheadline).foregroundStyle(Color.ink)
-                            }.fixedSize(horizontal:false,vertical:true).multilineTextAlignment(.leading)
-                            Spacer(minLength:0)
-                        } else {
-                            Text(row.sentence).font(.callout.bold()).foregroundStyle(study.tint)
-                                .multilineTextAlignment(.leading)
-                            Spacer(minLength:4)
-                            Text(row.translation).font(.subheadline).foregroundStyle(Color.ink)
-                                .multilineTextAlignment(.trailing)
-                        }
-                        Image(systemName:"arrow.up.right").font(.caption.bold()).foregroundStyle(tint.opacity(0.7))
-                    }.padding(.vertical,patterns ? 11 : 8).frame(minHeight:44).contentShape(Rectangle())
-                }.buttonStyle(.plain).accessibilityIdentifier((patterns ? "reading-pattern" : "reading-term") + (i == 0 ? "" : "-\(i)"))
+                VStack(alignment:.leading,spacing:4) {
+                    LookupText(text:row.sentence,language:study,
+                               identifier:(patterns ? "reading-pattern" : "reading-term") + (i == 0 ? "" : "-\(i)"),
+                               mode:.learning) { show($0,language:study) }
+                    LookupText(text:row.translation,language:help,identifier:"reading-gloss-\(i)",
+                               mode:.definition) { show($0,language:help) }
+                }.padding(.vertical,8)
             }
             if patterns {
                 VStack(alignment:.leading,spacing:4) {

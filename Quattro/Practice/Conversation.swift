@@ -25,6 +25,13 @@ struct Conversation: View {
     let terms: [Lang:String]
     let sense: Sense?
     @State private var quotedLanguage: Lang?
+    @State private var autoStudy = false
+    private func resolvedStudy(_ question:String) -> Lang {
+        guard autoStudy else { return study }
+        let prior = turns.first(where:{ $0.id == quoteID })?.focus?.study ?? turns.last(where:{ $0.id != activeID })?.focus?.study
+        return PracticePlan.automaticStudy(question,enabled:studyOptions,fallback:study,previous:prior,
+                                           material:freeChat ? nil : (lesson == nil ? (entry.source == ui ? study : entry.source) : study))
+    }
     @State private var selectedStudy: Lang?
     private var studyOptions: [Lang] {
         library.enabledLanguages.filter { lesson == nil || lesson?.phrases[$0] != nil }
@@ -53,15 +60,20 @@ struct Conversation: View {
     @State private var lookup: ChatLookup?
     @State private var contactingAPI = false
     @State private var choosingModel = false
-    private var choice: ChatModel { library.chat.preferred }
+    @State private var options = WindowOptions()
+    @State private var showOptions = false
+    @State private var quoteText:String?
+    @State private var quoteID:UUID?
+    private var choice: ChatModel { options.model ?? library.chat.preferred }
+    private var mode:ChatEffort { options.effort ?? library.chat.effort }
     @State private var deletion: DialogueTurn?
     @State private var archive = false
     @State private var preferences = false
     @State private var jump: UUID?
     @State private var preview = ""
-    private var effectiveEffort: ChatEffort { library.chat.effort.resolved(draft,template:library.chat.template) }
+    private var effectiveEffort: ChatEffort { mode.resolved(draft,template:freeChat ? library.chat.template : .bilingual) }
     private var destination: ChatModel {
-        if freeChat && choice == .auto && effectiveEffort == .instant && library.chat.enabled.contains(.groq) { return .oss20 }
+        if choice == .auto && effectiveEffort == .instant && library.chat.enabled.contains(.groq) { return .oss20 }
         return library.chat.resolved(choice)
     }
     let thread: String
@@ -131,11 +143,9 @@ struct Conversation: View {
     }
 
     var body: some View {
-        let effort = library.chat.effort.resolved(turns.last?.question ?? "",template:library.chat.template)
-        let local = !freeChat || library.chat.resolved(choice).provider == nil
-        let chars = freeChat && library.chat.deviceHistory > 0 ? library.chat.deviceHistory : 2450
-        let tokens = library.chat.cloudContext > 0 ? library.chat.cloudContext : effort.budget
-        let folded = PracticePlan.foldedIDs(turns, budget:local ? chars : tokens, characters:local)
+        let next = buildPlan(draft,model:destination)
+        let included = Dictionary(uniqueKeysWithValues:next.selectedHistory().map { ($0.id,$0.kind) })
+        let folded = PracticePlan.foldedIDs(turns,budget:next.contextBudget)
         NavigationStack {
             ScrollViewReader { proxy in
                 List {
@@ -173,7 +183,7 @@ struct Conversation: View {
                             }
                         }
                         if !previous.isEmpty {
-                            Label(ui.t("之前的对话 · 左滑折叠或删除，右滑展开"), systemImage: "clock.arrow.circlepath")
+                            Label(ui.t("之前的对话 · 左滑折叠或删除，右滑引用"), systemImage: "clock.arrow.circlepath")
                                 .font(.caption.weight(.medium)).foregroundStyle(Color.soft)
                         }
                     }.buttonStyle(.borderless).listRowInsets(chatInsets)
@@ -181,6 +191,12 @@ struct Conversation: View {
                         VStack(spacing: 10) {
                             if !previous.isEmpty && !previous.contains(turn.id) && index == previous.count {
                                 Text(ui.t("本次对话")).font(.caption.bold()).foregroundStyle(Color.iris)
+                            }
+                            if activeID != turn.id {
+                                let status = quoteID == turn.id ? "已引用" : included[turn.id] ?? "未纳入"
+                                Label(ui.t(status),systemImage:status == "未纳入" ? "minus.circle" : "checkmark.circle")
+                                    .font(.caption2.weight(.medium)).foregroundStyle(status == "未纳入" ? Color.soft : Color.sky)
+                                    .frame(maxWidth:.infinity,alignment:.trailing).accessibilityIdentifier("history-state")
                             }
                             if folded.contains(turn.id) {
                                 Button { fold(turn, collapsed: false) } label: {
@@ -197,24 +213,21 @@ struct Conversation: View {
                                 exchange(turn, number: index + 1)
                             }
                         }.id(turn.id).listRowInsets(chatInsets)
-                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                            if activeID != turn.id {
-                                Button { fold(turn, collapsed: !folded.contains(turn.id)) } label: {
+                        .swipeActions(edge:.trailing,allowsFullSwipe:false) {
+                            if running == nil {
+                                Button { deletion = turn } label: { Label(ui.t("删除"),systemImage:"trash.fill") }
+                                    .tint(.red).accessibilityIdentifier("delete-turn")
+                                Button { fold(turn,collapsed:!folded.contains(turn.id)) } label: {
                                     Label(ui.t(folded.contains(turn.id) ? "展开" : "折叠"),
-                                          systemImage: folded.contains(turn.id) ? "chevron.down" : "chevron.up")
-                                }.tint(Color.iris).accessibilityIdentifier("fold-turn")
-                                if running == nil {
-                                    Button { deletion = turn } label: {
-                                        Label(ui.t("删除"),systemImage:"trash")
-                                    }.tint(.red).accessibilityIdentifier("delete-turn")
-                                }
+                                          systemImage:folded.contains(turn.id) ? "chevron.down" : "chevron.up")
+                                }.tint(.sky).accessibilityIdentifier("fold-turn")
                             }
                         }
-                        .swipeActions(edge: .leading, allowsFullSwipe: true) {
-                            if folded.contains(turn.id) {
-                                Button { fold(turn, collapsed: false) } label: {
-                                    Label(ui.t("展开"), systemImage: "chevron.down")
-                                }.tint(Color.pine).accessibilityIdentifier("unfold-turn")
+                        .swipeActions(edge:.leading,allowsFullSwipe:true) {
+                            if running == nil {
+                                Button { quote(turn,turn.question + "\n" + turn.answer) } label: {
+                                    Label(ui.t("引用"),systemImage:"quote.bubble.fill")
+                                }.tint(Color.pine).accessibilityIdentifier("quote-turn")
                             }
                         }
                     }
@@ -270,6 +283,7 @@ struct Conversation: View {
             } message: { _ in
                 Text(ui.t("问题、回答和本轮摘要将从本机移除，后续对话不再引用这一轮。"))
             }
+            .sheet(isPresented:$showOptions) { WindowControls(options:$options,model:destination) }
             .sheet(isPresented:$preferences) { NavigationStack { ChatPreferences() } }
             .sheet(isPresented:$archive) {
                 ChatArchive(turns:$turns) { id in
@@ -278,8 +292,8 @@ struct Conversation: View {
                 }
             }
             .sheet(isPresented: $choosingModel) {
-                ModelPicker(selection: library.chat.preferred, choosingDefault: true) {
-                    library.chat.preferred = $0
+                ModelPicker(selection:choice,choosingDefault:false) {
+                    options.model = $0
                 }
             }
             .sheet(item: $lookup) { item in
@@ -315,6 +329,12 @@ struct Conversation: View {
 
     private var chatInsets: EdgeInsets { EdgeInsets(top: 8, leading: 18, bottom: 8, trailing: 18) }
 
+    private func quote(_ turn:DialogueTurn,_ text:String) {
+        quoteID = turn.id
+        quoteText = String(text.prefix(1600))
+        focused = true
+    }
+
     private func removeTurn(_ turn: DialogueTurn) {
         guard running == nil, library.log.deleteTurn(turn.id,in:thread) else {
             error = ui.t("无法保存记录")
@@ -325,6 +345,7 @@ struct Conversation: View {
             selectedExample = nil
             quotedLanguage = nil
         }
+        if quoteID == turn.id { quoteText = nil; quoteID = nil }
         previous.remove(turn.id)
         turns.removeAll { $0.id == turn.id }
     }
@@ -434,23 +455,28 @@ struct Conversation: View {
     }
 
     private var studyMenu: some View {
-        Menu {
-            Picker(ui.t("学习语言"), selection: Binding(get: { study }, set: changeStudy)) {
-                ForEach(studyOptions) { lang in Text(lang.native).tag(lang) }
+        let detected = resolvedStudy(draft)
+        return Menu {
+            Picker(ui.t("学习语言"), selection: Binding<Lang?>(get: { autoStudy ? nil : study }, set: { choice in
+                autoStudy = choice == nil
+                if let choice { changeStudy(choice) }
+            })) {
+                Text("Auto").tag(nil as Lang?)
+                ForEach(studyOptions) { lang in Text(lang.native).tag(Optional(lang)) }
             }
         } label: {
             HStack(spacing: 7) {
                 Image(systemName: "globe").font(.body.weight(.medium))
                 VStack(alignment: .leading, spacing: 0) {
                     Text(ui.t("学习语言")).font(.caption2.weight(.medium)).foregroundStyle(Color.soft)
-                    Text(study.native).font(.footnote.bold())
+                    Text(autoStudy ? "Auto · " + detected.native : study.native).font(.footnote.bold())
                 }.lineLimit(1).minimumScaleFactor(0.8)
                 Image(systemName: "chevron.down").font(.caption.bold())
-            }.foregroundStyle(study.tint)
+            }.foregroundStyle(detected.tint)
                 .padding(.horizontal, 9).frame(minHeight: 35)
-                .background((study.tint).opacity(0.08), in: Capsule())
+                .background(detected.tint.opacity(0.08), in: Capsule())
         }
-        .accessibilityLabel(ui.t("学习语言") + " " + study.native)
+        .accessibilityLabel(ui.t("学习语言") + " " + (autoStudy ? "Auto" : study.native))
         .accessibilityHint(ui.t("学习语言跟随每日一句。本次可以临时切换。"))
         .accessibilityIdentifier("study-language")
         .disabled(running != nil || studyOptions.isEmpty)
@@ -562,36 +588,6 @@ struct Conversation: View {
         }
     }
 
-    private func guidedAnswer(_ pair: Example, focus: PracticeFocus) -> some View {
-        let quoted = Example(sentence: pair.sentence, translation: focus.explanationCode == language.rawValue ? pair.translation : "")
-        return VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .top, spacing: 5) {
-                Text(pair.sentence)
-                    .font(.system(focus.dialogue ? .headline : .body, design: .serif).weight(.semibold))
-                    .lineSpacing(3).fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
-                    .onTapGesture { discuss(quoted, from: focus.spokenLanguage) }
-                    .accessibilityIdentifier(focus.dialogue ? "spoken-original" : "study-answer")
-                VStack(spacing: 0) {
-                    Listen(entry: Entry(word: pair.sentence, source: focus.spokenLanguage))
-                    Button { discuss(quoted, from: focus.spokenLanguage) } label: {
-                        Image(systemName: "bubble.left.fill").frame(width: 40, height: 36).contentShape(Rectangle())
-                    }.accessibilityLabel(ui.t("问这句"))
-                }.buttonStyle(.plain)
-            }
-            if !pair.translation.isEmpty {
-                Divider()
-                Label(ui.t("解释") + " · " + focus.explanationName, systemImage: "text.bubble")
-                    .font(.caption.weight(.bold)).foregroundStyle(Color.pine)
-                    .accessibilityIdentifier("explanation-language")
-                Text(pair.translation).font(.callout).lineSpacing(3)
-                    .foregroundStyle(Color.ink.opacity(0.9)).textSelection(.enabled)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier(focus.dialogue ? "spoken-translation" : "study-explanation")
-            }
-        }
-    }
-
     @ViewBuilder private func collapseButton(_ turn: DialogueTurn, number: Int) -> some View {
         if turn.id != activeID {
             Button { fold(turn, collapsed: true) } label: {
@@ -646,8 +642,14 @@ struct Conversation: View {
                             .foregroundStyle(Color.pine).multilineTextAlignment(.trailing)
                     }
                 }
-                Text(turn.question).lineSpacing(3).textSelection(.enabled)
-                    .foregroundStyle(.white).padding(.vertical, 12).padding(.horizontal, 15)
+                if let excerpt = turn.quotedText, turns.contains(where: { $0.id == turn.quotedID }) {
+                    Text("“" + excerpt + "”").font(.footnote.italic()).lineLimit(3).foregroundStyle(Color.soft)
+                }
+                let questionLanguage = Lang(rawValue:turn.focus?.explanationCode ?? "") ?? ui
+                LookupText(text:turn.question,language:questionLanguage,identifier:"chat-question",mode:.question,
+                           quote:{ quote(turn,$0) }) { word in
+                    lookup = ChatLookup(entry:Entry(word:word,source:ReadingText.selectionLanguage(word,default:questionLanguage)),example:nil)
+                }.padding(.vertical,10).padding(.horizontal,13)
                     .background(freeChat ? Color.sky : Color.pine, in: UnevenRoundedRectangle(topLeadingRadius: 20,
                         bottomLeadingRadius: 20, bottomTrailingRadius: 5, topTrailingRadius: 20))
             }.frame(maxWidth: .infinity, alignment: .trailing).padding(.leading, 36)
@@ -675,10 +677,7 @@ struct Conversation: View {
                         Text(name).font(.caption2.weight(.medium)).foregroundStyle(Color.soft)
                             .accessibilityIdentifier("answer-model-\(number)")
                     }
-                    if let tokens = turn.tokenCount {
-                        Text([turn.effortName, "\(tokens) tokens"].compactMap { $0 }.joined(separator:" · "))
-                            .font(.caption2.monospacedDigit()).foregroundStyle(Color.soft)
-                    }
+                    TokenDetails(turn:turn)
                     if let reason = turn.fallbackReason {
                         Text(ui.t(reason)).font(.caption).foregroundStyle(Color.clay)
                     }
@@ -687,16 +686,16 @@ struct Conversation: View {
                             .font(.caption).foregroundStyle(Color.soft)
                     }
                     if let pair = turn.spoken, let focus = turn.focus {
-                        if freeChat {
-                            ChatReply(pair: pair, focus: focus, replyLanguage: turn.replyLanguage, question:turn.question) { lookup = ChatLookup(entry: $0, example: $1) }
-                        } else {
-                            guidedAnswer(pair, focus: focus)
-                        }
+                        ChatReply(pair:pair,focus:focus,replyLanguage:turn.replyLanguage,question:turn.question,
+                                  quote:{ quote(turn,$0) }) { lookup = ChatLookup(entry:$0,example:$1) }
                     } else {
                         ForEach(Array((passages[turn.id] ?? [.text(turn.answer)]).enumerated()), id: \.offset) { i, part in
                             switch part {
                             case .text(let content):
-                                Text(content).lineSpacing(5).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                                LookupText(text:content,language:turn.replyLanguage ?? study,mode:.chatSentence,
+                                           quote:{ quote(turn,$0) }) { word in
+                                    lookup = ChatLookup(entry:Entry(word:word,source:ReadingText.selectionLanguage(word,default:study)),example:nil)
+                                }
                             case .example(let sample):
                                 HStack(spacing: 5) {
                                     VStack(alignment: .leading, spacing: 5) {
@@ -729,6 +728,15 @@ struct Conversation: View {
 
     private var composer: some View {
         VStack(spacing: 5) {
+            if let quoteText {
+                HStack {
+                    Image(systemName:"quote.opening")
+                    Text(quoteText).accessibilityIdentifier("quoted-chat").lineLimit(2).frame(maxWidth:.infinity,alignment:.leading)
+                    Button { self.quoteText = nil; quoteID = nil } label: {
+                        Image(systemName:"xmark.circle.fill").frame(width:36,height:36)
+                    }.accessibilityLabel(ui.t("取消引用"))
+                }.font(.footnote).foregroundStyle(Color.sky).padding(.horizontal,16)
+            }
             if let selectedExample {
                 HStack(spacing: 8) {
                     Image(systemName: "quote.opening").foregroundStyle(Color.pine)
@@ -744,37 +752,26 @@ struct Conversation: View {
                 }.padding(.horizontal, 17)
             }
             HStack(spacing: 8) {
-                ChatEnginePicker {
+                ChatEnginePicker(current:choice) {
                     focused = false
                     choosingModel = true
                 }.disabled(running != nil)
-                if freeChat {
-                    Spacer(minLength: 0)
-                    if destination.provider == .groq {
-                        Menu {
-                            ForEach(ChatEffort.allCases) { mode in
-                                Button { library.chat.effort = mode } label: {
-                                    if mode == library.chat.effort { Label(mode.title,systemImage:"checkmark") }
-                                    else { Text(mode.title) }
-                                }
-                            }
-                        } label: {
-                            HStack(spacing:4) {
-                                ThinkingBadge()
-                                Text(library.chat.effort.title)
-                            }.font(.caption.bold()).foregroundStyle(Color.sky)
-                                .lineLimit(1).minimumScaleFactor(0.7).frame(minHeight:40)
-                        }.disabled(running != nil)
-                    }
-                    let label = destination == .device ? ui.t("仅在本机回答") :
-                        (choice == .auto ? destination.title : destination.provider?.id ?? "")
-                    Text(label)
-                        .font(.caption.weight(.medium)).foregroundStyle(Color.soft)
-                        .lineLimit(1).minimumScaleFactor(0.75).accessibilityIdentifier("next-destination")
-                } else { suggestions }
+                Spacer(minLength:0)
+                Text(destination == .device ? ui.t("仅在本机回答") : destination.title)
+                    .font(.caption2.weight(.medium)).foregroundStyle(Color.soft)
+                    .lineLimit(1).minimumScaleFactor(0.75).accessibilityIdentifier("next-destination")
+                Button { focused = false; showOptions = true } label: {
+                    HStack(spacing:5) {
+                        ThinkingBadge()
+                        Text(destination.provider == .groq ? mode.title : ui.t("参数"))
+                        Image(systemName:"chevron.down").font(.caption2)
+                    }.font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.7)
+                        .padding(.horizontal,10).frame(height:32).glassChip(.sky,in:Capsule())
+                }.disabled(running != nil).accessibilityIdentifier("window-options")
             }.padding(.horizontal, 16)
+            if !freeChat { suggestions.padding(.horizontal,16) }
             input
-        }.padding(.top, 8).padding(.bottom,focused ? 1 : 9).background(.ultraThinMaterial)
+        }.padding(.top, 6).padding(.bottom,focused ? 1 : 9).background(.ultraThinMaterial)
     }
 
     private var input: some View {
@@ -836,6 +833,23 @@ struct Conversation: View {
         return lines.joined(separator:"\n")
     }
 
+    private func buildPlan(_ question:String,model:ChatModel) -> PracticePlan {
+        let study = resolvedStudy(question)
+        let playing = !freeChat && (rolePlaying || PracticePlan.wantsDialogue(question))
+        let focus = PracticeFocus(entry: freeChat ? Entry(word: "", source: study) : entry, language: freeChat ? ui : translationLanguage, tense: tense,
+                                  quote: selectedExample, dialogue: playing, study: study,
+                                  equivalent: terms[study], quoteLanguage: quotedLanguage,
+                                  studyExample: study == self.study ? studyExample : nil, questionCode: library.chat.explanation?.rawValue ?? questionCode(question), freeChat: freeChat)
+        return PracticePlan(focus: focus, context: referenceMaterial, history: turns, question: question,
+                                template: freeChat ? library.chat.template : .bilingual,
+                                customInstructions: library.chat.customInstructions, effort:effectiveEffort,
+                                detail:library.chat.detail, expandedContext:model.provider != nil,
+                                cloudContext:options.cloudContext ?? library.chat.cloudContext,cloudOutput:options.cloudOutput ?? library.chat.cloudOutput,
+                                deviceContext:options.deviceContext ?? library.chat.deviceContext,deviceOutput:options.deviceOutput ?? library.chat.deviceOutput,
+                                quotedText:quoteText,quotedID:quoteID)
+            .withVerbGuide(library.dictionary.verbs, sense: sense)
+    }
+
     private func send() {
         focused = false
         let question = draft.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -845,20 +859,11 @@ struct Conversation: View {
         let limit = freeChat ? effort.inputLimit : 700
         guard question.count <= limit else { error = ui.t("输入过长") + " · \(question.count)/\(limit)"; return }
         preview = ""
-        let playing = !freeChat && (rolePlaying || PracticePlan.wantsDialogue(question))
-        rolePlaying = playing
-        let focus = PracticeFocus(entry: freeChat ? Entry(word: "", source: study) : entry, language: freeChat ? ui : translationLanguage, tense: tense,
-                                  quote: selectedExample, dialogue: playing, study: study,
-                                  equivalent: terms[study], quoteLanguage: quotedLanguage,
-                                  studyExample: studyExample, questionCode: questionCode(question), freeChat: freeChat)
-        let plan = PracticePlan(focus: focus, context: referenceMaterial, history: turns, question: question,
-                                template: freeChat ? library.chat.template : .bilingual,
-                                customInstructions: library.chat.customInstructions, effort:effort,
-                                detail:library.chat.detail, expandedContext:freeChat && model.provider != nil,
-                                cloudContext:library.chat.cloudContext,cloudOutput:library.chat.cloudOutput,
-                                deviceHistory:library.chat.deviceHistory,deviceOutput:library.chat.deviceOutput)
-            .withVerbGuide(library.dictionary.verbs, sense: sense)
-        let message = DialogueTurn(question: question, answer: "", focus: focus)
+        let plan = buildPlan(question,model:model)
+        let focus = plan.focus
+        rolePlaying = focus.dialogue
+        let message = DialogueTurn(question:question,answer:"",focus:focus,quotedText:quoteText,quotedID:quoteID)
+        quoteText = nil; quoteID = nil
         turns.append(message)
         activeID = message.id
         draft = ""
@@ -877,7 +882,12 @@ struct Conversation: View {
                     turns[turns.count-1].tokenCount = result.metadata.totalTokens
                     turns[turns.count-1].topic = result.metadata.topic
                     turns[turns.count-1].summary = result.metadata.summary
-                    if freeChat && model.provider == .groq { turns[turns.count-1].effortName = effort.title }
+                    var counts = plan.usage()
+                    counts.input = result.metadata.inputTokens
+                    counts.output = result.metadata.outputTokens
+                    counts.finish = result.metadata.finishReason
+                    turns[turns.count-1].metering = counts
+                    if model.provider == .groq { turns[turns.count-1].effortName = effort.title }
                     complete(result.pair, flexible: plan.flexible)
                     return
                 } catch {
@@ -897,7 +907,13 @@ struct Conversation: View {
             do {
                 var localPlan = plan
                 localPlan.expandedContext = false
-                let spoken = try await Tutor.converse(localPlan) { value in
+                let spoken = try await Tutor.converse(localPlan,attempt:{ compact in
+                    guard activeID == message.id else { return }
+                    var counts = (compact ? localPlan.smaller : localPlan).usage(compact:compact)
+                    counts.retried = compact
+                    turns[turns.count-1].metering = counts
+                    monitor(message.id)
+                }) { value in
                     guard activeID == message.id else { return }
                     turns[turns.count-1].answer = value
                     monitor(message.id)
@@ -926,7 +942,9 @@ struct Conversation: View {
         }
         preview = ""
         if let completed = turns.last {
-            save(completed)
+            let estimate = PracticePlan.cost(completed.answer)
+            turns[turns.count-1].metering?.estimatedOutput = estimate
+            save(turns[turns.count-1])
             if freeChat && completed.summary == nil {
                 Task { @MainActor in
                     guard let info = await ChatIndex.classify(completed,library:library,cloud:false),
@@ -1003,14 +1021,14 @@ struct Conversation: View {
         contactingAPI = false
         if last.answer.isEmpty {
             turns.removeLast()
-            if allowReading, let focus = last.focus, let opener = PracticePlan(focus: focus, context: context, history: turns, question: last.question).offlineStarter {
+            if allowReading, last.quotedText == nil, let focus = last.focus, let opener = PracticePlan(focus: focus, context: context, history: turns, question: last.question).offlineStarter {
                 let reference = DialogueTurn(question: last.question, answer: opener.text,
                                              isReference: true, focus: focus, spoken: opener, fallbackReason: last.fallbackReason)
                 turns.append(reference)
                 save(reference)
                 return
             }
-            if allowReading, let focus = last.focus, !focus.dialogue,
+            if allowReading, last.quotedText == nil, let focus = last.focus, !focus.dialogue,
                last.question == defaultQuestion || last.question == examplePrompt,
                let pair = referenceAnswer(focus) {
                 let reference = DialogueTurn(question: last.question, answer: pair.text, isReference: true,
@@ -1019,7 +1037,11 @@ struct Conversation: View {
                 save(reference)
                 return
             }
-            if draft.isEmpty { draft = last.question }
+            if draft.isEmpty {
+                draft = last.question
+                quoteID = last.quotedID
+                quoteText = last.quotedText
+            }
         } else {
             save(last)
         }
@@ -1074,14 +1096,15 @@ private struct ChatReply: View {
     let focus: PracticeFocus
     let replyLanguage: Lang?
     let question:String
+    let quote:(String)->Void
     let open: (Entry, Example?) -> Void
 
     var body: some View {
         let ui = library.ui
         let target = PracticePlan(focus:focus,context:"",history:[],question:question).explicitTarget
-        let lang = target ?? focus.study ?? replyLanguage ?? focus.spokenLanguage
+        let lang = target ?? replyLanguage ?? focus.study ?? focus.spokenLanguage
         VStack(alignment: .leading, spacing: 9) {
-            LookupText(text:pair.sentence,language:lang,identifier:"chat-answer-0",mode:.chatSentence) { word in
+            LookupText(text:pair.sentence,language:lang,identifier:"chat-answer-0",mode:.chatSentence,quote:quote) { word in
                 let full = word == ReadingText.query(pair.sentence)
                 let source = full && PracticePlan.sentences(pair.sentence,language:lang).count == 1 ? pair : nil
                 open(Entry(word:source == nil ? word : pair.sentence.cleaned,source:ReadingText.selectionLanguage(word,default:lang)),source)
@@ -1091,7 +1114,7 @@ private struct ChatReply: View {
                 Label(ui.t("解释") + " · " + focus.explanationName, systemImage: "text.bubble")
                     .font(.caption.bold()).foregroundStyle((Lang(rawValue:focus.explanationCode) ?? lang).tint)
                 if let language = Lang(rawValue: focus.explanationCode) {
-                    LookupText(text: pair.translation, language: language, identifier: "chat-explanation", mode: .chatExplanation) {
+                    LookupText(text: pair.translation, language: language, identifier: "chat-explanation", mode: .chatExplanation,quote:quote) {
                         open(Entry(word: $0, source: ReadingText.selectionLanguage($0,default:language == .zh ? lang : language)), nil)
                     }
                 } else {

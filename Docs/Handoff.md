@@ -6,9 +6,13 @@ Lingora 原名 Quattro，是用 SwiftUI 写的 iPhone 词典和语言练习工�
 - 文件结构、测试和发布见 [Development.md](Development.md)。每版变更见 [CHANGELOG](../CHANGELOG.md)。
 - 接手时从 [AGENTS.md](../AGENTS.md) 开始。先看当前分支和未提交改动，再从 Xcode 的 Quattro scheme 编译，提交前运行 `bash Scripts/check.sh`。设备签名用个人本地配置。发布前检查暂存区和上游提交。
 
+## 2.8 当前实现
+
+[聊天与记忆设计](ChatAgent.md) 覆盖三种窗口、预算、选取历史和 Free Chat。ReadingText.swift 集中处理点选及长按，下方按钮执行查词、朗读、取消或引用。ExtraMeanings.swift 在离线义项之后展示补义，使用独立的本机优先偏好。云端补义只发送词条与离线清单，按清单、目标语言和模型缓存。不要改动旧义项 ID。升级时检查选区取消、查词标签二次点击、引用及删除、词卡和每日一句独立上下文。
+
 ## 2.7 的实现范围
 
-先读 [主聊天请求与记忆设计](ChatAgent.md)。主聊天是默认首页，右上角可按日期和主题回看。查词可自动聚焦，语言排序与显隐共用一张列表。词卡默认显示前五项，离线发音和词形来自 Labels.sqlite。
+先读 [主聊天请求与记忆设计](ChatAgent.md)。主聊天是默认首页，右上角可按日期和主题回看。二次点查词可聚焦，语言排序与显隐共用一张列表。词卡默认显示前五项，离线发音和词形来自 Labels.sqlite。
 
 | 功能 | 入口与范围 |
 | --- | --- |
@@ -16,7 +20,7 @@ Lingora 原名 Quattro，是用 SwiftUI 写的 iPhone 词典和语言练习工�
 | 德语 | `GermanBasics.txt` 是随包分发的小词表。已有四语数据库仍是主词库。未覆盖的德语词走现有系统翻译和端侧补全，取决于设备和已下载语言包。德语可用于语音和聊天。每日一句的离线课程与变位表暂沿用原有语言范围。 |
 | 词卡显示 | `Library.resultLanguages` 保留排序、排除来源和隐藏语言。在 `ResultView` 中，长按多词表达后可用与每日一句相同的选区查询。 |
 | Google | `WebLookup` 保留手动网页入口。独立开关 google-images-inline 默认关闭，开启后 GoogleImages 在 WebKit 中请求当前词的 Google 图片页，重排最多五张可见缩略图，Swift 只读取数量。页面结构可能变化，同意、验证或无图时保留完整搜索入口。testImageStrip 用本地六图页面检查显示上限和二次滑动，不覆盖线上页面。 |
-| 模型 | 主聊天的 cloudContext、cloudOutput、deviceHistory、deviceOutput 为 0 时跟随模式默认值。测试见 ChatChecks。模板按 activePromptID 标记，testTemplateSave 验证自动命名和重启持久化。`ChatSettings.preferred` 保存聊天菜单与设置共用的默认值。切换模型继续读取原对话及其有限上下文。 |
+| 模型 | 主聊天的 cloudContext、cloudOutput、deviceContext、deviceOutput 为 0 时跟随模式默认值。测试见 ChatChecks。模板按 activePromptID 标记，testTemplateSave 验证自动命名和重启持久化。`ChatSettings.preferred` 保存设置中的默认值，聊天菜单只覆盖当窗。切换模型继续读取原对话及其有限上下文。 |
 | 模板 | `PracticePlan` 统一处理提示词和输出校验，云端入口是 `ChatAPI`，端侧入口是 `Tutor`。设置只控制主聊天页；词卡和每日一句的引导对话保留各自的上下文。 |
 
 ## 双语回复讨论

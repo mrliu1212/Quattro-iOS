@@ -21,8 +21,14 @@ struct LookupChecks {
         }
         let check = LessonRequest(entry:beef.entry,sense:meat,target:.it,word:"manzo")
         precondition(check.distinctTerms(["Manzo","il manzo","carne di manzo","牛肉","carne bovina","carne bovina"],excluding:["manzo","carne di manzo"]) == ["carne bovina"])
-        precondition(check.comparisonKey != LessonRequest(entry:beef.entry,sense:meat,target:.en,word:"beef").comparisonKey)
-        print("PASS beef sense, equivalents, aligned examples, duplicate rejection and comparison cache")
+        let review = MeaningReview(entry:beef.entry,senses:beef.senses,target:.it)
+        precondition(review.prompt.contains("manzo"))
+        let duplicate = ExtraMeaning(term:"il manzo",definition:"Carne di un animale bovino.",example:"我买了一些牛肉。",translation:"Ho comprato del manzo.")
+        precondition(review.validated([duplicate]).isEmpty)
+        let bank = MeaningReview(entry:Entry(word:"bank",source:.en),senses:[Sense(id:"1n",gloss:"A financial institution",terms:[.it:["banca"]])],target:.it)
+        let shore = ExtraMeaning(term:"riva",definition:"Il margine di un fiume.",example:"I sat on the river bank.",translation:"Mi sono seduto sulla riva del fiume.")
+        precondition(bank.validated([shore,shore]) == [shore])
+        print("PASS beef, aligned examples, missing sense and duplicate filtering")
         let appointment = dictionary.lookup("预约")
         precondition(appointment.entry.source == .zh)
         let noun = appointment.senses[0]

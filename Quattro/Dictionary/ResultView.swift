@@ -128,6 +128,9 @@ private struct SenseList: View {
                                     .id(key)
                             }
                         }
+                        if filter == nil {
+                            ExtraMeanings(review:MeaningReview(entry:entry,senses:senses,target:active),open:open)
+                        }
                     } else {
                         Text(ui.t("请在设置中启用想显示的翻译语言。"))
                             .font(.subheadline).foregroundStyle(Color.soft)
@@ -150,23 +153,6 @@ private struct SenseList: View {
         }
         .tint(active.tint)
         .onChange(of:targets) { chosen = nil }
-        .task(id:"alternatives-\(active.rawValue)-\(filter ?? -1)-\(showAll)") {
-            guard !targets.isEmpty, #available(iOS 26,*), Tutor.issue == nil else { return }
-            // One on-device comparison at a time, independently of example availability.
-            let indices = filter.map { [$0] } ?? Array(visible.prefix(5))
-            for index in indices {
-                let item = request(senses[index])
-                guard !Task.isCancelled else { return }
-                guard !item.word.isEmpty, item.sense.terms[active]?.contains(item.word) == true,
-                      library.cached(item.comparisonKey) == nil else { continue }
-                do {
-                    try await Task.sleep(for:.milliseconds(220))
-                    let extra = try await Tutor.additionalTranslations(item)
-                    try Task.checkCancellation()
-                    library.store(extra,key:item.comparisonKey)
-                } catch { if Task.isCancelled { return } }
-            }
-        }
         .task(id:active.rawValue + String(showAll)) { if !targets.isEmpty { await translateMeanings() } }
         .sheet(item:$chat) { selection in conversation(selection) }
     }
@@ -204,7 +190,7 @@ private struct SenseList: View {
                         LookupText(text: title, language: entry.source, identifier: "word-headword",
                                    heading: true, mode: .wordCard) { open(Entry(word: $0, source: entry.source)) }
                     } else {
-                        TermTitle(title,size:27).textSelection(.enabled).accessibilityIdentifier("word-headword")
+                        TermTitle(title,size:25).textSelection(.enabled).accessibilityIdentifier("word-headword")
                     }
                     Spacer(minLength:0)
                     Listen(entry:Entry(word:title,source:entry.source))
@@ -605,7 +591,7 @@ private struct WordDetail: View {
                     if request.word.isEmpty {
                         Text(ui.t("暂无译词") + " · " + target.native)
                             .font(.headline).frame(maxWidth:.infinity,alignment:.leading)
-                    } else if request.word.contains(where: \.isWhitespace) {
+                    } else {
                         LookupText(text: request.word, language: target, identifier: "translated-headword",
                                    heading: true, mode: .wordCard) { open(Entry(word: $0, source: target)) }
                         Button { open(entry) } label: {
@@ -613,17 +599,6 @@ private struct WordDetail: View {
                                 .frame(minWidth: 32, minHeight: 44)
                         }.accessibilityLabel(request.word)
                         Listen(entry: entry)
-                    } else {
-                    Button { open(entry) } label: {
-                        HStack(alignment: .firstTextBaseline, spacing: 4) {
-                            TermTitle(request.word,size:number == nil ? 22 : 19)
-                                .multilineTextAlignment(.leading).foregroundStyle(Color.ink)
-                            Image(systemName: "arrow.up.right").font(.subheadline.bold()).foregroundStyle(target.tint)
-                        }.frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                            .contentShape(Rectangle())
-                    }.buttonStyle(.plain).accessibilityLabel(request.word)
-                    Spacer(minLength: 0)
-                    Listen(entry: entry)
                     }
                 }.accessibilityIdentifier("group-" + String(number ?? 1))
                 if let info = library.dictionary.label(request.word,language:target,part:request.sense.part) {
@@ -634,8 +609,6 @@ private struct WordDetail: View {
                     let terms = request.sense.terms[target] ?? []
                     let offline = request.distinctTerms(terms,excluding:[request.word])
                     alternatives(offline,origin:"离线词典")
-                    let extra = library.read([String].self,key:request.comparisonKey) ?? []
-                    alternatives(request.distinctTerms(extra,excluding:terms + [request.word]),origin:"端侧 AI")
                 }
                 if !text.isEmpty {
                     LookupText(text:text, language:target, identifier:"definition", mode:.definition) {

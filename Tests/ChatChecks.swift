@@ -3,6 +3,9 @@ import Foundation
 @main
 struct ChatChecks {
     static func main() throws {
+        for (question, target) in [("我想学意大利语",Lang.it),("那明天呢？",.es),("How are you?",.en),("用德语怎么说",.de)] {
+            precondition(PracticePlan.automaticStudy(question,enabled:Lang.allCases,fallback:.zh,previous:.es,material:nil) == target)
+        }
         let focus = PracticeFocus(entry: Entry(word: "", source: .es), language: .zh, study: .es,
                                   questionCode: "zh", freeChat: true)
         let local = DialogueTurn(question: "local question", answer: "local answer", focus: focus)
@@ -18,6 +21,12 @@ struct ChatChecks {
         precondition(!immersive.needsExplanation && immersive.valid(Example(sentence: "¿Qué te sirvo?", translation: "")))
         let translation = PracticePlan(focus: focus, context: "", history: history, question: plan.question, template: .immersion)
         precondition(translation.needsExplanation)
+        let detected = PracticePlan.automaticStudy("那明天呢？",enabled:[.es,.zh],fallback:.zh,previous:.es,material:nil)
+        let autoFocus = PracticeFocus(entry:Entry(word:"",source:detected),language:.zh,study:detected,questionCode:"it",freeChat:true)
+        let autoTemplate = PracticePlan(focus:autoFocus,context:"",history:[],question:"那明天呢？",template:.custom,customInstructions:"Target {study}, help {help}")
+        precondition(autoTemplate.instructions.contains("Target Español, help Italiano"))
+        precondition(PracticePlan.automaticStudy("再举例",enabled:[.it,.en],fallback:.en,previous:.es,material:.it) == .it)
+        print("PASS automatic language, follow-up, enabled languages and template substitution")
         let free = PracticePlan(focus: focus, context: "", history: history, question: "Answer in English", template: .free)
         precondition(free.valid(Example(sentence: "Here is an English reply.", translation: "")) && !free.needsExplanation)
         let custom = PracticePlan(focus: focus, context: "", history: history, question: "Let's chat", template: .custom,
@@ -44,13 +53,29 @@ struct ChatChecks {
         var bounds = PracticePlan(focus:focus,context:"",history:[large],question:"continue",effort:.deep,expandedContext:true)
         precondition(bounds.transcript().count == 1)
         bounds.cloudContext = 2048
-        precondition(bounds.transcript().isEmpty)
+        precondition(bounds.selectedHistory().first?.kind == "节选")
         bounds.expandedContext = false
-        bounds.deviceHistory = 500
+        precondition(bounds.contextBudget == 3072 && bounds.outputLimit == 1024)
+        precondition(bounds.smaller.contextBudget == 2048 && bounds.smaller.outputLimit == 768)
+        bounds.deviceContext = 1024
         bounds.deviceOutput = 128
-        let localPair = bounds.transcript().first!
-        precondition(localPair.0.count + localPair.1.count + 12 <= 500 && bounds.localTokens(480) == 128)
-        print("PASS custom cloud context, both provider output limits and on-device history and output")
+        let stats = bounds.usage()
+        precondition(stats.exchanges == 1 && stats.instructions + stats.prompt + stats.history <= 1024 && stats.outputLimit == 128)
+        let many = (0..<25).map { DialogueTurn(question:"q\($0)",answer:"a\($0)") }
+        var normal = PracticePlan(focus:focus,context:"",history:many,question:"hello",template:.free)
+        precondition(normal.transcript().count == 25 && normal.prompt == "hello" && normal.instructions.isEmpty)
+        normal.expandedContext = true
+        let rawRequest = try ChatAPI.request(for:normal,model:.oss120,key:"gsk_ignored-test-key")
+        let rawPayload = try JSONSerialization.jsonObject(with:rawRequest.httpBody!) as! [String:Any]
+        let messages = rawPayload["messages"] as! [[String:String]]
+        precondition(messages.count == 51 && messages.first?["role"] == "user" && messages.last?["content"] == "hello")
+        normal.quotedText = "selected text"
+        precondition(normal.prompt.contains("selected text"))
+        let quoted = DialogueTurn(question:"more",answer:"yes",quotedText:"selected text",quotedID:local.id)
+        let linked = PracticePlan(focus:focus,context:"",history:[local,quoted],question:"again",template:.free)
+        let deleted = PracticePlan(focus:focus,context:"",history:[quoted],question:"again",template:.free)
+        precondition(linked.transcript().last!.0.contains("selected text") && !deleted.transcript().last!.0.contains("selected text"))
+        print("PASS model budgets, untemplated history beyond 12 turns, quote replay and deletion")
         let result = ChatAPI.splitReply("¿Qué tiempo hace?\n---HELP---\n天气怎么样？\n---INDEX---\n天气|询问天气")
         precondition(result.1 == "天气" && result.2 == "询问天气" && result.0.translation == "天气怎么样？")
         precondition(PracticePlan(focus: focus, context: "", history: history, question: "请用中文解释这个表达").explicitTarget == nil)

@@ -35,6 +35,37 @@ final class QuattroUITests: XCTestCase {
         return starter
     }
 
+    func testSelection32() {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting","-resetTestDefaults","-testChatAPI"]
+        app.launch()
+        let starter = app.buttons["starter-weather"]
+        XCTAssertTrue(starter.wait(for:\.isHittable,toEqual:true,timeout:30))
+        starter.tap()
+        let send = app.buttons["send"]
+        if !send.wait(for:\.isEnabled,toEqual:true,timeout:5) { starter.tap() }
+        send.tap()
+        let answer = app.descendants(matching:.any)["chat-answer-0"].firstMatch
+        XCTAssertTrue(answer.wait(for:\.isHittable,toEqual:true,timeout:15))
+        let word = answer.coordinate(withNormalizedOffset:.zero).withOffset(CGVector(dx:67,dy:10))
+        word.press(forDuration:0.8)
+        let close = app.buttons["clear-selection"].firstMatch
+        XCTAssertTrue(close.waitForExistence(timeout:6))
+        close.tap()
+        XCTAssertTrue(close.waitForNonExistence(timeout:6))
+        word.tap()
+        let quote = app.buttons["quote-selection"].firstMatch
+        XCTAssertTrue(quote.waitForExistence(timeout:8))
+        quote.tap()
+        XCTAssertTrue(app.staticTexts["quoted-chat"].waitForExistence(timeout:8))
+        app.buttons["取消引用"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["quoted-chat"].waitForNonExistence(timeout:6))
+        let usage = app.buttons["token-usage"].firstMatch
+        XCTAssertTrue(usage.waitForExistence(timeout:6))
+        usage.tap()
+        XCTAssertTrue(app.staticTexts["问题与材料"].firstMatch.waitForExistence(timeout:8))
+    }
+
     func testChat24() {
         continueAfterFailure = false
         app.launchArguments = ["-uiTesting", "-resetTestDefaults", "-testChatAPI"]
@@ -67,7 +98,11 @@ final class QuattroUITests: XCTestCase {
         XCTAssertTrue(speak.waitForExistence(timeout:12))
         capture("ChatSelection")
         XCTAssertFalse(app.buttons["save-selection"].exists)
-        let search = app.descendants(matching:.any).matching(NSPredicate(format:"label == %@ AND identifier != %@", "查词","magnifyingglass")).firstMatch
+        let search = app.buttons["lookup-selection"]
+        XCTAssertTrue(app.buttons["quote-selection"].exists)
+        app.buttons["clear-selection"].tap()
+        XCTAssertTrue(search.waitForNonExistence(timeout:5))
+        word.tap()
         XCTAssertTrue(search.wait(for:\.isHittable,toEqual:true,timeout:10))
         search.tap()
         let close = app.buttons["return-chat"]
@@ -223,6 +258,8 @@ final class QuattroUITests: XCTestCase {
         XCTAssertTrue(rank.wait(for:\.label,toEqual:"1",timeout:6))
         capture("LanguageRanking")
         tab("查词")
+        XCTAssertFalse(app.keyboards.firstMatch.exists)
+        tab("查词")
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout:6))
         app.swipeDown()
         _ = app.keyboards.firstMatch.waitForNonExistence(timeout:3)
@@ -244,6 +281,8 @@ final class QuattroUITests: XCTestCase {
         topics.tap()
         XCTAssertTrue(topics.isSelected)
         app.buttons["完成"].firstMatch.tap()
+        tab("查词")
+        XCTAssertFalse(app.keyboards.firstMatch.exists)
         tab("查词")
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 6))
     }
@@ -618,7 +657,7 @@ final class QuattroUITests: XCTestCase {
         XCTAssertTrue(app.buttons["send"].waitForExistence(timeout: 8))
         XCTAssertTrue(app.buttons["collapsed-1"].waitForExistence(timeout: 5))
         capture("Folded")
-        app.buttons["collapsed-1"].swipeRight()
+        app.buttons["collapsed-1"].tap()
         if app.buttons["unfold-turn"].waitForExistence(timeout: 1) { app.buttons["unfold-turn"].tap() }
         XCTAssertTrue(answer.waitForExistence(timeout: 5))
         let cell = app.cells.containing(.button, identifier: "collapse-1").firstMatch
@@ -1093,8 +1132,8 @@ extension QuattroUITests {
         app.buttons["open-daily"].tap()
         XCTAssertTrue(app.descendants(matching:.any)["daily-article"].firstMatch.waitForExistence(timeout:5))
         capture("DailyNews")
-        XCTAssertTrue(app.buttons["reading-term"].waitForExistence(timeout:5))
-        XCTAssertTrue(app.buttons["reading-pattern"].exists)
+        XCTAssertTrue(app.textViews["reading-term"].waitForExistence(timeout:5))
+        XCTAssertTrue(app.textViews["reading-pattern"].exists)
         app.swipeUp(velocity:.slow)
         capture("Brief")
         app.buttons["完成"].firstMatch.tap()
@@ -1178,14 +1217,14 @@ extension QuattroUITests {
         XCTAssertTrue(definition.wait(for:\.isHittable,toEqual:true,timeout:10))
         let height = definition.frame.height
         definition.coordinate(withNormalizedOffset:.zero).withOffset(CGVector(dx:12,dy:10)).press(forDuration:1.0)
-        XCTAssertTrue(app.menuItems["查词"].waitForExistence(timeout:8))
-        XCTAssertTrue(app.menuItems["朗读"].exists)
+        XCTAssertTrue(app.buttons["lookup-selection"].waitForExistence(timeout:8))
+        XCTAssertTrue(app.buttons["read-selection"].exists)
         let selection = app.buttons["lookup-selection"]
         XCTAssertTrue(selection.waitForExistence(timeout:6))
         XCTAssertTrue(app.buttons["clear-selection"].exists)
         XCTAssertLessThan(selection.frame.minY - definition.frame.maxY,12)
         XCTAssertEqual(definition.frame.height,height,accuracy:1)
-        app.menuItems["查词"].tap()
+        app.buttons["lookup-selection"].tap()
         XCTAssertTrue(app.buttons["切换来源 中文"].firstMatch.waitForExistence(timeout:15))
         XCTAssertTrue(selection.waitForNonExistence(timeout:6))
     }
@@ -1219,6 +1258,8 @@ extension QuattroUITests {
         XCTAssertTrue(article.wait(for: \.isHittable, toEqual: true, timeout: 10))
         capture("ShortRead")
         word.tap()
+        XCTAssertTrue(app.buttons["lookup-selection"].waitForExistence(timeout:8))
+        app.buttons["lookup-selection"].tap()
         let done = app.buttons["return-reading"]
         if !done.waitForExistence(timeout: 7), article.isHittable { word.tap() }
         XCTAssertTrue(done.waitForExistence(timeout:10))
@@ -1230,18 +1271,20 @@ extension QuattroUITests {
         word.press(forDuration:1.0)
         let selection = app.buttons["lookup-selection"]
         XCTAssertTrue(selection.waitForExistence(timeout:8))
-        XCTAssertTrue(app.menuItems["朗读"].exists)
+        XCTAssertTrue(app.buttons["read-selection"].exists)
         XCTAssertTrue(app.buttons["clear-selection"].exists)
         capture("PressSelect")
         selection.tap()
         XCTAssertTrue(done.waitForExistence(timeout:12))
         done.tap()
-        XCTAssertTrue(app.buttons["reading-term"].waitForExistence(timeout:6))
-        app.buttons["reading-term"].tap()
-        XCTAssertTrue(done.waitForExistence(timeout:5))
-        XCTAssertTrue(app.staticTexts["mercado al aire libre"].exists)
-        done.tap()
-        XCTAssertTrue(app.buttons["reading-pattern"].waitForExistence(timeout:5))
+        XCTAssertTrue(app.textViews["reading-term"].waitForExistence(timeout:6))
+        let term = app.textViews["reading-term"]
+        if !term.isHittable { app.swipeUp() }
+        term.coordinate(withNormalizedOffset:.zero).withOffset(CGVector(dx:12,dy:9)).press(forDuration:1)
+        XCTAssertTrue(app.buttons["clear-selection"].waitForExistence(timeout:5))
+        app.buttons["clear-selection"].tap()
+        XCTAssertTrue(selection.waitForNonExistence(timeout:5))
+        XCTAssertTrue(app.textViews["reading-pattern"].waitForExistence(timeout:5))
     }
 }
 
@@ -1276,7 +1319,7 @@ extension QuattroUITests {
         XCTAssertTrue(app.buttons["brief-toggle"].waitForExistence(timeout:8))
         XCTAssertFalse(app.staticTexts["brief-translation-0"].exists)
         XCTAssertTrue(app.staticTexts["daily-title-gloss"].label.contains("your team"))
-        XCTAssertTrue(app.buttons["reading-term-1"].exists && app.buttons["reading-pattern-1"].exists)
+        XCTAssertTrue(app.textViews["reading-term-1"].exists && app.textViews["reading-pattern-1"].exists)
         XCTAssertFalse(app.buttons.matching(NSPredicate(format:"label CONTAINS %@", "observe")).firstMatch.exists)
         let tip = app.staticTexts["daily-usage-note"]
         XCTAssertTrue(tip.label.contains("tres partidos seguidos"))

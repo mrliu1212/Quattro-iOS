@@ -13,9 +13,12 @@ final class ChatSettings {
     var effort: ChatEffort = .thinking {
         didSet { defaults.set(effort.rawValue, forKey:"chat-effort") }
     }
+    var dictionaryModel:ChatModel = .device {
+        didSet { defaults.set(dictionaryModel.rawValue,forKey:"dictionary-model") }
+    }
     var cloudContext = 0 { didSet { defaults.set(cloudContext,forKey:"main-cloud-context") } }
     var cloudOutput = 0 { didSet { defaults.set(cloudOutput,forKey:"main-cloud-output") } }
-    var deviceHistory = 0 { didSet { defaults.set(deviceHistory,forKey:"main-device-history") } }
+    var deviceContext = 0 { didSet { defaults.set(deviceContext,forKey:"main-device-context-v2") } }
     var deviceOutput = 0 { didSet { defaults.set(deviceOutput,forKey:"main-device-output") } }
     var detail: ChatDetail = .adaptive {
         didSet { defaults.set(detail.rawValue, forKey:"chat-detail") }
@@ -66,9 +69,10 @@ final class ChatSettings {
         self.defaults = defaults
         self.testing = testing
         effort = defaults.string(forKey:"chat-effort").flatMap(ChatEffort.init(rawValue:)) ?? .thinking
+        dictionaryModel = defaults.string(forKey:"dictionary-model").flatMap(ChatModel.init(rawValue:)) ?? .device
         cloudContext = defaults.integer(forKey:"main-cloud-context")
         cloudOutput = defaults.integer(forKey:"main-cloud-output")
-        deviceHistory = defaults.integer(forKey:"main-device-history")
+        deviceContext = defaults.integer(forKey:"main-device-context-v2")
         deviceOutput = defaults.integer(forKey:"main-device-output")
         detail = defaults.string(forKey:"chat-detail").flatMap(ChatDetail.init(rawValue:)) ?? .adaptive
         explanation = defaults.string(forKey:"chat-explanation").flatMap(Lang.init)
@@ -128,7 +132,12 @@ final class ChatSettings {
             persistUsage()
         }
         try Task.checkCancellation()
-        let pair = try ChatAPI.parse(response.data, status: response.status, plan: plan)
+        let pair:Example
+        if plan.plain {
+            guard (200...299).contains(response.status) else { throw ChatFailure.status(response.status) }
+            guard let text = ChatAPI.rawText(response.data), !text.cleaned.isEmpty else { throw ChatFailure.invalid }
+            pair = Example(sentence:text,translation:"")
+        } else { pair = try ChatAPI.parse(response.data, status: response.status, plan: plan) }
         let actual = model == .router ? response.modelID.map { String($0.prefix(85)) } : model.title
         return (pair, actual, response)
     }
@@ -145,7 +154,7 @@ final class ChatSettings {
         #endif
         guard !testing, let key = Self.readKey(provider) else { throw ChatFailure.key }
         let request = try ChatAPI.request(for: plan, model: model, key: key)
-        if plan.expandedContext && provider == .groq { return try await ChatAPI.stream(request,update:update) }
+        if plan.expandedContext && !plan.plain && plan.focus.freeChat == true && provider == .groq { return try await ChatAPI.stream(request,update:update) }
         var response = try await ChatAPI.send(request)
         if plan.expandedContext, let (topic,summary) = ChatAPI.indexFields(response.data) {
             response.topic = topic
@@ -209,6 +218,7 @@ final class ChatSettings {
         enabled.remove(provider)
         defaults.removeObject(forKey: "chat-shared-\(provider.id)")
         resetUsage(for: provider)
+        if dictionaryModel.provider == provider { dictionaryModel = .device }
         if preferred.provider == provider { preferred = .device }
         return true
     }

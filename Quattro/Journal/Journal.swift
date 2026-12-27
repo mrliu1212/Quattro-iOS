@@ -130,6 +130,13 @@ struct PracticeFocus: Codable, Equatable {
     }
 }
 
+struct TurnUsage: Codable {
+    let instructions, history, prompt, outputLimit, budget, exchanges: Int
+    var input, output, estimatedOutput: Int?
+    var finish: String?
+    var retried = false
+}
+
 struct DialogueTurn: Identifiable, Codable {
     var id = UUID()
     let question: String
@@ -148,6 +155,9 @@ struct DialogueTurn: Identifiable, Codable {
     var summary: String?
     var tokenCount: Int?
     var effortName: String?
+    var metering: TurnUsage?
+    var quotedText: String?
+    var quotedID: UUID?
 }
 
 struct VisitStats {

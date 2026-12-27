@@ -66,7 +66,7 @@ Simulator previews use sample bookmarks, simulated replies and usage, a demo new
 
 ### Chat in 2.7
 
-Chat opens first. Use the calendar to revisit an exchange by date or topic. Choose a teaching template, edit a copy and tune response length independently of reasoning effort. Word and reading practice keep shorter, separate histories. [Agent design and Wiki roadmap](Docs/ChatAgent.md) · [中文使用说明](Docs/Guide.zh-Hans.md). Screenshots from earlier versions may differ.
+Chat opens first. Use the calendar to revisit an exchange by date or topic. Choose a teaching template, edit a copy and tune response length independently of reasoning effort. Word and reading practice have separate histories. All three chats share defaults with per-window overrides. Free Chat sends no teaching template. Expand Token Usage on a reply for details. [Agent design and Wiki roadmap](Docs/ChatAgent.md) · [中文使用说明](Docs/Guide.zh-Hans.md). Screenshots from earlier versions may differ.
 
 | Main Chat · simulator | Archive · empty calendar |
 |:---:|:---:|
@@ -74,7 +74,7 @@ Chat opens first. Use the calendar to revisit an exchange by date or topic. Choo
 
 ### Optional online chat
 
-**Auto** uses Groq GPT-OSS 120B when enabled (20B for Instant in main Chat), then OpenRouter Free when only that service is enabled, and otherwise Apple’s on-device model. The model button above the keyboard and **Settings → Chat & Ask AI → Default model** share one saved choice. Choose a chat template there as well. You can also pick Groq Qwen 3.8 27B (preview) or GPT-OSS 20B. If the chosen service fails or runs out of quota, Lingora tries the on-device model.
+**Auto** uses Groq GPT-OSS 120B when enabled (20B for Instant), then OpenRouter Free when only that service is enabled, and otherwise Apple’s on-device model. Choose defaults in **Settings → Chat & Ask AI → Default model**. The model button above the keyboard applies to that window only. Dictionary enrichment defaults to on-device. Switching that separate setting to Auto or a cloud model shares the term and offline meanings with an enabled provider. Choose a chat template there as well. You can also pick Groq Qwen 3.8 27B (preview) or GPT-OSS 20B. If the chosen service fails or runs out of quota, Lingora tries the on-device model.
 
 For cloud access, open the provider in Settings and save your own [Groq Free key](https://console.groq.com/keys) or [OpenRouter key](https://openrouter.ai/settings/keys). Paid Groq accounts may incur charges. Lingora cannot check the billing plan. The two credentials stay separate in this device’s Keychain. Existing 2.4 keys require confirmation of the new sharing behavior.
 

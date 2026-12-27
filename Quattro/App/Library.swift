@@ -33,9 +33,6 @@ final class Library {
     var webResults: Bool {
         didSet { defaults.set(webResults, forKey: "lookup-google-web") }
     }
-    var focusSearch: Bool {
-        didSet { defaults.set(focusSearch, forKey:"focus-search") }
-    }
     var enabledLanguages: [Lang] { order.filter { !hiddenResultLanguages.contains($0) } }
     func resultLanguages(from source: Lang) -> [Lang] {
         Lang.targets(for: source, order: order).filter { !hiddenResultLanguages.contains($0) }
@@ -62,7 +59,6 @@ final class Library {
         hiddenResultLanguages = Set((defaults.stringArray(forKey: "hidden-result-languages") ?? []).compactMap(Lang.init))
         imagePreview = defaults.bool(forKey:"google-images-inline")
         webResults = defaults.bool(forKey: "lookup-google-web")
-        focusSearch = defaults.object(forKey:"focus-search") as? Bool ?? true
         removedTopics = Set(defaults.stringArray(forKey:"journal-removed-topics") ?? [])
         folders = defaults.data(forKey:"journal-folders").flatMap { try? JSONDecoder().decode([JournalFolder].self,from:$0) } ?? []
         dailyPlan = DailyPlan(defaults: defaults)

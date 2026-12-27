@@ -19,12 +19,15 @@ struct ChatPreferences: View {
         @Bindable var chat = library.chat
         let ui = library.ui
         Form {
+            Section(ui.t("所有聊天")) {
+                Picker(ui.t("推理强度"),selection:$chat.effort) {
+                    ForEach(ChatEffort.allCases) { Text($0.title).tag($0) }
+                }
+                Text(ui.t("推理强度适用于 Groq。Auto 根据问题选择速度和深度。")).font(.footnote).foregroundStyle(Color.soft)
+            }
             Section(ui.t("主聊天")) {
                 Picker(ui.t("聊天模板"),selection:$chat.template) {
                     ForEach(ChatTemplate.allCases) { Text(ui.t($0.title)).tag($0) }
-                }
-                Picker(ui.t("推理强度"),selection:$chat.effort) {
-                    ForEach(ChatEffort.allCases) { Text($0.title).tag($0) }
                 }
                 Picker(ui.t("回答详略"),selection:$chat.detail) {
                     ForEach(ChatDetail.allCases) { Text(ui.t($0.title)).tag($0) }
@@ -33,7 +36,6 @@ struct ChatPreferences: View {
                     Text(ui.t("跟随提问")).tag(nil as Lang?)
                     ForEach(library.enabledLanguages) { Text($0.native).tag(Optional($0)) }
                 }
-                Text(ui.t("推理强度适用于 Groq。Auto 根据问题选择速度和深度。")).font(.footnote).foregroundStyle(Color.soft)
             }
             Section(ui.t("云端模型")) {
                 limit("上下文预算",$chat.cloudContext,[2048,4096,8192,16384],"tokens",chat.effort == .auto ? nil : chat.effort.budget)
@@ -41,14 +43,15 @@ struct ChatPreferences: View {
                 Text(ui.t("上下文按估算值选取历史。输出上限包含模型使用的推理量。")).font(.footnote).foregroundStyle(Color.soft)
             }
             Section(ui.t("本机 AI")) {
-                limit("历史长度",$chat.deviceHistory,[500,1000,1500,2450,3200],ui.t("字符"),2450)
-                limit("输出上限",$chat.deviceOutput,[128,256,384,512,768],"tokens")
-                Text(ui.t("仅作用于主聊天。本机空间不足时会缩短历史重试。")).font(.footnote).foregroundStyle(Color.soft)
+                limit("上下文预算",$chat.deviceContext,PracticePlan.localBudgets,"tokens",3072)
+                limit("输出上限",$chat.deviceOutput,PracticePlan.localLimits,"tokens",1024)
+                Text(ui.t("三个聊天窗口共用默认值。本机自动使用最高档，失败时降低一档重试。")).font(.footnote).foregroundStyle(Color.soft)
             }
             Section(ui.t("模板指令")) {
+                if chat.template == .free && draft.isEmpty { Text(ui.t("自由聊天没有预设指令。可在下方编写新模板。")).font(.footnote).foregroundStyle(Color.soft) }
                 TextEditor(text:$draft).frame(minHeight:135).font(.callout).focused($editing)
                     .accessibilityLabel(ui.t("自定义聊天提示词"))
-                Text("{study} · " + ui.t("学习语言") + "    {help} · " + ui.t("解释")).font(.caption).foregroundStyle(Color.soft)
+                Text(ui.t("{study} 使用所选或自动识别的学习语言。{help} 使用解释语言，默认跟随提问。")).font(.caption).foregroundStyle(Color.soft)
                 TextField(ui.t("模板名称（可选）"),text:$name)
                     .focused($editing).submitLabel(.done).accessibilityIdentifier("template-name")
                 let count = draft.trimmingCharacters(in:.whitespacesAndNewlines).count
@@ -61,7 +64,7 @@ struct ChatPreferences: View {
                     Text("\(count) / 2000").font(.caption.monospacedDigit())
                         .foregroundStyle(count > 2000 ? Color.red : Color.soft)
                 }
-                if count == 0 || count > 2000 {
+                if (count == 0 && chat.template != .free) || count > 2000 {
                     Text(ui.t("请填写 1 到 2000 个字符的模板指令。")).font(.footnote).foregroundStyle(.red)
                 }
                 Button {
@@ -73,8 +76,10 @@ struct ChatPreferences: View {
                     }
                 } label: {
                     Label(ui.t("另存并使用"),systemImage:"plus.circle.fill")
-                        .frame(maxWidth:.infinity,minHeight:44).contentShape(Rectangle())
-                }.buttonStyle(.borderedProminent).disabled(count == 0 || count > 2000)
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(Color.sky)
+                        .padding(.horizontal,14).frame(height:34).glassChip(.sky,in:Capsule())
+                        .frame(minHeight:44).contentShape(Rectangle())
+                }.buttonStyle(.plain).disabled(count == 0 || count > 2000)
                     .accessibilityIdentifier("save-template")
                 if let savedName {
                     Label(ui.t("已保存并启用") + " · " + savedName,systemImage:"checkmark.circle.fill")
@@ -200,7 +205,7 @@ struct ChatArchive: View {
             let a = grouped[$0]?.count ?? 0, b = grouped[$1]?.count ?? 0
             return a == b ? $0 < $1 : a > b
         }
-        return LazyVGrid(columns:[GridItem(.flexible()),GridItem(.flexible())],spacing:10) {
+        return LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:8),count:3),spacing:8) {
             ForEach(keys,id:\.self) { key in
                 if let item = ChatIndex.categories[key] {
                     let chosen = topic == key
@@ -212,8 +217,8 @@ struct ChatArchive: View {
                                 Text(String(grouped[key]?.count ?? 0)).monospacedDigit()
                                 if chosen { Image(systemName:"checkmark.circle.fill") }
                             }
-                            Text(item.title(ui)).lineLimit(1).minimumScaleFactor(0.75)
-                        }.font(.subheadline.bold()).padding(12)
+                            Text(item.title(ui)).lineLimit(2,reservesSpace:true).minimumScaleFactor(0.8)
+                        }.font(.caption.bold()).padding(10)
                             .foregroundStyle(chosen ? Color.white : item.color)
                             .background(chosen ? item.color : item.color.opacity(0.11),in:RoundedRectangle(cornerRadius:15))
                     }.buttonStyle(.plain).accessibilityIdentifier("chat-topic-"+key)
@@ -237,22 +242,27 @@ struct ChatArchive: View {
                     Text(ui.t("主题")).tag(true)
                 }.pickerStyle(.segmented).listRowBackground(Color.clear)
                 if byTopic {
-                    Button { topic = nil } label: {
-                        HStack {
-                            Label(ui.t("全部"),systemImage:"square.grid.2x2")
-                            Spacer()
-                            Text(String(turns.count))
-                            if topic == nil { Image(systemName:"checkmark") }
-                        }
-                    }
-                    topicGrid(grouped)
-                    if turns.contains(where:{ $0.summary == nil }) {
-                        Button {
-                            if processing { task?.cancel() } else { confirm = true }
-                        } label: {
-                            Label(ui.t(processing ? "停止" : "整理未归档对话"),systemImage:processing ? "stop.circle" : "sparkles")
-                        }
-                    }
+                    VStack(spacing:10) {
+                        HStack(spacing:8) {
+                            Button { topic = nil } label: {
+                                Label(ui.t("全部") + " · " + String(turns.count),systemImage:"square.grid.2x2.fill")
+                                    .padding(.horizontal,12).frame(height:36)
+                                    .glassChip(.sky,in:Capsule(),filled:topic == nil)
+                                    .foregroundStyle(topic == nil ? Color.white : Color.sky)
+                            }
+                            Spacer(minLength:0)
+                            if turns.contains(where:{ $0.summary == nil }) {
+                                Button {
+                                    if processing { task?.cancel() } else { confirm = true }
+                                } label: {
+                                    Label(ui.t(processing ? "停止" : "整理未归档对话"),systemImage:processing ? "stop.circle" : "sparkles")
+                                        .foregroundStyle(Color.sky).padding(.horizontal,12).frame(height:36)
+                                        .glassChip(.sky,in:Capsule())
+                                }
+                            }
+                        }.buttonStyle(.plain).font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.72)
+                        topicGrid(grouped)
+                    }.listRowBackground(Color.clear).listRowInsets(EdgeInsets())
                 } else {
                     DatePicker("",selection:$date,in:...Date(),displayedComponents:.date)
                         .datePickerStyle(.graphical).labelsHidden()

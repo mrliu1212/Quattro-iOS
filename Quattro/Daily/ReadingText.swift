@@ -1,17 +1,12 @@
 import SwiftUI
 import NaturalLanguage
 
-/// Let iOS own selection and drag handles. A short tap looks up one linguistic
-/// token. Only an explicit menu action looks up a longer selected range.
+/// Keep the highlight in SwiftUI. The read-only text never owns the keyboard or an edit menu.
 struct ReadingText: UIViewRepresentable {
     let text: String
     let language: Lang
-    enum Mode { case reading, chatSentence, chatExplanation, wordCard, related, definition }
+    enum Mode { case reading, chatSentence, chatExplanation, wordCard, related, definition, learning, question }
     let mode: Mode
-    let actionTitle: String
-    let searchTitle: String
-    let readTitle: String
-    let speak: (String) -> Void
     static func selectionLanguage(_ value:String, default fallback:Lang) -> Lang {
         if value.range(of:#"\p{Han}"#,options:.regularExpression) != nil { return .zh }
         guard fallback == .zh else { return fallback }
@@ -22,11 +17,9 @@ struct ReadingText: UIViewRepresentable {
         value.trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters)).cleaned
     }
 
-    let open: (String) -> Void
-    @Binding var selected:String
+    @Binding var selection:NSRange?
     var identifier = "daily-reading"
     var heading = false
-    var reset = 0
     @Environment(\.dynamicTypeSize) private var size
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
@@ -34,49 +27,50 @@ struct ReadingText: UIViewRepresentable {
     func makeUIView(context: Context) -> UITextView {
         let view = UITextView()
         view.isEditable = false
-        view.isSelectable = true
+        view.isSelectable = false
         view.isScrollEnabled = false
         view.backgroundColor = .clear
         view.textContainerInset = .zero
         view.textContainer.lineFragmentPadding = 0
         view.adjustsFontForContentSizeCategory = true
         view.setContentCompressionResistancePriority(.defaultLow,for:.horizontal)
-        view.delegate = context.coordinator
         view.accessibilityIdentifier = identifier
         let tap = UITapGestureRecognizer(target:context.coordinator,action:#selector(Coordinator.lookup(_:)))
-        tap.delegate = context.coordinator
-        tap.cancelsTouchesInView = false
+        let drag = UILongPressGestureRecognizer(target:context.coordinator,action:#selector(Coordinator.extend(_:)))
+        drag.minimumPressDuration = 0.35
+        tap.require(toFail:drag)
         view.addGestureRecognizer(tap)
+        view.addGestureRecognizer(drag)
+        view.isAccessibilityElement = true
         return view
     }
 
     func updateUIView(_ view: UITextView, context: Context) {
         context.coordinator.parent = self
         let coordinator = context.coordinator
-        if coordinator.lastReset != reset {
-            coordinator.lastReset = reset
-            coordinator.clearing = true
-            view.selectedRange = NSRange(location:0,length:0)
-            view.resignFirstResponder()
-            coordinator.clearing = false
-        }
         let font: UIFont
         if heading {
             let base = UIFont.systemFont(ofSize:text.count > 58 ? 18 : 21,weight:.bold)
             let serif = base.fontDescriptor.withDesign(.serif) ?? base.fontDescriptor
             font = UIFontMetrics(forTextStyle:.title2).scaledFont(for:UIFont(descriptor:serif,size:base.pointSize))
-        } else { font = UIFont.preferredFont(forTextStyle:mode == .definition ? .callout : .body) }
+        } else if mode == .learning {
+            font = UIFontMetrics(forTextStyle:.subheadline).scaledFont(for:.systemFont(ofSize:15,weight:.semibold))
+        } else { font = UIFont.preferredFont(forTextStyle:mode == .reading ? .body : .callout) }
         if view.tintColor != UIColor(language.tint) { view.tintColor = UIColor(language.tint) }
-        guard view.text != text || coordinator.size != size || coordinator.renderedLanguage != language else { return }
+        guard coordinator.highlight != selection || view.text != text || coordinator.size != size || coordinator.renderedLanguage != language else { return }
+        coordinator.highlight = selection
         coordinator.renderedLanguage = language
         context.coordinator.size = size
         let style = NSMutableParagraphStyle()
         style.lineSpacing = mode == .definition ? 4 : 5
-        coordinator.clearing = true
-        defer { coordinator.clearing = false }
-        view.attributedText = NSAttributedString(string:text,attributes:[
-            .font:font, .paragraphStyle:style, .foregroundColor:UIColor(mode == .related ? language.tint : Color.ink)
+        let ink = mode == .question ? Color.white : (mode == .related || mode == .learning ? language.tint : Color.ink)
+        let display = NSMutableAttributedString(string:text,attributes:[
+            .font:font, .paragraphStyle:style, .foregroundColor:UIColor(ink)
         ])
+        if let selection, Range(selection,in:text) != nil {
+            display.addAttribute(.backgroundColor,value:UIColor(mode == .question ? .white : language.tint).withAlphaComponent(0.23),range:selection)
+        }
+        view.attributedText = display
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextView, context: Context) -> CGSize? {
@@ -88,84 +82,55 @@ struct ReadingText: UIViewRepresentable {
         return CGSize(width:width,height:ceil(uiView.sizeThatFits(CGSize(width:width,height:.greatestFiniteMagnitude)).height))
     }
 
-    final class Coordinator: NSObject, UITextViewDelegate, UIGestureRecognizerDelegate {
-        var parent: ReadingText
-        var size: DynamicTypeSize?
+    @MainActor final class Coordinator: NSObject {
+        private static weak var current:Coordinator?
+        var parent:ReadingText
+        var size:DynamicTypeSize?
         var renderedLanguage:Lang?
-        var clearing = false
-        var lastReset = 0
-        init(_ value: ReadingText) { parent = value }
+        var highlight:NSRange?
+        private var anchor:NSRange?
+        private let tokenizer = NLTokenizer(unit:.word)
 
-        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
-                               shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
+        init(_ value:ReadingText) { parent = value }
 
-        func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
-            guard parent.mode != .wordCard, let view = gestureRecognizer.view as? UITextView else { return false }
-            return view.selectedRange.length == 0
-        }
-
-        @objc func lookup(_ gesture: UITapGestureRecognizer) {
-            guard let view = gesture.view as? UITextView, view.selectedRange.length == 0,
-                  let range = view.characterRange(at:gesture.location(in:view)) else { return }
-            if parent.mode == .related { parent.open(parent.text); return }
+        private func token(_ gesture:UIGestureRecognizer) -> NSRange? {
+            guard let view = gesture.view as? UITextView,
+                  let range = view.characterRange(at:gesture.location(in:view)) else { return nil }
             let offset = view.offset(from:view.beginningOfDocument,to:range.start)
             let text = parent.text
-            guard offset >= 0, offset < text.utf16.count else { return }
+            guard offset >= 0,offset < text.utf16.count else { return nil }
             let index = String.Index(utf16Offset:offset,in:text)
-            let tokenizer = NLTokenizer(unit:.word)
             tokenizer.setLanguage(parent.language == .zh ? .simplifiedChinese : NLLanguage(rawValue:parent.language.rawValue))
-            tokenizer.string = text
-            guard let token = tokenizer.tokens(for:text.startIndex..<text.endIndex).first(where:{ $0.contains(index) }) else { return }
-            let value = String(text[token]).cleaned
-            guard value.contains(where: { $0.isLetter || $0.isNumber }) else { return }
-            parent.open(value)
+            if tokenizer.string != text { tokenizer.string = text }
+            let bounds = tokenizer.tokenRange(at:index)
+            guard bounds.contains(index), text[bounds].contains(where:{ $0.isLetter || $0.isNumber }) else { return nil }
+            return NSRange(bounds,in:text)
         }
 
-        private func selection(_ range: NSRange) -> String {
-            guard range.length > 0, let bounds = Range(range,in:parent.text) else { return "" }
-            return ReadingText.query(String(parent.text[bounds]))
+        private func select(_ range:NSRange?) {
+            if let other = Self.current, other !== self { other.parent.selection = nil }
+            Self.current = self
+            if range != parent.selection { parent.selection = range }
         }
 
-        func textViewDidChangeSelection(_ textView:UITextView) {
-            guard !clearing, parent.mode != .chatSentence, parent.mode != .chatExplanation else { return }
-            let value = selection(textView.selectedRange)
-            if value != parent.selected { parent.selected = value }
+        @objc func lookup(_ gesture:UITapGestureRecognizer) {
+            let word = parent.mode == .related ? NSRange(location:0,length:parent.text.utf16.count) : token(gesture)
+            select(word == parent.selection ? nil : word)
         }
 
-        private func search(_ text:String, in view:UITextView?) {
-            clearing = true
-            view?.selectedRange = NSRange(location:0,length:0)
-            view?.resignFirstResponder()
-            clearing = false
-            parent.open(text)
-        }
-
-        func textView(_ textView: UITextView, editMenuForTextIn range: NSRange,
-                      suggestedActions: [UIMenuElement]) -> UIMenu? {
-            let text = selection(range)
-            guard !text.isEmpty else { return nil }
-            let search = UIAction(title:parent.searchTitle,image:UIImage(systemName:"magnifyingglass")) { [weak self,weak textView] _ in
-                self?.search(text,in:textView)
+        @objc func extend(_ gesture:UILongPressGestureRecognizer) {
+            switch gesture.state {
+            case .began:
+                anchor = token(gesture)
+                select(anchor)
+            case .changed:
+                if let anchor,let word = token(gesture) { select(NSUnionRange(anchor,word)) }
+            default: anchor = nil
             }
-            let speak = UIAction(title:parent.readTitle,image:UIImage(systemName:"speaker.wave.2")) { [weak self] _ in
-                self?.parent.speak(text)
-            }
-            var actions:[UIMenuElement] = [search,speak]
-            if parent.mode == .chatSentence,let bounds = Range(range,in:parent.text) {
-                let token = NLTokenizer(unit:.sentence)
-                token.string = parent.text
-                let sentence = token.tokenRange(at:bounds.lowerBound)
-                let whole = ReadingText.query(String(parent.text[sentence]))
-                if whole != text && sentence.upperBound >= bounds.upperBound {
-                    actions.append(UIAction(title:parent.actionTitle) { [weak self,weak textView] _ in self?.search(whole,in:textView) })
-                }
-            }
-            return UIMenu(children:actions + suggestedActions)
         }
     }
 }
 
-/// Chat uses only the native menu. Other surfaces add a compact lookup row below the text.
 struct LookupText: View {
     @Environment(Library.self) private var library
     let text: String
@@ -173,20 +138,21 @@ struct LookupText: View {
     var identifier = "daily-reading"
     var heading = false
     var mode: ReadingText.Mode = .reading
+    var quote: ((String)->Void)? = nil
     let open: (String) -> Void
-    @State private var selected = ""
-    @State private var reset = 0
+    @State private var selection:NSRange?
+    private var bounds:Range<String.Index>? { selection.flatMap { Range($0,in:text) } }
+    private var selected:String { bounds.map { ReadingText.query(String(text[$0])) } ?? "" }
     @State private var navigating = false
 
     private func clear() {
-        selected = ""
-        reset += 1
+        selection = nil
     }
     private func lookup(_ word:String) {
         guard !navigating, !word.cleaned.isEmpty else { return }
         navigating = true
         clear()
-        // Finish the edit-menu dismissal and release the text selection before navigating.
+        // Apply the highlight change before presenting a new card.
         DispatchQueue.main.async {
             open(word)
             navigating = false
@@ -196,29 +162,41 @@ struct LookupText: View {
     var body: some View {
         VStack(alignment:.leading,spacing:2) {
             ReadingText(text:text,language:language,mode:mode,
-                    actionTitle:library.ui.t("查整句"),searchTitle:library.ui.t("查词"),
-                    readTitle:library.ui.t("朗读"),speak:{ value in
-                        library.pronounce(value,mode == .chatSentence || mode == .chatExplanation
-                            ? ReadingText.selectionLanguage(value,default:language) : language)
-                    },open:lookup,selected:$selected,identifier:identifier,heading:heading,reset:reset)
+                    selection:$selection,identifier:identifier,heading:heading)
             .fixedSize(horizontal:false,vertical:true)
-            if mode != .chatSentence && mode != .chatExplanation && !selected.isEmpty {
-                HStack(spacing:4) {
-                    Button { lookup(selected) } label: {
-                        Label(library.ui.t("查词") + " · " + selected,systemImage:"magnifyingglass")
-                            .font(.caption.weight(.semibold)).lineLimit(1).truncationMode(.tail)
-                            .padding(.horizontal,10).frame(height:29)
-                            .background(language.tint.opacity(0.10),in:Capsule())
-                            .frame(minHeight:38).contentShape(Rectangle())
-                    }.accessibilityIdentifier("lookup-selection")
-                    Button(action:clear) {
-                        Image(systemName:"xmark").font(.caption.bold()).frame(width:28,height:28)
-                            .background(language.tint.opacity(0.12),in:Circle())
-                            .frame(width:38,height:38).contentShape(Rectangle())
-                    }.accessibilityLabel(library.ui.t("取消选中")).accessibilityIdentifier("clear-selection")
-                        .layoutPriority(1)
-                }.buttonStyle(.plain).foregroundStyle(language.tint)
+            .accessibilityAction(named:Text(library.ui.t("查词"))) { selection = NSRange(location:0,length:text.utf16.count) }
+            if !selected.isEmpty {
+                HStack(spacing:3) {
+                    action("magnifyingglass","查词","lookup") { lookup(selected) }
+                    action("speaker.wave.2","朗读","read") {
+                        library.pronounce(selected,ReadingText.selectionLanguage(selected,default:language))
+                    }
+                    if let quote {
+                        if mode == .chatSentence, let match = bounds {
+                            action("text.alignleft","查整句","sentence") {
+                                let tokenizer = NLTokenizer(unit:.sentence)
+                                tokenizer.string = text
+                                lookup(ReadingText.query(String(text[tokenizer.tokenRange(at:match.lowerBound)])))
+                            }
+                        }
+                        action("quote.bubble","引用","quote") {
+                            let excerpt = bounds.map { String(text[$0]) } ?? selected
+                            clear()
+                            DispatchQueue.main.async { quote(excerpt) }
+                        }
+                    }
+                    action("doc.on.doc","复制","copy") { UIPasteboard.general.string = bounds.map { String(text[$0]) } ?? selected }
+                    action("xmark","取消选中","clear",clear)
+                }.fixedSize(horizontal:mode == .related,vertical:true).buttonStyle(.plain).foregroundStyle(mode == .question ? Color.white : language.tint)
+                    .padding(.horizontal,4).background(language.tint.opacity(0.09),in:Capsule())
             }
         }.onChange(of:text) { clear() }.onChange(of:language) { clear() }
+    }
+
+    private func action(_ image:String,_ title:String,_ id:String,_ perform:@escaping ()->Void) -> some View {
+        Button(action:perform) {
+            Image(systemName:image).font(.subheadline.weight(.semibold))
+                .frame(minWidth:26,idealWidth:35,maxWidth:35,minHeight:38).contentShape(Rectangle())
+        }.accessibilityLabel(library.ui.t(title)).accessibilityIdentifier(id + "-selection")
     }
 }

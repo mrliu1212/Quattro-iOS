@@ -1,5 +1,13 @@
 # Release notes
 
+## 2.8.0 · Build 20
+
+- Auto study language uses the question, current material and follow-up context. Templates resolve the target and explanation languages separately.
+- Shared defaults and per-window model controls across Chat, dictionary and Daily Phrase. Added expandable token usage, budget-based history badges, quotes and untemplated Free Chat.
+- Added a three-column topic grid and compact controls for saving templates. Tap Search again to focus the keyboard.
+- Select text before looking it up. Read or quote selections from the inline toolbar. Daily vocabulary and patterns support selection.
+- Compare the offline inventory before adding missing meanings. Optional cloud review requires a separate dictionary setting.
+
 ## 2.7.0 · Build 19
 
 - Open directly in Chat. Review exchanges by day, topic or text. Keep short guided practice separate.

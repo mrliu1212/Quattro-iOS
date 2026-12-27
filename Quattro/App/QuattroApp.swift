@@ -33,15 +33,22 @@ struct QuattroApp: App {
         _library = State(initialValue: Library())
     }
     @State private var tab = 0
+    @State private var repeatSearch = 0
     var ui: Lang { library.ui }
     var body: some Scene {
         WindowGroup {
-            TabView(selection:$tab) {
+            TabView(selection:Binding(get:{ tab },set:{ value in
+                if value == 1 && tab == 1 { repeatSearch += 1 }
+                tab = value
+            })) {
                 Tab(ui.t("聊天"),systemImage:"bubble.left.and.bubble.right",value:0) { Conversation(chatLanguage:ui) }
-                Tab(ui.t("查词"),systemImage:"magnifyingglass",value:1) { SearchHome(selected:tab == 1) }
+                Tab(ui.t("查词"),systemImage:"magnifyingglass",value:1) { SearchHome(selected:tab == 1,repeatSearch:repeatSearch) }
                 Tab(ui.t("词迹"),systemImage:"book.closed",value:2) { SavedWords() }
                 Tab(ui.t("设置"),systemImage:"slider.horizontal.3",value:3) { Settings() }
             }
+            .background(SearchReselection(active:tab == 1) {
+                if tab == 1 { repeatSearch += 1 }
+            })
             .onChange(of: phase) { if phase == .active { library.refreshHistory() } }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
                 library.refreshHistory()
@@ -70,8 +77,60 @@ struct QuattroApp: App {
     }
 }
 
+/// Some tab bars consume a repeat tap without writing the SwiftUI selection.
+/// Observe only touches that begin on the tab bar with Search already active.
+/// Keep the system delegate and the tab bar's own gestures intact.
+private struct SearchReselection:UIViewRepresentable {
+    let active:Bool
+    let focus:()->Void
+
+    final class Observer:UIView,UIGestureRecognizerDelegate {
+        var active = false
+        var focus:(()->Void)?
+        private lazy var tap:UITapGestureRecognizer = {
+            let value = UITapGestureRecognizer(target:self,action:#selector(reselected))
+            value.delegate = self
+            value.cancelsTouchesInView = false
+            return value
+        }()
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            tap.view?.removeGestureRecognizer(tap)
+            window?.addGestureRecognizer(tap)
+        }
+        func gestureRecognizer(_ gestureRecognizer:UIGestureRecognizer,shouldReceive touch:UITouch) -> Bool {
+            guard active else { return false }
+            var ancestor = touch.view
+            while let view = ancestor {
+                if view is UITabBar { return true }
+                ancestor = view.superview
+            }
+            return false
+        }
+        func gestureRecognizer(_ gestureRecognizer:UIGestureRecognizer,
+                               shouldRecognizeSimultaneouslyWith other:UIGestureRecognizer) -> Bool { true }
+        @objc private func reselected() {
+            DispatchQueue.main.asyncAfter(deadline:.now()+0.12) { [weak self] in
+                guard let self, active else { return }
+                focus?()
+            }
+        }
+    }
+
+    func makeUIView(context:Context) -> Observer {
+        let observer = Observer()
+        observer.isUserInteractionEnabled = false
+        return observer
+    }
+    func updateUIView(_ view:Observer,context:Context) {
+        view.active = active
+        view.focus = focus
+    }
+}
+
 struct SearchHome: View {
     var selected = true
+    var repeatSearch = 0
     @Environment(Library.self) private var library
     var ui: Lang { library.ui }
     @State private var query = ""
@@ -104,7 +163,7 @@ struct SearchHome: View {
                 VStack(spacing: 0) {
                     HStack(spacing: 9) {
                         Image("Mark").resizable().frame(width: 34, height: 34)
-                        Text("Lingora").font(.system(size: 30, weight: .bold, design: .serif)).tracking(-1.3)
+                        Text("Lingora").font(.system(size: 28, weight: .bold, design: .serif)).tracking(-1.3)
                         Spacer()
                         Button { history = true } label: {
                             Image(systemName: "clock.arrow.circlepath").font(.system(size: 21, weight: .medium))
@@ -189,11 +248,10 @@ struct SearchHome: View {
                 guard selected, path.isEmpty, !history, lesson == nil else { return }
                 typing = true
             }
-            .task(id:selected) {
-                typing = false
-                guard selected, library.focusSearch, path.isEmpty, !history, lesson == nil else { return }
-                await Task.yield()
-                if !Task.isCancelled { typing = true }
+            .onChange(of:selected) { if !selected { typing = false } }
+            .onChange(of:repeatSearch) {
+                guard selected, path.isEmpty, !history, lesson == nil else { return }
+                typing = true
             }
             .onChange(of: query) { completions = [] }
             .task(id: SuggestionInput(text: query, source: source, editing: typing)) {
@@ -219,7 +277,7 @@ struct SearchHome: View {
     }
     func heading(_ title: String, action: String, symbol: String, perform: @escaping () -> Void) -> some View {
         HStack {
-            Text(ui.t(title)).font(.title3.bold())
+            Text(ui.t(title)).font(.headline.bold())
             Spacer()
             Button(action: perform) {
                 Label(ui.t(action), systemImage: symbol).font(.subheadline.weight(.medium))
@@ -260,7 +318,7 @@ struct History: View {
                         .swipeActions {
                             Button(role: .destructive) { library.removeHistory(entry) } label: {
                                 Label(ui.t("删除"), systemImage: "trash")
-                            }.accessibilityIdentifier("delete-history")
+                            }.tint(.red).accessibilityIdentifier("delete-history")
                         }
                 }
                 .listStyle(.insetGrouped).scrollContentBackground(.hidden)
@@ -329,7 +387,6 @@ struct Settings: View {
                     languageMenu("界面语言","globe",id:"interface-language",value:ui) {
                         if let choice = $0 { library.ui = choice }
                     }
-                    Toggle(ui.t("搜索时自动打开键盘"),isOn:$library.focusSearch)
                     Toggle(ui.t("Google 网页"),isOn:$library.webResults)
                     Toggle(ui.t("Google 图片"),isOn:$library.imagePreview).accessibilityIdentifier("google-images")
                     Text(ui.t("开启图片预览后，每次打开词卡都会将查询发送给 Google。"))
@@ -459,7 +516,17 @@ struct Settings: View {
                             }
                         }.accessibilityIdentifier("configure-" + provider.id)
                     }
-                    Text(ui.t("模型会保存。聊天与设置共用同一个默认模型。"))
+                    Text(ui.t("聊天默认跟随设置。窗口内的调整仅对当前窗口生效。"))
+                        .font(.footnote).foregroundStyle(Color.soft)
+                }
+                Section(ui.t("词典补义")) {
+                    Picker(ui.t("模型"),selection:$chat.dictionaryModel) {
+                        ForEach(ChatModel.allCases) { choice in
+                            Text(ui.t(choice.title)).tag(choice)
+                                .disabled(choice.provider.map { !chat.enabled.contains($0) } ?? false)
+                        }
+                    }
+                    Text(ui.t("先显示离线释义。选择 Auto 或云端模型后，会将查词和已有释义发送给启用的服务商。"))
                         .font(.footnote).foregroundStyle(Color.soft)
                 }
                 Section(ui.t("端侧 AI")) {

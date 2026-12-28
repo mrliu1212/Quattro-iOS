@@ -13,7 +13,7 @@ final class ChatSettings {
     var effort: ChatEffort = .thinking {
         didSet { defaults.set(effort.rawValue, forKey:"chat-effort") }
     }
-    var dictionaryModel:ChatModel = .device {
+    var dictionaryModel:ChatModel = .auto {
         didSet { defaults.set(dictionaryModel.rawValue,forKey:"dictionary-model") }
     }
     var cloudContext = 0 { didSet { defaults.set(cloudContext,forKey:"main-cloud-context") } }
@@ -69,7 +69,7 @@ final class ChatSettings {
         self.defaults = defaults
         self.testing = testing
         effort = defaults.string(forKey:"chat-effort").flatMap(ChatEffort.init(rawValue:)) ?? .thinking
-        dictionaryModel = defaults.string(forKey:"dictionary-model").flatMap(ChatModel.init(rawValue:)) ?? .device
+        dictionaryModel = defaults.string(forKey:"dictionary-model").flatMap(ChatModel.init(rawValue:)) ?? .auto
         cloudContext = defaults.integer(forKey:"main-cloud-context")
         cloudOutput = defaults.integer(forKey:"main-cloud-output")
         deviceContext = defaults.integer(forKey:"main-device-context-v2")
@@ -109,6 +109,36 @@ final class ChatSettings {
             stored = enabled
         }
         #endif
+    }
+
+    var cardModel:ChatModel {
+        if dictionaryModel == .auto && enabled.contains(.groq) { return .oss20 }
+        return dictionaryModel.resolve(using:enabled)
+    }
+
+    func completeCard(_ lookup:Lookup,targets:[Lang],region:SpanishRegion,model:ChatModel) async throws -> CardBatch {
+        #if DEBUG && targetEnvironment(simulator)
+        if testing && ProcessInfo.processInfo.arguments.contains("-sampleCard") && model == .oss20 {
+            try await Task.sleep(for:.milliseconds(700))
+            let pages = [("zh","测试词条","用于验证词卡缓存的示例。"),("it","prova","Un esempio di verifica.")].map { code,term,note in
+                CardBatch.Page(language:code,term:term,definition:note,grammar:"",usage:"",
+                               examples:[Example(sentence:"Hello " + lookup.entry.word,translation:code == "zh" ? "这是测试词条。" : "Una prova.")])
+            }
+            return CardBatch(preferred:0,rows:[.init(index:0,synonyms:[],antonyms:[],pages:pages)])
+        }
+        #endif
+        guard let provider = model.provider,enabled.contains(provider),!testing,
+              let key = Self.readKey(provider) else { throw ChatFailure.key }
+        guard !usage(model).paused(at:Date()) else { throw ChatFailure.quota }
+        let revision = revisions[provider,default:0]
+        let request = try CardBatch.request(lookup,targets:targets,region:region,model:model,key:key)
+        let response = try await ChatAPI.send(request)
+        guard revisions[provider,default:0] == revision,enabled.contains(provider) else { throw ChatFailure.key }
+        ledger.record(response,for:model)
+        persistUsage()
+        guard (200...299).contains(response.status) else { throw ChatFailure.status(response.status) }
+        guard let text = ChatAPI.rawText(response.data) else { throw ChatFailure.invalid }
+        return try JSONDecoder().decode(CardBatch.self,from:Data(text.utf8))
     }
 
     func resolved(_ choice: ChatModel) -> ChatModel { choice.resolve(using: enabled) }

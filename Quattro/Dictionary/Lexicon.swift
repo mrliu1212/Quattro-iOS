@@ -65,6 +65,11 @@ struct Sense: Identifiable {
     var verbLemma: String?
     var usage: [Lang:Study]?
     var equivalentIDs: Set<String> = []
+    var pages:[Lang:CardBatch.Page] = [:]
+    var generatedTerms:Set<Lang> = []
+    var cardModel:String?
+    var cardSynonyms:[String] = []
+    var cardAntonyms:[String] = []
     var supplements: [Lang:String] = [:]
     var part: String {
         switch id.last {

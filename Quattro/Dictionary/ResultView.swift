@@ -42,7 +42,7 @@ struct ResultView: View {
         return SenseList(result: result, savedSense: savedSense, chatExample: example, use: { override = $0 }) {
             if selectedEntry == nil, $0.id != current.id { selectedEntry = $0 }
         }
-            .id(current.id)
+            .id(current.id + library.chat.cardModel.id + library.spanishRegion.rawValue + library.resultLanguages(from:current.source).map { $0.rawValue }.sorted().joined())
             .background(Color.paper).navigationTitle(library.ui.t("词卡")).navigationBarTitleDisplayMode(.inline)
             .onChange(of: current.id, initial: true) {
                 guard recorded != current.id else { return }
@@ -52,7 +52,40 @@ struct ResultView: View {
     }
 }
 
+private struct CardPlaceholder:View {
+    @Environment(\.accessibilityReduceMotion) private var reduce
+    @State private var pulse = false
+    var height:CGFloat = 14
+    var body:some View {
+        Capsule().fill(Color.soft.opacity(pulse ? 0.11 : 0.24)).frame(height:height)
+            .onAppear {
+                if !reduce { withAnimation(.easeInOut(duration:0.85).repeatForever(autoreverses:true)) { pulse = true } }
+            }.accessibilityHidden(true)
+    }
+}
+
 private struct SenseList: View {
+    @State private var completed:[Sense]?
+    @State private var ready = false
+    private var waiting:Bool { !ready && library.chat.cardModel.provider != nil && entry.word.count <= 160 }
+    private func loadCard() async {
+        let model = library.chat.cardModel
+        guard waiting, !targets.isEmpty else { ready = true; return }
+        let region = library.spanishRegion
+        let languages = targets
+        let batch = await library.completeCard(result,targets:languages,region:region,model:model)
+        guard !Task.isCancelled else { return }
+        if let batch {
+            let merged = batch.merged(result,targets:languages,region:region,model:model.title)
+            if !merged.isEmpty {
+                let current = filter.map { senses[$0].id }
+                completed = merged
+                filter = current.flatMap { id in merged.firstIndex { $0.id == id } }
+            }
+        }
+        ready = true
+    }
+
     @Environment(Library.self) private var library
     let result: Lookup
     let savedSense: String?
@@ -80,7 +113,7 @@ private struct SenseList: View {
     private var active: Lang { chosen.flatMap { targets.contains($0) ? $0 : nil } ?? targets.first ?? entry.source }
     @State private var reviewedOrder:[Lang:String] = [:]
     private var senses: [Sense] {
-        var list = result.senses
+        var list = completed ?? result.senses
         if let preferred = reviewedOrder[active],let i = list.firstIndex(where:{ $0.id == preferred }),i > 0 {
             list.insert(list.remove(at:i),at:0)
         }
@@ -99,6 +132,7 @@ private struct SenseList: View {
         .init(entry:entry, sense:sense, target:active, word:term(sense,active) ?? "")
     }
     private func gloss(_ sense: Sense) -> String {
+        if let page = sense.pages[active], !page.definition.isEmpty, active != .en || sense.gloss.isEmpty { return page.definition }
         if active == .en { return sense.gloss }
         let text = library.cached("meaning|" + active.rawValue + "|" + sense.id) ?? ""
         return LessonRequest.fitsLanguage(text,active) ? text : ""
@@ -127,14 +161,14 @@ private struct SenseList: View {
                             ForEach(filter.map { [$0] } ?? visible, id:\.self) { i in
                                 let item = request(senses[i])
                                 let key = item.cacheKey
-                                SenseSection(request:item, number:senses.count == 1 ? nil : i+1, meaning:gloss(senses[i]),
+                                SenseSection(waiting:waiting,request:item, number:senses.count == 1 ? nil : i+1, meaning:gloss(senses[i]),
                                              expanded:Binding(get:{ expanded.contains(key) },set:{ show in
                                                  if show { expanded.insert(key) } else { expanded.remove(key) }
                                              }), open: open) { example in chat = Discussion(request:item, example:example) }
-                                    .id(key)
+                                    .id(key + String(waiting))
                             }
                         }
-                        if filter == nil {
+                        if filter == nil && !waiting && completed == nil {
                             ExtraMeanings(review:MeaningReview(entry:entry,senses:result.senses,target:active,region:library.spanishRegion),prefer:{ [active] id in
                                 guard filter == nil, savedSense == nil, self.active == active else { return }
                                 reviewedOrder[active] = id
@@ -162,7 +196,10 @@ private struct SenseList: View {
         }
         .tint(active.tint)
         .onChange(of:targets) { chosen = nil }
-        .task(id:active.rawValue + String(showAll)) { if !targets.isEmpty { await translateMeanings() } }
+        .task { if !ready { await loadCard() } }
+        .task(id:active.rawValue + String(showAll) + String(waiting)) {
+            if !waiting && !targets.isEmpty { await translateMeanings() }
+        }
         .sheet(item:$chat) { selection in conversation(selection) }
     }
 
@@ -284,9 +321,11 @@ private struct SenseList: View {
         let sense = item.sense
         let translated = library.dictionary.study(sense,in:item.target)
         let original = library.dictionary.study(sense,in:entry.source)
-        let reading = (item.alignedReading(translated) ?? item.verbReading(library.dictionary)).map { page in
-            Reading(note:page.note,examples:page.examples.filter { item.aligned($0.sentence,$0.translation) })
-        }
+        let offline = item.alignedReading(translated) ?? item.verbReading(library.dictionary)
+        let cloud = sense.pages[item.target]
+        let matched = offline?.examples.filter { item.aligned($0.sentence,$0.translation) } ?? []
+        let reading = (offline != nil || cloud != nil) ? Reading(note:offline?.note ?? cloud?.definition ?? "",
+            examples:matched.isEmpty ? cloud?.examples ?? [] : matched) : nil
         let terms = Dictionary(uniqueKeysWithValues:targets.compactMap { lang in term(sense,lang).map { (lang,$0) } })
         return Conversation(entry:entry, equivalent:item.word, context:item.context, language:item.target,
                             definition:translated.note ?? reading?.note
@@ -310,7 +349,7 @@ private struct SenseList: View {
                 let value = term(sense,active)
                 let meaning = gloss(sense)
                 let fallback = meaning
-                let title = value ?? (fallback.isEmpty ? ui.t("暂无译词") : fallback)
+                let title = value ?? (fallback.isEmpty ? ui.t(sense.part) : fallback)
                 let detail = local.label.map(ui.t) ?? local.note ?? (value == nil ? "" : fallback)
                 let provider = library.cached("provider|" + entry.id + "|" + active.rawValue + "|" + sense.id)
                 let origin = value == nil ? (active == .en ? "离线词典" : "系统翻译") :
@@ -324,14 +363,15 @@ private struct SenseList: View {
                             .frame(width:25,height:25)
                             .background(active.tint.opacity(filter == i ? 1 : 0.1),in:Circle())
                         VStack(alignment:.leading,spacing:3) {
-                            Text(title).font(.body.weight(.semibold)).foregroundStyle(Color.ink)
+                            if value == nil && fallback.isEmpty && waiting { CardPlaceholder() }
+                            else { Text(title).font(.body.weight(.semibold)).foregroundStyle(Color.ink) }
                             if !detail.isEmpty && title.lowercased() != detail.lowercased() && LessonRequest.fitsLanguage(detail,active) {
                                 Text(detail).font(.footnote).foregroundStyle(Color.soft).lineLimit(2)
                             }
                         }.frame(maxWidth:.infinity,alignment:.leading)
                         VStack(alignment:.trailing,spacing:4) {
                             Text(ui.t(sense.part)).font(.caption)
-                            if value != nil || !fallback.isEmpty { Text(ui.t(origin)).font(.caption2) }
+                            if value != nil || !fallback.isEmpty { Text(sense.generatedTerms.contains(active) ? sense.cardModel ?? "AI" : ui.t(origin)).font(.caption2) }
                         }.foregroundStyle(Color.soft)
                     }.padding(.vertical,9).frame(minHeight:44).contentShape(Rectangle())
                 }.buttonStyle(.plain).accessibilityIdentifier("sense-\(i+1)")
@@ -402,7 +442,7 @@ private struct SenseList: View {
         return Button {
             if let filter {
                 let id = senses[filter].id
-                var list = result.senses
+                var list = completed ?? result.senses
                 if let i = list.firstIndex(where:{ $0.id == reviewedOrder[lang] }) {
                     list.insert(list.remove(at:i),at:0)
                 }
@@ -415,8 +455,9 @@ private struct SenseList: View {
                     Circle().fill(selected ? .white : lang.tint).frame(width: 6, height: 6)
                     Text(ui.t(lang.name)).font(.caption2.weight(.semibold))
                 }
-                Text(short).font(.system(size:14, weight:.semibold, design:.serif))
-                    .lineLimit(1).minimumScaleFactor(0.86).truncationMode(.tail)
+                if title == nil && waiting { CardPlaceholder(height:12).padding(.horizontal,6) }
+                else { Text(short).font(.system(size:14, weight:.semibold, design:.serif))
+                    .lineLimit(1).minimumScaleFactor(0.86).truncationMode(.tail) }
             }.padding(.horizontal,4).frame(maxWidth:.infinity,minHeight:51)
             .foregroundStyle(selected ? .white : lang.tint)
             .background(selected ? lang.tint : lang.tint.opacity(0.075), in: RoundedRectangle(cornerRadius: 16))
@@ -431,6 +472,7 @@ private struct SenseList: View {
 }
 
 private struct SenseSection: View {
+    let waiting:Bool
     @Environment(Library.self) private var library
     let request: LessonRequest
     let number: Int?
@@ -438,6 +480,7 @@ private struct SenseSection: View {
     @Binding var expanded: Bool
     let open: (Entry) -> Void
     let discuss: (Example) -> Void
+    @State private var resolvingTerm = true
     @State private var failed = false
     @State private var attempt = 0
 
@@ -446,11 +489,18 @@ private struct SenseSection: View {
         let target = request.target
         let sense = request.sense
         let key = request.entry.id + "|" + target.rawValue + "|" + sense.id
-        if !request.word.isEmpty || number != nil {
-            WordDetail(request:request,original:library.dictionary.study(sense,in:source),
+        if waiting && request.word.isEmpty {
+            VStack(alignment:.leading,spacing:15) {
+                CardPlaceholder(height:22).frame(maxWidth:145)
+                CardPlaceholder()
+                CardPlaceholder().frame(maxWidth:200)
+            }.padding(16).panel()
+        } else if !request.word.isEmpty || number != nil {
+            WordDetail(waiting:waiting || (request.word.isEmpty && resolvingTerm),request:request,original:library.dictionary.study(sense,in:source),
                        translated:library.dictionary.study(sense,in:target),number:number,
                        meaning:meaning,discuss:discuss,expanded:$expanded,open:open)
                 .task(id:key) {
+                    defer { resolvingTerm = false }
                     // A translation of the bare headword would give every sense the same title.
                     guard request.word.isEmpty, #available(iOS 26, *), Tutor.issue == nil else { return }
                     try? await Task.sleep(for:.milliseconds(280))
@@ -464,7 +514,7 @@ private struct SenseSection: View {
                     Text(library.ui.t("请检查系统语言包") + " · " + target.native)
                     Button(library.ui.t("重试")) { attempt += 1; failed = false }
                 } else {
-                    ProgressView(library.ui.t("翻译中") + " · " + target.native)
+                    CardPlaceholder().padding(.horizontal,22)
                 }
             }.frame(maxWidth:.infinity,minHeight:150).panel()
                 .background {
@@ -527,6 +577,11 @@ private extension LessonRequest {
 }
 
 private struct WordDetail: View {
+    let waiting:Bool
+    private var cloud:CardBatch.Page? { request.sense.pages[target] }
+    private var cloudLabel:String { request.sense.cardModel ?? "AI" }
+    private var pending:Bool { waiting || loading || !settled }
+    @State private var settled = false
     @Environment(Library.self) private var library
     @Environment(\.scenePhase) private var phase
     let request: LessonRequest
@@ -559,6 +614,7 @@ private struct WordDetail: View {
     var quotes: [String] { request.selectSentences(original.quotes ?? []) }
     var storedPairs: [String:String] { original.translations(from: source, to: target).filter { request.aligned($0.key,$0.value) } }
     var credit: String {
+        if request.sense.generatedTerms.contains(target) { return cloudLabel }
         if request.sense.usage != nil { return ui.t("Lingora 词库") }
         if request.word.isEmpty { return ui.t("暂无译词") }
         if request.sense.terms[target]?.contains(request.word) == true {
@@ -578,22 +634,27 @@ private struct WordDetail: View {
            let time = table.matches(request.entry.word).first {
             return lemma + " · " + target.t(time.name(source))
         }
+        if let cloud, !cloud.definition.isEmpty && (target != .en || request.sense.gloss.isEmpty) { return cloud.definition }
         if target == .en { return request.sense.gloss }
         return meaning
     }
     var synonyms: [String] {
         var seen = Set([request.entry.word.lowercased()])
-        let items = (request.synonyms + (original.related ?? [])).filter { seen.insert($0.lowercased()).inserted }
+        let items = (request.synonyms + (original.related ?? []) + request.sense.cardSynonyms).filter { seen.insert($0.lowercased()).inserted }
         return items.isEmpty ? (cachedSource?.synonyms ?? []) : items
     }
     var examples: [Example] {
-        if let local, !local.examples.isEmpty { return Array(local.examples.prefix(5)) }
+        let offline = local?.examples ?? []
         let page = cachedPage
         let pairs = storedPairs
         let lines = request.selectSentences(quotes + (cachedSource?.sentences ?? []))
-        return Array(lines.compactMap { line -> Example? in
+        let cached = lines.compactMap { line -> Example? in
             guard let translation = pairs[line] ?? page?.pairs[line] else { return nil }
             return Example(sentence:line,translation:translation)
+        }
+        var seen = Set<String>()
+        return Array((offline + cached + (cloud?.examples ?? [])).filter {
+            seen.insert($0.sentence.cleaned.lowercased()).inserted
         }.prefix(5))
     }
     var body: some View {
@@ -608,7 +669,7 @@ private struct WordDetail: View {
                         Text("\(number)").font(.subheadline.monospacedDigit().bold()).foregroundStyle(.white)
                             .frame(width:28,height:28).background(target.tint,in:Circle())
                     }
-                    if request.word.isEmpty {
+                    if request.word.isEmpty && pending { CardPlaceholder(height:20) } else if request.word.isEmpty {
                         Text(ui.t("暂无译词") + " · " + target.native)
                             .font(.headline).frame(maxWidth:.infinity,alignment:.leading)
                     } else {
@@ -624,6 +685,10 @@ private struct WordDetail: View {
                 if let info = library.dictionary.label(request.word,language:target,part:request.sense.part) {
                     Text(info).font(.footnote.weight(.medium)).foregroundStyle(target.tint).textSelection(.enabled)
                 }
+                if let cloud {
+                    let note = [cloud.grammar,cloud.usage].filter { !$0.isEmpty }.joined(separator:" · ")
+                    if !note.isEmpty { Text(note + " · " + cloudLabel).font(.footnote).foregroundStyle(Color.soft) }
+                }
                 if !request.word.isEmpty {
                     Text(ui.t("译词") + " · " + credit).font(.caption2.weight(.medium)).foregroundStyle(Color.soft)
                     let terms = request.sense.terms[target] ?? []
@@ -635,20 +700,23 @@ private struct WordDetail: View {
                         open(Entry(word:$0,source:target))
                     }
                 } else {
-                    Text(ui.t(loading ? "正在准备释义…" : "暂无释义"))
-                        .font(.subheadline).foregroundStyle(Color.soft).frame(maxWidth:.infinity,alignment:loading ? .center : .leading)
+                    if pending { CardPlaceholder() }
+                    else { Text(ui.t("暂无释义")).font(.subheadline).foregroundStyle(Color.soft) }
                 }
-                if !synonyms.isEmpty || original.opposite != nil {
+                if !synonyms.isEmpty || original.opposite != nil || !request.sense.cardAntonyms.isEmpty {
                     Divider()
                     if !synonyms.isEmpty { related("近义词", synonyms) }
+                    if !request.sense.cardSynonyms.isEmpty || !request.sense.cardAntonyms.isEmpty {
+                        Text(ui.t("AI 补充义项") + " · " + cloudLabel).font(.caption2).foregroundStyle(Color.soft)
+                    }
                     if let opposite = original.opposite, request.entry.word.lowercased() == request.sense.terms[source]?.first?.lowercased() {
                         related("反义词", [opposite])
-                    }
+                    } else if !request.sense.cardAntonyms.isEmpty { related("反义词",request.sense.cardAntonyms) }
                 }
                 if !text.isEmpty {
                     let source = definition.isEmpty ? cachedPage?.definitionSource ?? "来源未记录" :
                         (translated.note != nil || local?.note != nil || target == .en || meaning.isEmpty ? "离线词典" : "系统翻译")
-                    Text(ui.t("释义") + " · " + ui.t(source)).font(.caption2).foregroundStyle(Color.soft)
+                    Text(ui.t("释义") + " · " + (cloud?.definition == text ? cloudLabel : ui.t(source))).font(.caption2).foregroundStyle(Color.soft)
                 }
             }.padding(16).panel()
             HStack {
@@ -674,7 +742,12 @@ private struct WordDetail: View {
                         }.accessibilityIdentifier("expand-examples" + suffix)
                     }
                 }.padding(.horizontal, 15).panel()
-            } else if !loading {
+            } else if pending {
+                VStack(alignment:.leading,spacing:10) {
+                    CardPlaceholder()
+                    CardPlaceholder().frame(maxWidth:210)
+                }.padding(16).panel()
+            } else {
                 Text(ui.t("暂无例句")).foregroundStyle(Color.soft)
             }
             if loading { ProgressView(ui.t("本机正在补充词卡…")).font(.subheadline).frame(maxWidth:.infinity).multilineTextAlignment(.center) }
@@ -685,14 +758,18 @@ private struct WordDetail: View {
                     Button(ui.t("重试")) { attempt += 1 }.fixedSize()
                 }
             }
-            if local == nil && (cachedPage != nil || cachedSource != nil) {
+            if cloud == nil && local == nil && (cachedPage != nil || cachedSource != nil) {
                 Text(ui.t("本机自动补充，释义和译文可能有误。")).font(.caption).foregroundStyle(Color.soft)
             }
         }
         .onChange(of: phase) {
             if phase == .active { today = Calendar.current.startOfDay(for: Date()) }
         }
-        .task(id: "\(request.word)-\(attempt)-\(today)") { await populate() }
+        .task(id: "\(request.word)-\(attempt)-\(today)-\(waiting)") {
+            guard !waiting else { return }
+            defer { settled = true }
+            if cloud == nil || examples.isEmpty || definition.isEmpty { await populate() }
+        }
     }
 
     @ViewBuilder private func alternatives(_ words:[String],origin:String) -> some View {
@@ -735,7 +812,8 @@ private struct WordDetail: View {
                     LookupText(text:row.translation,language:target,identifier:"example-translation-\(index)" + suffix) {
                         open(Entry(word:$0,source:target))
                     }
-                    let origin = local != nil || storedPairs[row.sentence] != nil ? "离线词典" :
+                    let origin = local?.examples.contains(row) == true || storedPairs[row.sentence] != nil ? "离线词典" :
+                        cloud?.examples.contains(row) == true ? cloudLabel :
                         cachedPage?.pairSources?[row.sentence] ?? "来源未记录"
                     Text(ui.t(origin)).font(.caption2).foregroundStyle(Color.soft)
                 }

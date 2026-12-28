@@ -50,7 +50,29 @@ struct SavedWords: View {
     @State private var timeline: JournalWord?
     @FocusState private var focused: Bool
     var ui: Lang { library.ui }
-    var items: [JournalWord] { JournalWord.recentFirst(library.favorites) }
+    @State private var language: Lang?
+    var items: [JournalWord] {
+        JournalWord.recentFirst(library.favorites.filter { language == nil || $0.entry.source == language })
+    }
+
+    private var languageMenu:some View {
+        Menu {
+            Picker(ui.t("收藏语言"),selection:$language) {
+                Text(ui.t("全部语言")).tag(Lang?.none)
+                ForEach(library.order) { lang in
+                    let count = library.favorites.filter { $0.entry.source == lang }.count
+                    Text(lang.native + " · " + String(count)).tag(Optional(lang))
+                }
+            }
+        } label: {
+            HStack(spacing:5) {
+                Image(systemName:"globe")
+                Text(language?.native ?? ui.t("全部语言")).lineLimit(1).minimumScaleFactor(0.75)
+                Image(systemName:"chevron.down").font(.caption2)
+            }.font(.caption.bold()).foregroundStyle(WordTopic.pine)
+                .padding(.horizontal,10).frame(height:36).glassChip(WordTopic.pine,in:Capsule())
+        }.accessibilityIdentifier("journal-language").onChange(of:language) { managing = false }
+    }
     var calendar: Calendar {
         var c = Calendar(identifier: .gregorian)
         c.locale = locale
@@ -79,7 +101,7 @@ struct SavedWords: View {
                             VStack(alignment:.leading,spacing:15) { topicGrid }.padding(.vertical,8)
                         }
                     } else {
-                        JournalStream(items:items,calendar:calendar,open:{ path.append($0) },inspect:{ timeline = $0 })
+                        JournalStream(items:items,calendar:calendar,open:{ path.append($0) },inspect:{ timeline = $0 }).id(language)
                     }
                 }
             }.padding(.horizontal,18).padding(.top,6)
@@ -122,7 +144,8 @@ struct SavedWords: View {
             Text("\(items.count)").font(.subheadline.bold()).monospacedDigit()
                 .foregroundStyle(WordTopic.pine).padding(.horizontal, 10).frame(height: 27)
                 .background(WordTopic.pine.opacity(0.11), in: Capsule())
-            Spacer()
+            Spacer(minLength:0)
+            languageMenu
             Button {
                 searching.toggle()
                 filter = ""
@@ -156,13 +179,13 @@ struct SavedWords: View {
 
     @ViewBuilder private var topicGrid: some View {
         let groups = Dictionary(grouping: items.flatMap { word in library.topicIDs(word).map { ($0,word) } }, by: \.0)
-        let topics = library.folders.map(WordTopic.folder) + WordTopic.all.filter { groups[$0.id] != nil }.sorted {
+        let topics = library.folders.map(WordTopic.folder).filter { language == nil || groups[$0.id] != nil } + WordTopic.all.filter { groups[$0.id] != nil }.sorted {
             (groups[$0.id]?.count ?? 0) > (groups[$1.id]?.count ?? 0)
         }
         HStack {
             Text(ui.t("一个词可以属于多个主题。")).font(.subheadline).foregroundStyle(Color.soft)
             Spacer()
-            if !library.removedTopics.isEmpty {
+            if language == nil && !library.removedTopics.isEmpty {
                 Menu {
                     ForEach(WordTopic.all.filter { library.removedTopics.contains($0.id) }) { topic in
                         Button(topic.title(ui)) { library.restoreTopic(topic.id) }
@@ -172,7 +195,7 @@ struct SavedWords: View {
                     Image(systemName:"arrow.uturn.backward.circle").font(.title3).frame(width:38,height:40)
                 }.accessibilityLabel(ui.t("恢复主题")).accessibilityIdentifier("restore-topics")
             }
-            if !topics.isEmpty {
+            if language == nil && !topics.isEmpty {
                 Button(ui.t(managing ? "完成" : "管理")) { managing.toggle() }
                     .font(.subheadline.bold()).frame(minWidth:42,minHeight:42)
                     .accessibilityIdentifier("manage-topics")
@@ -206,9 +229,9 @@ struct SavedWords: View {
                     }.buttonStyle(.plain).accessibilityIdentifier("topic-" + topic.id)
                         .accessibilityHint(managing ? ui.t("删除") : "")
                         .contextMenu {
-                            Button(role:.destructive) { pendingDeletion = topic } label: {
+                            if language == nil { Button(role:.destructive) { pendingDeletion = topic } label: {
                                 Label(ui.t("删除"),systemImage:"trash")
-                            }
+                            } }
                         }
                 }
             }

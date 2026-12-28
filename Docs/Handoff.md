@@ -52,3 +52,7 @@ LessonRequest.aligned 在显示离线、缓存和新生成例句之前核对原�
 - Rebuild Quattro/Frequency.db with python3 Tools/build_frequency.py. Verify pinned source checksums and keep the data credits. This independent CC BY-SA index ships in the synchronized Xcode resource folder. Test with bash Scripts/check.sh.
 - Lexicon.rankedTerms compares observed tokens within a sense. Require a fourfold difference before moving an alternative. Preserve editorial heads and apply Spanish region preferences after scoring. MeaningReview.promote checks the AI suggestion against original IDs. Per-language order stays separate from saved sense IDs.
 - The Source header action links to the publisher or offers recovery without inventing a URL. DailyNews can try other enabled interests and publishes the link before optional generation. Test with testDailySource and the Interest checks.
+
+### 2.10 · Build 25
+
+CardBatch.request in Practice/ChatAPI.swift sends structured JSON without chat history. ChatSettings.completeCard gates credentials, cooldown and usage. Library.completeCard deduplicates concurrent requests and caches by model, region, sorted target set and entry ID. CardBatch.merged checks offline precedence and exact examples. SenseList waits once before local fallback. ExtraMeanings only performs device review. Run testCardCache and testJournalLanguage in the simulator. The cache fixture is simulator-only. Keep CardBatch.swift in Scripts/check.sh.

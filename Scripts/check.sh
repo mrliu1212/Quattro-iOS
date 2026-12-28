@@ -11,7 +11,7 @@ run_check() {
     local group=$1
     shift
     echo "Running ${group} checks"
-    xcrun swiftc -module-cache-path "$work/modules" Quattro/Dictionary/Lexicon.swift \
+    xcrun swiftc -module-cache-path "$work/modules" Quattro/Dictionary/Lexicon.swift Quattro/Dictionary/CardBatch.swift \
         Quattro/Verbs/VerbData.swift "$@" "Tests/${group}Checks.swift" -o "$work/$group"
     (cd "$work" && "./$group")
 }

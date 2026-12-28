@@ -98,6 +98,25 @@ struct ChatChecks {
         precondition(ChatAPI.indexFields(meta)?.1 == "问候")
         let routerKey = "sk-or-ignored-test-key"
         let groqKey = "gsk_ignored-test-key"
+        let unknown = Lookup(entry:Entry(word:"hola",source:.es),alternatives:[],senses:[Sense(id:"",gloss:"",terms:[.es:["hola"]])],lemma:nil)
+        let card = try CardBatch.request(unknown,targets:[.en,.it,.zh],region:.spain,model:.oss20,key:groqKey)
+        let bodyCard = try JSONSerialization.jsonObject(with:card.httpBody!) as! [String:Any]
+        let messagesCard = bodyCard["messages"] as! [[String:String]]
+        let inputCard = try JSONSerialization.jsonObject(with:Data(messagesCard[1]["content"]!.utf8)) as! [String:Any]
+        precondition(messagesCard.count == 2 && bodyCard["model"] as? String == "openai/gpt-oss-20b")
+        precondition(inputCard["targets"] as? [String] == ["en","it","zh"] && (inputCard["inventory"] as! [Any]).isEmpty)
+        let cardPage = CardBatch.Page(language:"it",term:"ciao",definition:"Saluto usato tra amici.",grammar:"",usage:"",examples:[
+            Example(sentence:"Hola, Ana.",translation:"Ciao, Anna."),Example(sentence:"Buenas, Ana.",translation:"Ciao, Anna.")])
+        let testBatch = CardBatch(preferred:0,rows:[.init(index:0,synonyms:[],antonyms:[],pages:[cardPage])])
+        let restoredBatch = try JSONDecoder().decode(CardBatch.self,from:JSONEncoder().encode(testBatch))
+        let mergedCard = restoredBatch.merged(unknown,targets:[.it],region:.spain,model:"test")
+        precondition(mergedCard.count == 1 && mergedCard[0].pages[.it]?.examples.count == 1 && mergedCard[0].terms[.it] == ["ciao"])
+        let known = Lookup(entry:unknown.entry,alternatives:[],senses:[Sense(id:"q1",gloss:"greeting",terms:[.es:["hola"],.it:["salve"]])],lemma:nil)
+        let reviewedCard = CardBatch(preferred:0,rows:[.init(index:1,synonyms:[],antonyms:[],pages:[cardPage])])
+        let preserved = reviewedCard.merged(known,targets:[.it],region:.spain,model:"test")
+        precondition(preserved.first?.terms[.it] == ["salve"] && preserved.first?.pages.isEmpty == true)
+        print("PASS one multilingual dictionary request, no history, missing card, exact example and offline precedence")
+
         let req = try ChatAPI.request(for: plan, model: .router, key: routerKey)
         precondition(req.url?.absoluteString == "https://openrouter.ai/api/v1/chat/completions")
         precondition(req.value(forHTTPHeaderField: "Authorization") == "Bearer " + routerKey)

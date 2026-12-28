@@ -1,5 +1,11 @@
 # Release notes
 
+## 2.10.0 · Build 25
+
+- Complete a dictionary card across enabled targets with one structured cloud request. Auto prefers Groq GPT-OSS 20B. Existing explicit model preferences, including device-only, stay in effect.
+- Reuse in-flight lookups and cached results. Keep offline definitions visible while missing fields pulse. Use local resources when cloud service fails.
+- Filter Journal topics, folders, calendar and search by the saved source language. Manage shared categories in All languages.
+
 ## 2.9.0 · Build 24
 
 - Keep Source in the Daily header and open the publisher directly when available. Check other opted-in interests for same-day coverage before falling back to offline practice.

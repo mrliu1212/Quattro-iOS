@@ -7,7 +7,7 @@ struct ExtraMeanings:View {
     let review:MeaningReview
     let prefer:(String?)->Void
     let open:(Entry)->Void
-    private var model:ChatModel { library.chat.dictionaryModel.resolve(using:library.chat.enabled) }
+    private var model:ChatModel { .device }
     private var key:String {
         let digest = SHA256.hash(data:Data(review.prompt.utf8))
         return "missing-v1|" + model.id + "|" + Data(digest).base64EncodedString()
@@ -39,7 +39,6 @@ struct ExtraMeanings:View {
                 }
             }
         }.task(id:id) {
-            let selected = model
             if let result { prefer(result.preferred); return }
             guard !review.entry.word.isEmpty, review.entry.word.count <= 64,
                   review.entry.word.split(whereSeparator:\.isWhitespace).count <= 3,
@@ -47,24 +46,11 @@ struct ExtraMeanings:View {
             do {
                 try await Task.sleep(for:.milliseconds(420))
                 guard key == id,library.cached(id) == nil else { return }
-                var responseData:ReviewedMeanings?
-                var credit = selected.title
-                if selected.provider != nil {
-                    let focus = PracticeFocus(entry:review.entry,language:target,freeChat:true)
-                    let prompt = review.prompt + "\nReturn only a JSON object with integer preferred and array additions. Each addition has string fields term, definition, example, translation."
-                    let plan = PracticePlan(focus:focus,context:"",history:[],question:prompt,template:.free,
-                                            effort:.instant,expandedContext:true,cloudOutput:1536)
-                    if let response = try? await library.chat.reply(to:plan,model:selected) {
-                        responseData = try? JSONDecoder().decode(ReviewedMeanings.self,from:Data(response.pair.sentence.utf8))
-                    }
-                }
+                guard #available(iOS 26,*), Tutor.issue == nil else { return }
+                let responseData = try await Tutor.review(review)
+                let credit = ChatModel.device.title
                 try Task.checkCancellation()
-                if responseData == nil, #available(iOS 26,*), Tutor.issue == nil {
-                    responseData = try await Tutor.review(review)
-                    credit = ChatModel.device.title
-                }
-                try Task.checkCancellation()
-                guard let responseData, key == id else { return }
+                guard key == id else { return }
                 let rows = responseData.additions
                 let preferred = review.promote(responseData.preferred)
                 let valid = review.validated(rows)

@@ -1,4 +1,8 @@
 {
+  "全部语言": ["All languages","Tutte le lingue","Todos los idiomas","Alle Sprachen"],
+  "收藏语言": ["Saved language","Lingua dei preferiti","Idioma guardado","Gespeicherte Sprache"],
+  "词卡补全": ["Dictionary cards","Schede del dizionario","Fichas del diccionario","Wörterbuchkarten"],
+  "自动优先使用 Groq GPT-OSS 20B。每个词一次请求，发送查词、已启用的目标语言和词典义项，结果缓存在本机。离线或限额时使用本机。": ["Auto prefers Groq GPT-OSS 20B. One request sends the lookup, enabled targets and dictionary senses. Cards are cached locally. Offline or rate limited, use on-device resources.","Auto preferisce Groq GPT-OSS 20B. Una richiesta per parola con lingue attive e significati. Cache locale e risorse sul dispositivo se offline o al limite.","Auto prefiere Groq GPT-OSS 20B. Una solicitud por palabra con idiomas y acepciones. Caché local y recursos del dispositivo sin conexión o sin cuota.","Auto bevorzugt Groq GPT-OSS 20B. Eine Anfrage für Suchwort, Zielsprachen und Bedeutungen. Lokaler Cache und lokale Hilfe bei fehlender Verbindung oder ausgeschöpftem Kontingent."],
   "查词": [
     "Search",
     "Cerca",

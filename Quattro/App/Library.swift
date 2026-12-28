@@ -252,6 +252,30 @@ final class Library {
     func store<T: Encodable>(_ value: T, key: String) {
         if let data = try? JSONEncoder().encode(value) { save(String(decoding: data, as: UTF8.self), for: key) }
     }
+    @ObservationIgnored private var cardJobs:[String:Task<CardBatch?,Never>] = [:]
+    @ObservationIgnored private var retryCard:[String:Date] = [:]
+
+    func completeCard(_ lookup:Lookup,targets:[Lang],region:SpanishRegion,model:ChatModel) async -> CardBatch? {
+        let codes = targets.map { $0.rawValue }.sorted().joined(separator:",")
+        let key = "card-v1|"+model.id+"|"+region.rawValue+"|"+codes+"|"+lookup.entry.id
+        if let hit = read(CardBatch.self,key:key) { return hit }
+        if let job = cardJobs[key] { return await job.value }
+        guard (retryCard[key] ?? .distantPast) < Date() else { return nil }
+        let job = Task<CardBatch?,Never> {
+            defer { cardJobs[key] = nil }
+            if let batch = try? await chat.completeCard(lookup,targets:targets,region:region,model:model),
+               batch.merged(lookup,targets:targets,region:region,model:model.title).contains(where:{ !$0.pages.isEmpty }) {
+                store(batch,key:key)
+                retryCard[key] = nil
+                return batch
+            }
+            retryCard[key] = Date().addingTimeInterval(60)
+            return nil
+        }
+        cardJobs[key] = job
+        return await job.value
+    }
+
     // Switching tabs can cancel the translation, but all tabs need the same originals.
     @available(iOS 26.0, *)
     func sourceMaterial(_ request: LessonRequest, quotes: [String]) async throws -> Originals {

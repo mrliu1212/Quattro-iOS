@@ -135,7 +135,12 @@ struct SearchHome: View {
     var ui: Lang { library.ui }
     @State private var query = ""
     @State private var source: Lang?
+    #if DEBUG && targetEnvironment(simulator)
+    @State private var path: [Entry] = ProcessInfo.processInfo.arguments.contains("-uiTesting")
+        ? ProcessInfo.processInfo.environment["QUATTRO_CARD_WORD"].map { [Entry(word:$0,source:.en)] } ?? [] : []
+    #else
     @State private var path: [Entry] = []
+    #endif
     @State private var history = false
     @State private var lesson: Lesson?
     @State private var suggestions: [Entry] = []
@@ -523,14 +528,14 @@ struct Settings: View {
                     Text(ui.t("聊天默认跟随设置。窗口内的调整仅对当前窗口生效。"))
                         .font(.footnote).foregroundStyle(Color.soft)
                 }
-                Section(ui.t("词典补义")) {
+                Section(ui.t("词卡补全")) {
                     Picker(ui.t("模型"),selection:$chat.dictionaryModel) {
                         ForEach(ChatModel.allCases) { choice in
                             Text(ui.t(choice.title)).tag(choice)
                                 .disabled(choice.provider.map { !chat.enabled.contains($0) } ?? false)
                         }
                     }
-                    Text(ui.t("先显示离线释义。选择 Auto 或云端模型后，会将查词和已有释义发送给启用的服务商。"))
+                    Text(ui.t("自动优先使用 Groq GPT-OSS 20B。每个词一次请求，发送查词、已启用的目标语言和词典义项，结果缓存在本机。离线或限额时使用本机。"))
                         .font(.footnote).foregroundStyle(Color.soft)
                 }
                 Section(ui.t("端侧 AI")) {

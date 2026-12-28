@@ -759,6 +759,44 @@ final class QuattroUITests: XCTestCase {
         XCTAssertTrue(cell.waitForExistence(timeout: 5))
     }
 
+    func testCardCache() {
+        continueAfterFailure = false
+        let word = "the little nexa" + String(UUID().uuidString.prefix(6)).lowercased()
+        app.launchEnvironment["QUATTRO_CARD_WORD"] = word
+        app.launchArguments = ["-uiTesting","-resetTestDefaults","-testChatAPI","-testModels","-sampleCard"]
+        app.launch()
+        tab("查词")
+        XCTAssertTrue(app.buttons["测试词条"].firstMatch.waitForExistence(timeout:12))
+        app.buttons["target-it"].tap()
+        XCTAssertTrue(app.buttons["prova"].firstMatch.waitForExistence(timeout:8))
+        app.terminate()
+        app.launchArguments = ["-uiTesting","-testChatAPI","-testModels"]
+        app.launch()
+        tab("查词")
+        XCTAssertTrue(app.buttons["测试词条"].firstMatch.waitForExistence(timeout:10))
+    }
+
+    func testJournalLanguage() {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting","-resetTestDefaults","-journalSample"]
+        app.launch()
+        openJournal()
+        showTopics()
+        let menu = app.buttons["journal-language"].firstMatch
+        XCTAssertTrue(menu.waitForExistence(timeout:10))
+        menu.tap()
+        let spanish = app.buttons.matching(NSPredicate(format:"label BEGINSWITH 'Español'")).firstMatch
+        XCTAssertTrue(spanish.waitForExistence(timeout:8))
+        spanish.tap()
+        let baking = app.buttons["topic-baking"]
+        XCTAssertTrue(baking.waitForExistence(timeout:8))
+        XCTAssertFalse(app.buttons["topic-animals"].exists)
+        capture("JournalSpanish")
+        menu.tap()
+        app.buttons["全部语言"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["topic-animals"].waitForExistence(timeout:8))
+    }
+
     func testJournal() {
         continueAfterFailure = false
         app.launchArguments = ["-uiTesting", "-resetTestDefaults", "-journalSample"]
@@ -1255,7 +1293,9 @@ extension QuattroUITests {
         XCTAssertTrue(app.buttons["clear-selection"].exists)
         XCTAssertLessThan(selection.frame.minY - definition.frame.maxY,12)
         XCTAssertEqual(definition.frame.height,height,accuracy:1)
+        capture("BeforeDefinitionLookup")
         app.buttons["lookup-selection"].tap()
+        capture("AfterDefinitionLookup")
         XCTAssertTrue(app.buttons["切换来源 中文"].firstMatch.waitForExistence(timeout:15))
         XCTAssertTrue(selection.waitForNonExistence(timeout:6))
     }

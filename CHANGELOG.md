@@ -1,5 +1,9 @@
 # Release notes
 
+## 2.10.0 · Build 26
+
+- Reduce the Thinking icon by 10% while keeping its tap area and layout unchanged.
+
 ## 2.10.0 · Build 25
 
 - Complete a dictionary card across enabled targets with one structured cloud request. Auto prefers Groq GPT-OSS 20B. Existing explicit model preferences, including device-only, stay in effect.

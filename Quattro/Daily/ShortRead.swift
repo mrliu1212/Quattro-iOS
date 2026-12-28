@@ -21,6 +21,13 @@ struct ShortRead: View {
     var body: some View {
         let page = story == nil ? ReadingMaterial.offline(lesson) : article
         VStack(alignment:.leading,spacing:15) {
+            if let source = story ?? (library.dailyPlan.news ? library.dailyPlan.draw.story.flatMap({ $0.current(at:Date()) ? $0 : nil }) : nil) {
+                Link(destination:source.url) {
+                    Label(ui.t(story == nil ? "今日新闻" : "阅读新闻原文") + " · " + source.publisher,systemImage:"arrow.up.right.square.fill")
+                        .font(.subheadline.bold()).frame(maxWidth:.infinity,minHeight:42)
+                        .foregroundStyle(.white).background(Color.cobalt,in:Capsule())
+                }.accessibilityIdentifier("explore-source")
+            }
             opener
             if story != nil || page != nil { brief(page) }
             if story == nil {

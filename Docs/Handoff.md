@@ -46,3 +46,9 @@ LessonRequest.aligned 在显示离线、缓存和新生成例句之前核对原�
 ## 继续迭代
 
 扩大德语词库时先选择可分发的数据源，更新 [数据说明](../Data/README.md) 和许可。测试双向词义、歧义、离线覆盖及与既有收藏的兼容。如果需要把 Google 结果变成应用自己的卡片，先确认有适用的授权接口及额度，再调整浏览器入口。每次发布更新本页的实现范围和未决事项，保留已经用过的验证入口。
+
+### 2.9 · Build 24
+
+- Rebuild Quattro/Frequency.db with python3 Tools/build_frequency.py. Verify pinned source checksums and keep the data credits. This independent CC BY-SA index ships in the synchronized Xcode resource folder. Test with bash Scripts/check.sh.
+- Lexicon.rankedTerms compares observed tokens within a sense. Require a fourfold difference before moving an alternative. Preserve editorial heads and apply Spanish region preferences after scoring. MeaningReview.promote checks the AI suggestion against original IDs. Per-language order stays separate from saved sense IDs.
+- The Source header action links to the publisher or offers recovery without inventing a URL. DailyNews can try other enabled interests and publishes the link before optional generation. Test with testDailySource and the Interest checks.

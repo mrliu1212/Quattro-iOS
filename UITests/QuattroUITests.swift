@@ -1333,6 +1333,7 @@ extension QuattroUITests {
         tab("Search")
         let source = app.buttons["daily-source"].firstMatch
         XCTAssertTrue(source.wait(for:\.isHittable,toEqual:true,timeout:15))
+        XCTAssertTrue(app.descendants(matching:.any)["source-action"].firstMatch.isHittable)
         app.buttons["rotate-daily"].firstMatch.tap()
         let back = app.buttons["daily-news-retry"].firstMatch
         XCTAssertTrue(back.waitForExistence(timeout:8))
@@ -1349,6 +1350,7 @@ extension QuattroUITests {
         let article = app.descendants(matching:.any)["daily-article"].firstMatch
         XCTAssertTrue(article.waitForExistence(timeout:15))
         XCTAssertTrue(app.descendants(matching:.any)["share-article"].firstMatch.exists)
+        XCTAssertTrue(app.descendants(matching:.any)["explore-source"].firstMatch.exists)
         capture("DailyArticle")
     }
 

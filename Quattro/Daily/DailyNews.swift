@@ -25,8 +25,8 @@ extension DailyPlan {
             return
         }
         #endif
-        // Draw the interest before looking at feed sizes. Never switch to a different
-        // interest just because one publisher has no suitable story today.
+        // Try the selected topic first. Only fall back to another opted-in topic
+        // if there is no current article. Keep the date and publisher checks.
         let candidates = await withTaskGroup(of:[Lesson.Bulletin].self) { group in
             for feed in NewsFeed.sources(for:current.topic) {
                 group.addTask { await feed.load(topic:current.topic,now:date) }
@@ -35,20 +35,44 @@ extension DailyPlan {
             for await articles in group { list.append(contentsOf:articles) }
             return list
         }
+        var choice = NewsFeed.latest(candidates, at:date)
+        if choice == nil, current.story?.current(at:date) != true, !Task.isCancelled,
+           news, draw.token == current.token {
+            let alternatives = selected.subtracting([current.topic])
+            let fallback = await withTaskGroup(of:(Interest,Lesson.Bulletin?).self) { group in
+                for topic in alternatives {
+                    for feed in NewsFeed.sources(for:topic) {
+                        group.addTask { (topic,NewsFeed.latest(await feed.load(topic:topic,now:date),at:date)) }
+                    }
+                }
+                var best: (Interest,Lesson.Bulletin)?
+                for await (topic,story) in group {
+                    if let story, story.published > (best?.1.published ?? .distantPast) { best = (topic,story) }
+                }
+                return best
+            }
+            if let (topic,item) = fallback, !Task.isCancelled, selected.contains(topic) {
+                useAlternative(topic,token:current.token,now:date)
+                if draw.topic == topic { choice = item }
+            }
+        }
         guard !Task.isCancelled, news, draw.token == current.token else { return }
-        guard let chosen = NewsFeed.latest(candidates, at:date) else {
-            accept(nil, generated: nil, token: current.token)
+        guard let chosen = choice else {
+            accept(nil, generated:nil, token:current.token)
             return
         }
         if chosen == current.story {
             accept(nil,generated:nil,token:current.token)
             return
         }
+        // Publish the link before optional on-device generation.
+        accept(chosen,generated:nil,token:current.token)
+        let topic = draw.topic
         var result: DailyExercise?
         // A specific bilingual match is ready instantly and preserves the actual topic.
-        if deck.relatedIndex(current.topic,title:chosen.title) == nil,
-           deck.relatedIndex(current.topic,title:chosen.summary ?? "") == nil, #available(iOS 26, *), Tutor.issue == nil {
-            result = await NewsWriter.exercise(for: chosen, topic: current.topic, source: source)
+        if deck.relatedIndex(topic,title:chosen.title) == nil,
+           deck.relatedIndex(topic,title:chosen.summary ?? "") == nil, #available(iOS 26, *), Tutor.issue == nil {
+            result = await NewsWriter.exercise(for: chosen, topic: topic, source: source)
         }
         guard !Task.isCancelled else { return }
         accept(chosen, generated: result, token: current.token)

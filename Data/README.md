@@ -57,3 +57,11 @@ git diff --stat -- Data Quattro/Credits.txt
 The script checks database integrity and stages compressed files in a temporary directory before replacing the packaged copies. Review the data diff and notices before committing.
 
 Rebuild Labels with `python3 Tools/build_labels.py /path/to/exports` using English.jsonl.gz, Spanish.jsonl.gz and Italian.jsonl.gz from the Kaikki exports. Use a scratch directory. The script replaces Labels.sqlite there, then updates the compressed file and checksum.
+
+
+Frequency.db · FrequencyWords (Hermit Dave) · OpenSubtitles 2018 via OPUS
+https://github.com/hermitdave/FrequencyWords/tree/master/content/2018
+https://opus.nlpl.eu/OpenSubtitles-v2018.php
+CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0/
+Adapted by Lingora. Normalized and indexed the five 50k lists (zh_cn, en, it, es, de).
+The Spanish counts cover multiple regions. Region preferences are separate editorial rules.

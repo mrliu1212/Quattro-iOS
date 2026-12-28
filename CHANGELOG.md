@@ -1,5 +1,11 @@
 # Release notes
 
+## 2.9.0 · Build 24
+
+- Keep Source in the Daily header and open the publisher directly when available. Check other opted-in interests for same-day coverage before falling back to offline practice.
+- Bundle five offline FrequencyWords indexes. Use Spain by default, with a Latin America option. Review eligible ambiguous senses in the existing AI request.
+- Remove back-translated source candidates. Validate literal search forms and equivalents in dictionary chat as well as examples.
+
 ## 2.8.2 · Build 23
 
 - Show the publisher and linked headline on the Daily card. Keep today’s news accessible after rotating to offline practice, with an explicit return or retry action.

@@ -388,6 +388,9 @@ struct Settings: View {
                     languageMenu("界面语言","globe",id:"interface-language",value:ui) {
                         if let choice = $0 { library.ui = choice }
                     }
+                    Picker(ui.t("西语地区偏好"),selection:$library.spanishRegion) {
+                        ForEach(SpanishRegion.allCases,id:\.self) { region in Text(region.rawValue).tag(region) }
+                    }
                     Toggle(ui.t("Google 网页"),isOn:$library.webResults)
                     Toggle(ui.t("Google 图片"),isOn:$library.imagePreview).accessibilityIdentifier("google-images")
                     Text(ui.t("开启图片预览后，每次打开词卡都会将查询发送给 Google。"))

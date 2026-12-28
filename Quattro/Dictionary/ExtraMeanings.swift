@@ -5,6 +5,7 @@ import CryptoKit
 struct ExtraMeanings:View {
     @Environment(Library.self) private var library
     let review:MeaningReview
+    let prefer:(String?)->Void
     let open:(Entry)->Void
     private var model:ChatModel { library.chat.dictionaryModel.resolve(using:library.chat.enabled) }
     private var key:String {
@@ -14,6 +15,7 @@ struct ExtraMeanings:View {
 
     private struct Result:Codable {
         let source:String
+        let preferred:String?
         let rows:[ExtraMeaning]
     }
 
@@ -38,33 +40,37 @@ struct ExtraMeanings:View {
             }
         }.task(id:id) {
             let selected = model
-            guard result == nil, !review.entry.word.isEmpty, review.entry.word.count <= 64,
+            if let result { prefer(result.preferred); return }
+            guard !review.entry.word.isEmpty, review.entry.word.count <= 64,
                   review.entry.word.split(whereSeparator:\.isWhitespace).count <= 3,
                   review.senses.contains(where:{ !$0.id.isEmpty }), review.inventory.utf8.count <= 6000 else { return }
             do {
                 try await Task.sleep(for:.milliseconds(420))
                 guard key == id,library.cached(id) == nil else { return }
-                var rows:[ExtraMeaning]?
+                var responseData:ReviewedMeanings?
                 var credit = selected.title
                 if selected.provider != nil {
                     let focus = PracticeFocus(entry:review.entry,language:target,freeChat:true)
-                    let prompt = review.prompt + "\nReturn only a JSON array with string fields term, definition, example, translation. Return [] if none."
+                    let prompt = review.prompt + "\nReturn only a JSON object with integer preferred and array additions. Each addition has string fields term, definition, example, translation."
                     let plan = PracticePlan(focus:focus,context:"",history:[],question:prompt,template:.free,
                                             effort:.instant,expandedContext:true,cloudOutput:1536)
                     if let response = try? await library.chat.reply(to:plan,model:selected) {
-                        rows = try? JSONDecoder().decode([ExtraMeaning].self,from:Data(response.pair.sentence.utf8))
+                        responseData = try? JSONDecoder().decode(ReviewedMeanings.self,from:Data(response.pair.sentence.utf8))
                     }
                 }
                 try Task.checkCancellation()
-                if rows == nil, #available(iOS 26,*), Tutor.issue == nil {
-                    rows = try await Tutor.review(review)
+                if responseData == nil, #available(iOS 26,*), Tutor.issue == nil {
+                    responseData = try await Tutor.review(review)
                     credit = ChatModel.device.title
                 }
                 try Task.checkCancellation()
-                guard let rows, key == id else { return }
+                guard let responseData, key == id else { return }
+                let rows = responseData.additions
+                let preferred = review.promote(responseData.preferred)
                 let valid = review.validated(rows)
-                guard rows.isEmpty || !valid.isEmpty else { return }
-                library.store(Result(source:credit,rows:valid),key:id)
+                guard rows.isEmpty || !valid.isEmpty || preferred != nil else { return }
+                library.store(Result(source:credit,preferred:preferred,rows:valid),key:id)
+                prefer(preferred)
             } catch { /* Offline results remain usable. Do not cache failures. */ }
         }
     }

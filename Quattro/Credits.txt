@@ -263,3 +263,11 @@ in the license applying to each of the involved modules.
 Labels.sqlite · CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0/
 English Wiktionary contributors via Wiktextract and https://kaikki.org/dictionary/
 English IPA and Spanish and Italian inflections selected, normalized, indexed and deduplicated. Source history and attribution links as for Atlas.sqlite above.
+
+
+Frequency.db · FrequencyWords (Hermit Dave) · OpenSubtitles 2018 via OPUS
+https://github.com/hermitdave/FrequencyWords/tree/master/content/2018
+https://opus.nlpl.eu/OpenSubtitles-v2018.php
+CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0/
+Adapted by Lingora. Normalized and indexed the five 50k lists (zh_cn, en, it, es, de).
+The Spanish counts cover multiple regions. Region preferences are separate editorial rules.

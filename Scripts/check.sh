@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 root=$PWD
 work=$root/.build/checks
 mkdir -p "$work/Quattro"
-cp Quattro/*.txt Quattro/Interface.json "$work/Quattro/"
+cp Quattro/Frequency.db Quattro/*.txt Quattro/Interface.json "$work/Quattro/"
 /bin/sh Scripts/restore-data.sh "$work/Quattro"
 run_check() {
     local group=$1

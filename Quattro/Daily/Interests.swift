@@ -182,6 +182,16 @@ final class DailyPlan {
         persist()
     }
 
+    func useAlternative(_ topic:Interest, token:UUID, now:Date) {
+        guard news, draw.token == token, draw.offset == 0, selected.contains(topic),
+              draw.story?.current(at:now) != true, draw.day == DailyDraw.dayKey(now),
+              let cards = deck.cards[topic], !cards.isEmpty else { return }
+        let index = cards.indices.randomElement() ?? 0
+        state.last[topic] = index
+        state.draw = DailyDraw(day:draw.day,topic:topic,fallback:index,token:token)
+        persist()
+    }
+
     func returnToNews(now: Date = Date()) {
         guard news else { return }
         roll(now)

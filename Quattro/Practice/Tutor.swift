@@ -177,15 +177,17 @@ enum Tutor {
             var example:String
             var translation:String
         }
+        @Guide(description:"One-based preferred inventory index, or zero when uncertain.")
+        var preferred:Int
         @Guide(description:"Only missing common senses. Empty when none.",.count(0...3))
         var additions:[Meaning]
     }
 
     @available(iOS 26.0, *)
-    static func review(_ review:MeaningReview) async throws -> [ExtraMeaning] {
+    static func review(_ review:MeaningReview) async throws -> ReviewedMeanings {
         let reply = try await LanguageModelSession().respond(to:review.prompt,generating:MissingMeanings.self,
               options:.init(sampling:.greedy,maximumResponseTokens:768))
-        return reply.content.additions.map { ExtraMeaning(term:$0.term,definition:$0.definition,example:$0.example,translation:$0.translation) }
+        return ReviewedMeanings(preferred:reply.content.preferred, additions:reply.content.additions.map { ExtraMeaning(term:$0.term,definition:$0.definition,example:$0.example,translation:$0.translation) })
     }
 
     @available(iOS 26.0, *)

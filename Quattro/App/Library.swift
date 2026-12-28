@@ -30,6 +30,9 @@ final class Library {
     var imagePreview: Bool {
         didSet { defaults.set(imagePreview,forKey:"google-images-inline") }
     }
+    var spanishRegion:SpanishRegion {
+        didSet { defaults.set(spanishRegion.rawValue,forKey:"spanish-region") }
+    }
     var webResults: Bool {
         didSet { defaults.set(webResults, forKey: "lookup-google-web") }
     }
@@ -58,6 +61,7 @@ final class Library {
         self.defaults = defaults
         hiddenResultLanguages = Set((defaults.stringArray(forKey: "hidden-result-languages") ?? []).compactMap(Lang.init))
         imagePreview = defaults.bool(forKey:"google-images-inline")
+        spanishRegion = SpanishRegion(rawValue:defaults.string(forKey:"spanish-region") ?? "") ?? .spain
         webResults = defaults.bool(forKey: "lookup-google-web")
         removedTopics = Set(defaults.stringArray(forKey:"journal-removed-topics") ?? [])
         folders = defaults.data(forKey:"journal-folders").flatMap { try? JSONDecoder().decode([JournalFolder].self,from:$0) } ?? []
@@ -256,18 +260,7 @@ final class Library {
         let job = Task {
             defer { inFlight[key] = nil }
             let previous = read(Originals.self, key: key)
-            var candidates = quotes
-            if candidates.count < 2 {
-                // A related dictionary entry may already have examples under the same sense.
-                // Keep a translation only if the original query is present in the new sentence.
-                for lang in [Lang.en, .it] where lang != request.entry.source {
-                    let foreign = dictionary.study(request.sense, in: lang).quotes ?? []
-                    guard !foreign.isEmpty else { continue }
-                    let local = await Tutor.installedTranslations(foreign, from: lang, to: request.entry.source)
-                    candidates = request.selectSentences(candidates + foreign.compactMap { local[$0] })
-                    if candidates.count >= 2 { break }
-                }
-            }
+            let candidates = request.selectSentences(quotes)
             var result: Originals
             if Tutor.issue != nil || candidates.count >= 5 {
                 result = Originals(sentences: Array(candidates.prefix(5)), synonyms: [])

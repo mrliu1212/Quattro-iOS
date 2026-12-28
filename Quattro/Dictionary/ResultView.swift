@@ -5,7 +5,7 @@ import Translation
 private actor CardLookup {
     static let shared = CardLookup()
     private lazy var dictionary = Lexicon()
-    func fetch(_ entry:Entry) -> Lookup { dictionary.lookup(entry.word,from:entry.source) }
+    func fetch(_ entry:Entry,region:SpanishRegion) -> Lookup { dictionary.lookup(entry.word,from:entry.source,region:region) }
 }
 
 struct ResultView: View {
@@ -27,9 +27,8 @@ struct ResultView: View {
                 ProgressView().frame(maxWidth:.infinity,maxHeight:.infinity)
             }
         }
-        .task(id:requested.id) {
-            guard loaded?.entry.id != requested.id else { return }
-            let result = await CardLookup.shared.fetch(requested)
+        .task(id:requested.id + "|" + library.spanishRegion.rawValue) {
+            let result = await CardLookup.shared.fetch(requested,region:library.spanishRegion)
             if !Task.isCancelled { loaded = result }
         }
         .navigationDestination(item:$selectedEntry) { ResultView(entry:$0) }
@@ -79,7 +78,14 @@ private struct SenseList: View {
     private var ui: Lang { library.ui }
     private var targets: [Lang] { library.resultLanguages(from: entry.source) }
     private var active: Lang { chosen.flatMap { targets.contains($0) ? $0 : nil } ?? targets.first ?? entry.source }
-    private var senses: [Sense] { result.senses }
+    @State private var reviewedOrder:[Lang:String] = [:]
+    private var senses: [Sense] {
+        var list = result.senses
+        if let preferred = reviewedOrder[active],let i = list.firstIndex(where:{ $0.id == preferred }),i > 0 {
+            list.insert(list.remove(at:i),at:0)
+        }
+        return list
+    }
     private var focus: Sense {
         if let filter { return senses[filter] }
         return senses.first { $0.id == savedSense || $0.equivalentIDs.contains(savedSense ?? "") } ?? senses[0]
@@ -129,7 +135,10 @@ private struct SenseList: View {
                             }
                         }
                         if filter == nil {
-                            ExtraMeanings(review:MeaningReview(entry:entry,senses:senses,target:active),open:open)
+                            ExtraMeanings(review:MeaningReview(entry:entry,senses:result.senses,target:active,region:library.spanishRegion),prefer:{ [active] id in
+                                guard filter == nil, savedSense == nil, self.active == active else { return }
+                                reviewedOrder[active] = id
+                            },open:open)
                         }
                     } else {
                         Text(ui.t("请在设置中启用想显示的翻译语言。"))
@@ -275,7 +284,9 @@ private struct SenseList: View {
         let sense = item.sense
         let translated = library.dictionary.study(sense,in:item.target)
         let original = library.dictionary.study(sense,in:entry.source)
-        let reading = item.alignedReading(translated) ?? item.verbReading(library.dictionary)
+        let reading = (item.alignedReading(translated) ?? item.verbReading(library.dictionary)).map { page in
+            Reading(note:page.note,examples:page.examples.filter { item.aligned($0.sentence,$0.translation) })
+        }
         let terms = Dictionary(uniqueKeysWithValues:targets.compactMap { lang in term(sense,lang).map { (lang,$0) } })
         return Conversation(entry:entry, equivalent:item.word, context:item.context, language:item.target,
                             definition:translated.note ?? reading?.note
@@ -389,6 +400,14 @@ private struct SenseList: View {
         let full = title ?? (selected && focus.id.isEmpty ? ui.t("翻译中") : lang.native)
         let short = full.count > 12 ? String(full.prefix(12)) + "…" : full
         return Button {
+            if let filter {
+                let id = senses[filter].id
+                var list = result.senses
+                if let i = list.firstIndex(where:{ $0.id == reviewedOrder[lang] }) {
+                    list.insert(list.remove(at:i),at:0)
+                }
+                self.filter = list.firstIndex { $0.id == id }
+            }
             chosen = lang
         } label: {
             VStack(spacing: 6) {
@@ -490,7 +509,7 @@ private extension LessonRequest {
             let summary = indices.count == 6 ? target.t("所有人称") : indices.map { people[$0] }.joined(separator: " / ")
             return target.t(tense.name(table.lang)) + (tense.mood == 3 ? "" : " · " + summary)
         }.joined(separator: "\n")
-        return Reading(note: note.isEmpty ? "" : lemma + " · " + note, examples: Array(pages.prefix(5)))
+        return Reading(note: note.isEmpty ? "" : lemma + " · " + note, examples: Array(pages.filter { aligned($0.sentence,$0.translation) }.prefix(5)))
     }
 
 

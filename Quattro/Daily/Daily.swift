@@ -14,6 +14,7 @@ struct DailyCard: View {
     @Environment(Library.self) private var library
     @Environment(\.scenePhase) private var phase
     @State private var choosing = false
+    @State private var showSourceInfo = false
     var ui: Lang { library.ui }
     var plan: DailyPlan { library.dailyPlan }
     let open: (Lesson) -> Void
@@ -35,6 +36,7 @@ struct DailyCard: View {
     private func card(_ item: Lesson, topic: Interest) -> some View {
         let short = TermTitle.width(item.line,size:28) < 225
         let date = item.bulletin?.published
+        let article = plan.news ? plan.draw.story.flatMap { $0.current(at:Date()) ? $0 : nil } : nil
         return VStack(alignment:.leading,spacing:0) {
             HStack(spacing:7) {
                 Image(systemName:"sun.max.fill").foregroundStyle(Color.orange)
@@ -44,6 +46,31 @@ struct DailyCard: View {
                     .padding(.horizontal,7).padding(.vertical,3).background(.white.opacity(0.8),in:Capsule())
                     .accessibilityIdentifier("daily-source")
                 Spacer(minLength:0)
+                Group {
+                    if let article {
+                        Link(destination:article.url) {
+                            Label(ui.t("原文"),systemImage:"arrow.up.right.square.fill")
+                        }
+                    } else {
+                        Button { showSourceInfo = true } label: {
+                            Label(ui.t("原文"),systemImage:"info.circle")
+                        }
+                    }
+                }.font(.caption.bold()).lineLimit(1).minimumScaleFactor(0.75)
+                    .padding(.horizontal,10).padding(.vertical,7)
+                    .foregroundStyle(article == nil ? Color.ink : Color.white)
+                    .background(article == nil ? Color.white.opacity(0.85) : Color.cobalt,in:Capsule())
+                    .accessibilityIdentifier("source-action")
+                    .alert(ui.t("原文"),isPresented:$showSourceInfo) {
+                        if plan.news {
+                            Button(ui.t("重试")) { plan.returnToNews() }
+                        } else {
+                            Button(ui.t("设置")) { choosing = true }
+                        }
+                        Button(ui.t("取消"),role:.cancel) {}
+                    } message: {
+                        Text(ui.t(plan.news ? "暂未获取到今日新闻" : "新闻已关闭，离线练习没有新闻原文。"))
+                    }
                 Button { withAnimation(.easeInOut(duration:0.22)) { plan.rotate() } } label: {
                     Image(systemName:"arrow.triangle.2.circlepath").font(.subheadline.bold())
                         .frame(width:44,height:44).contentShape(Rectangle())
@@ -75,7 +102,7 @@ struct DailyCard: View {
                 .fixedSize(horizontal:false,vertical:true).padding(.top,7).padding(.trailing,18)
             if plan.news {
                 VStack(alignment:.leading,spacing:6) {
-                    if let story = item.bulletin ?? plan.draw.story.flatMap({ $0.current(at:Date()) ? $0 : nil }) {
+                    if let story = article {
                         Link(destination:story.url) {
                             VStack(alignment:.leading,spacing:4) {
                                 Label(ui.t("阅读新闻原文") + " · " + story.publisher,systemImage:"arrow.up.right.square")

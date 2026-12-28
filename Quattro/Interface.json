@@ -2473,6 +2473,9 @@
     "Guarda una plantilla nueva. Si dejas el nombre en blanco, se asignará uno automáticamente.",
     "Speichere eine neue Vorlage. Ein leerer Name wird automatisch ergänzt."
   ],
+  "新闻已关闭，离线练习没有新闻原文。": ["News is off. Offline exercises have no article.", "Notizie disattivate. Gli esercizi offline non hanno un articolo.", "Noticias desactivadas. Los ejercicios sin conexión no tienen artículo.", "Nachrichten deaktiviert. Offline-Übungen haben keinen Artikel."],
+  "今日新闻": ["Today’s news","Notizie di oggi","Noticias de hoy","Heutige Nachrichten"],
+  "西语地区偏好": ["Spanish region","Varietà di spagnolo","Variedad de español","Spanische Sprachregion"],
   "阅读新闻原文": ["Read original article", "Leggi l’articolo originale", "Leer artículo original", "Originalartikel lesen"],
   "原文摘录": ["Original excerpt", "Estratto originale", "Extracto original", "Originalauszug"],
   "返回今日新闻": ["Back to today’s news", "Torna alle notizie di oggi", "Volver a las noticias de hoy", "Zurück zu den heutigen Nachrichten"],

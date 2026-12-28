@@ -139,6 +139,8 @@ struct InterestChecks {
         let news = copy.lesson(source:.es,language:.zh,order:Lang.editorial)
         precondition(news.context.contains(story.title) && news.context.contains(story.summary!))
         precondition(!news.studyContext(story:nil).contains(story.title))
+        copy.useAlternative(.music,token:copy.draw.token,now:now)
+        precondition(copy.draw.story == story)
         print("PASS news context, publisher thumbnail and unrelated host rejection")
         precondition(news.bulletin == story && !copy.lookupNeeded(at:now))
         precondition(copy.lookupNeeded(at:now.addingTimeInterval(901)))

@@ -211,6 +211,6 @@ struct ExampleTools: View {
 
 struct ThinkingBadge: View {
     var body: some View {
-        Image(systemName:"brain").imageScale(.large).scaleEffect(0.9).accessibilityHidden(true)
+        Image(systemName:"brain").imageScale(.large).scaleEffect(0.81).accessibilityHidden(true)
     }
 }

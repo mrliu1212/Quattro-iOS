@@ -25,14 +25,14 @@ struct Conversation: View {
     let terms: [Lang:String]
     let sense: Sense?
     @State private var quotedLanguage: Lang?
-    @State private var autoStudy = false
+    private var autoStudy:Bool { library.chat.lastStudyChoice == "auto" }
     private func resolvedStudy(_ question:String) -> Lang {
         guard autoStudy else { return study }
         let prior = turns.first(where:{ $0.id == quoteID })?.focus?.study ?? turns.last(where:{ $0.id != activeID })?.focus?.study
         return PracticePlan.automaticStudy(question,enabled:studyOptions,fallback:study,previous:prior,
                                            material:freeChat ? nil : (lesson == nil ? (entry.source == ui ? study : entry.source) : study))
     }
-    @State private var selectedStudy: Lang?
+    private var selectedStudy:Lang? { library.chat.lastStudyChoice.flatMap(Lang.init(rawValue:)) }
     private var studyOptions: [Lang] {
         library.enabledLanguages.filter { lesson == nil || lesson?.phrases[$0] != nil }
     }
@@ -462,8 +462,8 @@ struct Conversation: View {
         let detected = resolvedStudy(draft)
         return Menu {
             Picker(ui.t("学习语言"), selection: Binding<Lang?>(get: { autoStudy ? nil : study }, set: { choice in
-                autoStudy = choice == nil
                 if let choice { changeStudy(choice) }
+                else { library.chat.lastStudyChoice = "auto" }
             })) {
                 Text("Auto").tag(nil as Lang?)
                 ForEach(studyOptions) { lang in Text(lang.native).tag(Optional(lang)) }
@@ -484,7 +484,6 @@ struct Conversation: View {
         .accessibilityHint(ui.t("学习语言跟随每日一句。本次可以临时切换。"))
         .accessibilityIdentifier("study-language")
         .disabled(running != nil || studyOptions.isEmpty)
-        .onChange(of:studyOptions) { if let selectedStudy, !studyOptions.contains(selectedStudy) { self.selectedStudy = nil } }
     }
 
     private enum Starter: CaseIterable { case explain, example, dialogue, rephrase, quiz }
@@ -520,11 +519,11 @@ struct Conversation: View {
     }
 
     private func changeStudy(_ chosen: Lang) {
-        guard chosen != study, running == nil else { return }
+        guard running == nil, studyOptions.contains(chosen) else { return }
         if let starter = Starter.allCases.first(where: { draft == prompt($0, in: study) }) {
             draft = prompt(starter, in: chosen)
         }
-        selectedStudy = chosen
+        library.chat.lastStudyChoice = chosen.rawValue
         error = nil
     }
 

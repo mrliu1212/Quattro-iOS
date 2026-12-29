@@ -13,6 +13,10 @@ final class ChatSettings {
     var effort: ChatEffort = .thinking {
         didSet { defaults.set(effort.rawValue, forKey:"chat-effort") }
     }
+    // nil follows Daily Phrase until the first explicit choice. Auto is a saved mode.
+    var lastStudyChoice:String? {
+        didSet { defaults.set(lastStudyChoice,forKey:"last-study-choice") }
+    }
     var dictionaryModel:ChatModel = .auto {
         didSet { defaults.set(dictionaryModel.rawValue,forKey:"dictionary-model") }
     }
@@ -67,6 +71,7 @@ final class ChatSettings {
 
     init(defaults: UserDefaults, testing: Bool) {
         self.defaults = defaults
+        lastStudyChoice = defaults.string(forKey:"last-study-choice")
         self.testing = testing
         effort = defaults.string(forKey:"chat-effort").flatMap(ChatEffort.init(rawValue:)) ?? .thinking
         dictionaryModel = defaults.string(forKey:"dictionary-model").flatMap(ChatModel.init(rawValue:)) ?? .auto

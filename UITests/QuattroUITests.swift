@@ -1050,6 +1050,36 @@ extension QuattroUITests {
         XCTAssertTrue(app.buttons["ask-word"].waitForExistence(timeout: 6))
     }
 
+    func testRememberStudyChoice() {
+        continueAfterFailure = false
+        app.launchArguments = ["-uiTesting","-resetTestDefaults"]
+        app.launch()
+        let picker = app.buttons["study-language"].firstMatch
+        func expect(_ name:String) {
+            XCTAssertTrue(picker.wait(for:\.isHittable,toEqual:true,timeout:25))
+            let match = NSPredicate(format:"label CONTAINS %@",name)
+            XCTAssertEqual(XCTWaiter.wait(for:[XCTNSPredicateExpectation(predicate:match,object:picker)],timeout:10),.completed)
+        }
+        expect("Español")
+        picker.tap()
+        let italian = app.buttons["Italiano"].firstMatch
+        XCTAssertTrue(italian.waitForExistence(timeout:8))
+        italian.tap()
+        expect("Italiano")
+        app.terminate()
+        app.launchArguments = ["-uiTesting"]
+        app.launch()
+        expect("Italiano")
+        picker.tap()
+        let auto = app.buttons["Auto"].firstMatch
+        XCTAssertTrue(auto.waitForExistence(timeout:8))
+        auto.tap()
+        expect("Auto")
+        app.terminate()
+        app.launch()
+        expect("Auto")
+    }
+
     func testStudyLanguage() {
         continueAfterFailure = false
         app.launchArguments = ["-uiTesting", "-resetTestDefaults"]

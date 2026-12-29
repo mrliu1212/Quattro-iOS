@@ -1,5 +1,11 @@
 # Release notes
 
+## 2.10.0 · Build 27
+
+- Remember the last Study Language selection, including Auto, across chat windows and launches.
+- Show pulsing placeholders for missing meanings and their filters through cloud and on-device lookup.
+- Reduce the Thinking glyph by another 10% without changing its hit area.
+
 ## 2.10.0 · Build 26
 
 - Reduce the Thinking icon by 10% while keeping its tap area and layout unchanged.

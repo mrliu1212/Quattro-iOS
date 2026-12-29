@@ -67,6 +67,13 @@ private struct CardPlaceholder:View {
 private struct SenseList: View {
     @State private var completed:[Sense]?
     @State private var ready = false
+    @State private var checkedMeanings = Set<String>()
+    private func meaningKey(_ sense:Sense, _ language:Lang) -> String {
+        entry.id + "|" + language.rawValue + "|" + sense.id
+    }
+    private func pendingMeaning(_ sense:Sense) -> Bool {
+        waiting || (senses.count > 1 && !checkedMeanings.contains(meaningKey(sense,active)))
+    }
     private var waiting:Bool { !ready && library.chat.cardModel.provider != nil && entry.word.count <= 160 }
     private func loadCard() async {
         let model = library.chat.cardModel
@@ -161,7 +168,7 @@ private struct SenseList: View {
                             ForEach(filter.map { [$0] } ?? visible, id:\.self) { i in
                                 let item = request(senses[i])
                                 let key = item.cacheKey
-                                SenseSection(waiting:waiting,request:item, number:senses.count == 1 ? nil : i+1, meaning:gloss(senses[i]),
+                                SenseSection(waiting:waiting || (item.word.isEmpty && pendingMeaning(item.sense)),request:item, number:senses.count == 1 ? nil : i+1, meaning:gloss(senses[i]),
                                              expanded:Binding(get:{ expanded.contains(key) },set:{ show in
                                                  if show { expanded.insert(key) } else { expanded.remove(key) }
                                              }), open: open) { example in chat = Discussion(request:item, example:example) }
@@ -198,7 +205,22 @@ private struct SenseList: View {
         .onChange(of:targets) { chosen = nil }
         .task { if !ready { await loadCard() } }
         .task(id:active.rawValue + String(showAll) + String(waiting)) {
-            if !waiting && !targets.isEmpty { await translateMeanings() }
+            guard !waiting, !targets.isEmpty, senses.count > 1 else { return }
+            let language = active
+            let rows = visible.map { senses[$0] }
+            await translateMeanings()
+            for row in rows {
+                guard !Task.isCancelled, language == active else { return }
+                let key = meaningKey(row,language)
+                guard !checkedMeanings.contains(key) else { continue }
+                if term(row,language) == nil, #available(iOS 26, *), Tutor.issue == nil {
+                    // Resolve by sense, not by translating the bare headword.
+                    let text = await Tutor.equivalent(request(row))
+                    guard !Task.isCancelled, language == active else { return }
+                    if let text { library.saveAll([key:text,"provider|" + key:"local"]) }
+                }
+                checkedMeanings.insert(key)
+            }
         }
         .sheet(item:$chat) { selection in conversation(selection) }
     }
@@ -349,7 +371,7 @@ private struct SenseList: View {
                 let value = term(sense,active)
                 let meaning = gloss(sense)
                 let fallback = meaning
-                let title = value ?? (fallback.isEmpty ? ui.t(sense.part) : fallback)
+                let title = value ?? (fallback.isEmpty ? ui.t("暂无译词") : fallback)
                 let detail = local.label.map(ui.t) ?? local.note ?? (value == nil ? "" : fallback)
                 let provider = library.cached("provider|" + entry.id + "|" + active.rawValue + "|" + sense.id)
                 let origin = value == nil ? (active == .en ? "离线词典" : "系统翻译") :
@@ -363,14 +385,16 @@ private struct SenseList: View {
                             .frame(width:25,height:25)
                             .background(active.tint.opacity(filter == i ? 1 : 0.1),in:Circle())
                         VStack(alignment:.leading,spacing:3) {
-                            if value == nil && fallback.isEmpty && waiting { CardPlaceholder() }
+                            if value == nil && pendingMeaning(sense) { CardPlaceholder().frame(maxWidth:145) }
                             else { Text(title).font(.body.weight(.semibold)).foregroundStyle(Color.ink) }
-                            if !detail.isEmpty && title.lowercased() != detail.lowercased() && LessonRequest.fitsLanguage(detail,active) {
+                            if detail.isEmpty && pendingMeaning(sense) {
+                                CardPlaceholder(height:10).padding(.trailing,24)
+                            } else if !detail.isEmpty && title.lowercased() != detail.lowercased() && LessonRequest.fitsLanguage(detail,active) {
                                 Text(detail).font(.footnote).foregroundStyle(Color.soft).lineLimit(2)
                             }
                         }.frame(maxWidth:.infinity,alignment:.leading)
                         VStack(alignment:.trailing,spacing:4) {
-                            Text(ui.t(sense.part)).font(.caption)
+                            if value != nil || !pendingMeaning(sense) { Text(ui.t(sense.part)).font(.caption) }
                             if value != nil || !fallback.isEmpty { Text(sense.generatedTerms.contains(active) ? sense.cardModel ?? "AI" : ui.t(origin)).font(.caption2) }
                         }.foregroundStyle(Color.soft)
                     }.padding(.vertical,9).frame(minHeight:44).contentShape(Rectangle())
@@ -397,8 +421,9 @@ private struct SenseList: View {
                 ScrollView(.horizontal,showsIndicators:false) {
                     HStack(spacing:7) {
                         ForEach(visible,id:\.self) { i in
-                            let label = term(senses[i],active) ?? ui.t(senses[i].part)
-                            chip("\(i+1) · " + label,index:i).id(i)
+                            let label = term(senses[i],active)
+                            chip("\(i+1) · " + (label ?? ui.t(senses[i].part)),index:i,
+                                 loading:label == nil && pendingMeaning(senses[i])).id(i)
                         }
                     }
                 }.onChange(of:filter) {
@@ -408,9 +433,12 @@ private struct SenseList: View {
         }.padding(.vertical,3)
     }
 
-    private func chip(_ title: String, index: Int?) -> some View {
+    private func chip(_ title: String, index: Int?, loading:Bool = false) -> some View {
         Button { filter = index } label: {
-            Text(title).font(.subheadline.weight(.semibold)).lineLimit(1)
+            Group {
+                if loading { CardPlaceholder(height:12).frame(width:64) }
+                else { Text(title).font(.subheadline.weight(.semibold)).lineLimit(1) }
+            }
                 .foregroundStyle(filter == index ? .white : active.tint)
                 .padding(.horizontal,13).frame(height:36)
                 .background(active.tint.opacity(filter == index ? 1 : 0.09),in:Capsule())
@@ -480,7 +508,6 @@ private struct SenseSection: View {
     @Binding var expanded: Bool
     let open: (Entry) -> Void
     let discuss: (Example) -> Void
-    @State private var resolvingTerm = true
     @State private var failed = false
     @State private var attempt = 0
 
@@ -496,17 +523,9 @@ private struct SenseSection: View {
                 CardPlaceholder().frame(maxWidth:200)
             }.padding(16).panel()
         } else if !request.word.isEmpty || number != nil {
-            WordDetail(waiting:waiting || (request.word.isEmpty && resolvingTerm),request:request,original:library.dictionary.study(sense,in:source),
+            WordDetail(waiting:waiting,request:request,original:library.dictionary.study(sense,in:source),
                        translated:library.dictionary.study(sense,in:target),number:number,
                        meaning:meaning,discuss:discuss,expanded:$expanded,open:open)
-                .task(id:key) {
-                    defer { resolvingTerm = false }
-                    // A translation of the bare headword would give every sense the same title.
-                    guard request.word.isEmpty, #available(iOS 26, *), Tutor.issue == nil else { return }
-                    try? await Task.sleep(for:.milliseconds(280))
-                    guard !Task.isCancelled, let text = await Tutor.equivalent(request), !Task.isCancelled else { return }
-                    library.saveAll([key:text,"provider|" + key:"local"])
-                }
         } else {
             VStack(spacing:12) {
                 if failed {

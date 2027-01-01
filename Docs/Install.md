@@ -1,4 +1,6 @@
-# Run Quattro on an iPhone
+# Run Lingora on an iPhone
+
+The app appears as Lingora on your phone. The repository, Xcode project and scheme keep the original Quattro name.
 
 [Overview](../README.md) · [中文安装与使用](Guide.zh-Hans.md) · [Making changes](Development.md)
 

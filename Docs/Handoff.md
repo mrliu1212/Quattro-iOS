@@ -6,11 +6,18 @@ Lingora 原名 Quattro，是用 SwiftUI 写的 iPhone 词典和语言练习工�
 - 文件结构、测试和发布见 [Development.md](Development.md)。每版变更见 [CHANGELOG](../CHANGELOG.md)。
 - 接手时从 [AGENTS.md](../AGENTS.md) 开始。先看当前分支和未提交改动，再从 Xcode 的 Quattro scheme 编译，提交前运行 `bash Scripts/check.sh`。设备签名用个人本地配置。发布前检查暂存区和上游提交。
 
-## 2.8.1 当前实现
+## 当前版本 2.10.0 · Build 27
+
+- 查词先显示离线结果。核对 `CardBatch.swift` 的缓存键、云端补全和本机回退。改词序时同时检查 `Frequency.db`、地区偏好和例句的双语匹配。
+- 三个聊天窗口各自保存历史，共用默认设置。历史按预算选取，不设固定轮数。学习语言上次选择会跨窗口保留，包括 Auto。模型路由和 Wiki 待讨论项见 [ChatAgent.md](ChatAgent.md)。
+- 每日一句应能打开有链接的原文。词迹按原语言筛选。发布前执行 `bash Scripts/check.sh`，并按 [开发说明](Development.md) 复测相关界面。
+- 以下按版本保留设计演进，旧节中的设置范围和行为仅代表当时版本。最新变更见 [CHANGELOG](../CHANGELOG.md)。
+
+## 2.8.1 历史记录
 
 LessonRequest.aligned 在显示离线、缓存和新生成例句之前核对原词和译词。中文按子串匹配，拉丁文字按完整词匹配。严格匹配可能减少变位或改写例句。词库分值、直接命中及人工审核记录用于排序，缺少通用语料词频。优先西班牙用法的变体表在 Lexicon.spanishOrder。新增例句可参考 UsageNotes.txt 和 Tableware.txt。测试见 LookupChecks、ChatChecks 和 testChatSearchAndSelect。
 
-## 2.8 当前实现
+## 2.8 历史记录
 
 [聊天与记忆设计](ChatAgent.md) 覆盖三种窗口、预算、选取历史和 Free Chat。ReadingText.swift 集中处理点选及长按，下方按钮执行查词、朗读、取消或引用。ExtraMeanings.swift 在离线义项之后展示补义，使用独立的本机优先偏好。云端补义只发送词条与离线清单，按清单、目标语言和模型缓存。不要改动旧义项 ID。升级时检查选区取消、查词标签二次点击、引用及删除、词卡和每日一句独立上下文。
 

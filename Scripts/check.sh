@@ -3,6 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 root=$PWD
+python3 -B Tests/check_showcase.py
 work=$root/.build/checks
 mkdir -p "$work/Quattro"
 cp Quattro/Frequency.db Quattro/*.txt Quattro/Interface.json "$work/Quattro/"

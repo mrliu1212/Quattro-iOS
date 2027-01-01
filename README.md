@@ -1,30 +1,34 @@
-<p align="center">
-  <img src="Docs/Images/LingoraIcon.png" width="82" alt="Lingora app icon">
-</p>
+<p align="center"><img src="Docs/Images/LingoraIcon.png" width="82" alt="Lingora app icon"></p>
 <h1 align="center">Lingora</h1>
-<p align="center"><b>A pocket dictionary and AI practice app for iPhone.</b><br>
+<p align="center"><strong>An offline dictionary and language practice app for iPhone</strong><br>
 Español · Italiano · English · 简体中文 · Deutsch (starter)</p>
+<p align="center"><a href="Docs/Install.md">Install on iPhone</a> · <a href="Docs/Guide.zh-Hans.md">中文使用指南</a> · <a href="Docs/Development.md">Develop</a> · <a href="CHANGELOG.md">2.10.0 · Build 27</a></p>
+
+## From *quiero* to *querer*
+
+Look up **quiero** and Lingora finds **querer**. Open the conjugation table and it takes you to the first-person singular of the present tense. Read *Quiero aprender italiano.* in context, switch the translation, or ask why the stem changes.
+
 <p align="center">
-  <a href="Docs/Guide.zh-Hans.md">中文使用指南</a> ·
-  <a href="Docs/Install.md">Run on an iPhone</a> ·
-  <a href="Docs/Development.md">Developer guide</a> ·
-  <a href="CHANGELOG.md">What’s new</a>
+  <a href="Docs/Images/VerbCard.png"><img src="Docs/Images/VerbCard.png" width="31%" alt="The original form quiero and English translation I want"></a>
+  <a href="Docs/Images/Verb.png"><img src="Docs/Images/Verb.png" width="31%" alt="The present tense of querer with yo quiero highlighted"></a>
+  <a href="Docs/Images/Chat.png"><img src="Docs/Images/Chat.png" width="31%" alt="Language tutor with a Spanish study setting and suggested questions"></a>
 </p>
 
-Search for **quiero**. Lingora finds **querer**, identifies the first-person singular present, and opens the conjugation table on the matching row. Switch the explanation to Italian, read the Spanish examples, then save the word to revisit later. This whole sequence works offline with the bundled data.
+## Learn from what you read
 
-| Look up a word | See it in context | Review your journal |
-|:---:|:---:|:---:|
-| <img src="Docs/Images/VerbCard.png" width="255" alt="The Spanish word quiero traced to querer"> | <img src="Docs/Images/Bilingual.png" width="255" alt="A Spanish sports brief with translations under each sentence"> | <img src="Docs/Images/Journal.png" width="255" alt="Journal timeline linked to a calendar"> |
+Open a short Spanish news brief, select a phrase to look it up, then save it to your Journal. Follow **Source** to read the publisher’s original article when a link is available. Revisit saved words by date, language or topic. A word can belong to several folders.
 
-[Development handoff / 开发交接](Docs/Handoff.md) · [Version history](CHANGELOG.md)
+<p align="center">
+  <a href="Docs/Images/News.png"><img src="Docs/Images/News.png" width="31%" alt="Daily Phrase with a link to the original story"></a>
+  <a href="Docs/Images/Article.png"><img src="Docs/Images/Article.png" width="31%" alt="A Spanish sports brief with the publisher link and original excerpt"></a>
+  <a href="Docs/Images/Topics.png"><img src="Docs/Images/Topics.png" width="31%" alt="Journal topic counts filtered by Spanish"></a>
+</p>
 
-## Try it on your Mac
+*Captured in the iPhone simulator with sample data. Chat replies, usage and news in these previews are demonstrations. Select any screenshot to view it full size.*
 
-1. [Download the project ZIP](https://github.com/mrliu1212/Quattro-iOS/archive/refs/heads/main.zip) and unzip it, or use the commands below.
-2. Open **Quattro.xcodeproj** in Xcode 26 or newer. Select the **Quattro** scheme and an installed iPhone simulator running iOS 18 or later.
-3. Press **⌘R**. The first build unpacks and checks the bundled databases. No API key, account in the app, package manager or data preparation is needed.
-4. The interface starts in Chinese. To switch, tap **设置 → 界面语言 → English**. For a physical device, [configure signing once](Docs/Install.md).
+## Run it locally
+
+Use Xcode 26 or newer on a Mac. The deployment target is iOS 18. The project and scheme still use the original name **Quattro**.
 
 ```sh
 git clone https://github.com/mrliu1212/Quattro-iOS.git
@@ -32,62 +36,31 @@ cd Quattro-iOS
 open Quattro.xcodeproj
 ```
 
-## Things to try
+Choose **Quattro** and an iPhone simulator, then press **⌘R**. The build unpacks and checks the bundled data. No API key or separate server is needed for dictionary lookup. To switch the interface to English, open **设置 → 界面语言 → English**. For a real device, follow the [signing and update instructions](Docs/Install.md).
 
-| Start with | What to explore |
+## Inside the app
+
+- **Offline lookup.** Five read-only SQLite databases provide meanings, supplementary entries, grammatical labels, conjugations and word frequencies. The verb index links 1,142,236 form–lemma pairs to 49,164 tables across Spanish, Italian and English. Try *fui* to see why a form can point to both *ir* and *ser*.
+- **Translation ranking.** Subtitle frequency helps rank alternatives within a sense. It cannot tell which meaning you intended. Spanish defaults to Spain, with a Latin American preference available. Bilingual dictionary examples are checked for the searched form and the selected translation. This can exclude valid paraphrases.
+- **Practice in context.** General chat, word cards and daily reading have separate histories. Each window can override the default model, reasoning effort where supported, context budget and output limit. Quote a passage, switch models or search previous replies by keyword, date or topic.
+- **Device storage.** Journal tags and preferences live in UserDefaults. Lookup activity and chat turns live in a writable SQLite database. Folding a turn keeps it eligible for context. Deleting it removes it from future history selection.
+
+## Connectivity and privacy
+
+| Feature | What leaves the device |
 | --- | --- |
-| `cita` | Compare a date and an appointment. Select a sense to filter examples, then tap a translation to reverse the lookup. |
-| `fui` or `sono` | Inspect multiple possible verbs or persons. Scroll through tense tabs and see which letters diverge from the regular form. |
-| `fork` | Accept **Tableware**, or add a custom folder. Revisit saved words by date, time or topic. |
-| Daily phrase | Pick interests such as football and music. Open **Explore**, expand the translation and tap a word or select a phrase to look it up. |
-| Chat | Select Spanish and ask “How do you say ‘What’s the weather like today?’” Tap a word or hold to select a phrase. Hold a word and choose **Look up sentence** for the full sentence. Save from the word card. |
-| Search history | Open the clock in Search. Filter by 3, 7 or 30 days, find a term or swipe left to remove its visits. |
+| Bundled lookup, verb tables and Journal | These work offline. For fully local lookup, choose on-device card completion and keep image previews off. System translation requires downloaded language packs. |
+| On-device chat | Apple Foundation Models runs locally on supported iOS 26+ devices with Apple Intelligence ready. Availability varies by device and language. |
+| Optional cloud chat | The selected provider receives your question, relevant study material and a budgeted selection of prior turns or summaries, potentially including folded and previous-provider replies. Organizing old chats sends excerpts after confirmation. |
+| Dictionary cards in Auto | With cloud access enabled, an eligible uncached lookup can automatically send the term, source and target languages, region and up to 18 offline senses in one request. Chat history and bookmarks are excluded. Results are cached. |
+| News and search | Fresh stories use public feeds and may load publisher images. Google Images is off by default. Enabling previews sends the search term to Google when the card loads. Google Web opens on tap. |
 
-<details>
-<summary><b>More screens</b> · conjugation, bookmarks and practice</summary>
+Add your own [Groq](https://console.groq.com/keys) or [OpenRouter](https://openrouter.ai/settings/keys) key in Settings. Keys stay in the device Keychain. OpenRouter forwards requests to a model provider. Usage indicators are estimates and paid accounts may incur charges.
 
-| Conjugation | Multiple folders | Guided practice |
-|:---:|:---:|:---:|
-| <img src="Docs/Images/Verb.png" width="245" alt="Conjugation table and a bilingual example"> | <img src="Docs/Images/NewFolder.png" width="245" alt="Suggested topics and a personal folder"> | <img src="Docs/Images/GuidedPractice.png" width="245" alt="A prepared offline Spanish dialogue with Italian help"> |
+Auto chat prefers Groq GPT-OSS 120B when enabled and uses 20B for Instant. Auto card completion uses Groq GPT-OSS 20B. If only OpenRouter is enabled, Auto uses its free route. Without a cloud provider, or when cloud generation fails, the app can try local processing where available.
 
-| Check today’s usage | Collect an expression | Review recent searches |
-|:---:|:---:|:---:|
-| <img src="Docs/Images/DailyUsage.png" width="245" alt="Model menu with simulated daily tokens and remaining requests"> | <img src="Docs/Images/ChatAnswer.png" width="245" alt="Simulated Spanish weather reply and a Chinese explanation"> | <img src="Docs/Images/RecentSearch.png" width="245" alt="A sample history with dates and search counts"> |
+## Contribute
 
-Simulator previews use sample bookmarks, simulated replies and usage, a demo news item and a prepared offline practice turn. The app does not ship a user history.
-</details>
+Start with the [development guide](Docs/Development.md) and [chat architecture](Docs/ChatAgent.md). Run `bash Scripts/check.sh` for the data and logic checks. See the [工程交接](Docs/Handoff.md) and [维护指南](Docs/Maintenance.zh-Hans.md) for implementation notes and open design questions.
 
-## How it works
-
-- **SwiftUI with UIKit text selection.** A word, a selected phrase or an example can lead to the same lookup and practice flow. The UI language, study language and translation order are independent.
-- **Four read-only SQLite databases.** A sense-based dictionary and a Wiktionary supplement support lookup in four directions. The verb index maps 1,142,236 form–lemma pairs to 49,164 verb tables across Spanish, Italian and English. Ambiguous forms keep their alternatives. The label index adds English IPA and Italian and Spanish gender and number where available.
-- **Device storage.** Journal tags and preferences live in UserDefaults. Lookup timestamps and conversation turns live in a separate writable SQLite database. Folding a turn preserves its context.
-- **Optional Apple frameworks.** System Translation needs installed language packs. Open-ended tutoring uses Foundation Models on compatible iOS 26+ devices with Apple Intelligence enabled. Simulator or model availability can limit these features. Dictionary coverage and example counts vary by word.
-
-### Chat in 2.7
-
-Chat opens first. Use the calendar to revisit an exchange by date or topic. Choose a teaching template, edit a copy and tune response length independently of reasoning effort. Word and reading practice have separate histories. All three chats share defaults with per-window overrides. Free Chat sends no teaching template. Expand Token Usage on a reply for details. [Agent design and Wiki roadmap](Docs/ChatAgent.md) · [中文使用说明](Docs/Guide.zh-Hans.md). Screenshots from earlier versions may differ.
-
-| Main Chat · simulator | Archive · empty calendar |
-|:---:|:---:|
-| <img src="Docs/Images/ChatHome27.png" width="230" alt="Chat home with separate model and reasoning controls"> | <img src="Docs/Images/ChatCalendar27.png" width="230" alt="Chat history calendar and topic switch"> |
-
-### Optional online chat
-
-**Auto** uses Groq GPT-OSS 120B when enabled (20B for Instant), then OpenRouter Free when only that service is enabled, and otherwise Apple’s on-device model. Choose defaults in **Settings → Chat & Ask AI → Default model**. The model button above the keyboard applies to that window only. Dictionary enrichment defaults to on-device. Switching that separate setting to Auto or a cloud model shares the term and offline meanings with an enabled provider. Choose a chat template there as well. You can also pick Groq Qwen 3.8 27B (preview) or GPT-OSS 20B. If the chosen service fails or runs out of quota, Lingora tries the on-device model.
-
-For cloud access, open the provider in Settings and save your own [Groq Free key](https://console.groq.com/keys) or [OpenRouter key](https://openrouter.ai/settings/keys). Paid Groq accounts may incur charges. Lingora cannot check the billing plan. The two credentials stay separate in this device’s Keychain. Existing 2.4 keys require confirmation of the new sharing behavior.
-
-Swipe left on an exchange to fold or delete it. Confirmed deletion removes that exchange and its summary from future requests. It cannot retract earlier requests or remove quotes in other messages.
-
-**Shared history** stays within each conversation. Cloud sends include the current question, study material and a bounded selection of exchanges and summaries, including on-device, other-provider and folded turns. Organizing older chats with a cloud model sends excerpts after confirmation. OpenRouter forwards the request to its selected provider. Local answers, automatic dictionary enrichment and the Journal do not initiate cloud AI requests.
-
-The meter counts reported token usage on this device. Remaining amounts are estimates against [Groq free-plan limits](https://console.groq.com/docs/rate-limits) or [OpenRouter’s free request cap](https://openrouter.ai/pricing). Provider reset times and use elsewhere may differ. Apple’s local model has no cloud token balance.
-
-Google Images is off by default. Enabling it sends the lookup term to Google when a word card loads. WebKit displays up to five available thumbnails. Swipe again at the end or tap the heading to open the full results. The separate Google Web button only opens a page on tap.
-
-Fresh news requires a network connection. When enabled, the app requests public RSS feeds for the selected interest, filters by the local day and can load a story image from the publisher or its image CDN. Tap Source to open the original article. Disable news in settings for offline exercises. Lingora has no hosted AI backend, advertising SDK or app account. [Architecture, storage and testing](Docs/Development.md)
-
-## Code and data
-
-Original source code and documentation are available under the [MIT License](LICENSE). Dictionary datasets retain their separate licenses, including CC BY-SA 4.0 for the adapted Wiktionary databases. See [data provenance and rebuild steps](Data/README.md) and [full credits](Quattro/Credits.txt).
+Original code and documentation are [MIT licensed](LICENSE). The dictionary and frequency data retain their own licenses, including CC BY-SA 4.0. See [sources and rebuild steps](Data/README.md) and [attribution](Quattro/Credits.txt).

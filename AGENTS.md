@@ -8,7 +8,7 @@ Read [Chat agent design](Docs/ChatAgent.md) for the current model pipeline, prom
 
 - UI is SwiftUI. The app deploys on iOS 18 and uses iOS 26 APIs behind availability checks. Build with Xcode 26 or newer. The shared scheme is `Quattro`.
 - Search starts in `Quattro/App/QuattroApp.swift`. Shared state and migrations are in `App/Library.swift`. Feature folders under `Quattro/` are Dictionary, Verbs, Journal, Practice, Daily and Device.
-- App strings use Chinese keys and a three-element array ordered English, Italian, Spanish in `Quattro/Interface.json`. Keep the four localizations aligned.
+- App strings use Chinese keys and an array ordered English, Italian, Spanish and optionally German in `Quattro/Interface.json`. Preserve the language order.
 - Read [the data guide](Data/README.md) before touching dictionaries. A normal build unpacks `Data/*.sqlite.gz*` and verifies checksums. Direct edits to local `Quattro/*.sqlite` do not change a release. Preserve data notices.
 - Auto prefers an enabled Groq account, uses OpenRouter if only that provider is enabled, and otherwise uses Apple’s local model. Cloud sends share selected turns and summaries from the same thread, including device replies. Keep provider credentials separate in Keychain. UI fixtures use a separate Keychain service. News uses public RSS and must remain optional. Test both offline fallback and same-day filtering.
 

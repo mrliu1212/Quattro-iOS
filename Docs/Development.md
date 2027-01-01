@@ -4,6 +4,8 @@
 
 ## Local workflow
 
+The build unpacks four compressed SQLite databases. The fifth, [Frequency.db](../Quattro/Frequency.db), is tracked directly. See the [frequency data notes](../Data/README.md) before regenerating it.
+
 Start with the complete repository. Xcode 26 or newer provides the SDKs for the Apple frameworks. The deployment target is iOS 18. The project has one app target and one UI test target. The build uses no remote Swift packages.
 
 ```sh
@@ -44,7 +46,7 @@ The app folder is an Xcode synchronized group. Add Swift files in the relevant s
 
 | Location | Contents |
 | --- | --- |
-| App bundle | Read-only `Lexicon.sqlite`, `Atlas.sqlite` and `Verbs.sqlite`. The Xcode build phase verifies their hashes. |
+| App bundle | The build verifies `Lexicon.sqlite`, `Atlas.sqlite`, `Labels.sqlite` and `Verbs.sqlite`. The target also bundles `Frequency.db` directly. |
 | UserDefaults | `journal` with saved sense IDs and timestamps, `journal-folders`, `journal-removed-topics`, search history, language preferences and daily selection. |
 | Application Support | `activity.sqlite` stores visit timestamps and chat turns. `local-cache.json` stores reusable translations and study material. |
 
@@ -52,11 +54,11 @@ Preserve existing saved timestamps and IDs across upgrades. Unknown dates remain
 
 ### Chat and recent searches
 
-`LookupText` in `Daily/ReadingText.swift` distinguishes daily reading, full chat replies and chat explanations. Chat uses the iOS selection menu for lookup and speech. Keep search actions conditional on selection and route chat bookmarks through `ResultView`. A partial selection should never inherit a full-sentence explanation. Run `bash Scripts/test-ui.sh Chat24 CollapseEnglish ReadAndLookUp` after changing those interactions.
+`LookupText` in `Daily/ReadingText.swift` distinguishes daily reading, full chat replies and chat explanations. Chat anchors lookup, speech, quote and dismiss actions below the selected text. Keep search actions conditional on selection and route chat bookmarks through `ResultView`. A partial selection should never inherit a full-sentence explanation. Run `bash Scripts/test-ui.sh Chat24 CollapseEnglish ReadAndLookUp` after changing those interactions.
 
-The general conversation uses the thread ID `chat|general`. A model change does not change thread IDs. `PracticePlan.transcript` uses up to 12 excerpted turns for short chats and on-device requests. Main cloud chat uses whole recent exchanges and selected older context. See [Chat Agent](ChatAgent.md). It includes local, folded and previous-provider replies. If the language or mode changes, or the learner asks about a previous message, replay the notes once inside the current prompt. Keep instructions for explicit translation requests separate from ordinary follow-ups. The device and cloud paths share the plan. Topic, word and lesson boundaries remain independent.
+The general conversation uses the thread ID `chat|general`. A model change does not change thread IDs. All three windows use `selectedHistory` to fit prior turns, excerpts or summaries into the estimated token budget. There is no fixed turn count. See [Chat Agent](ChatAgent.md). It includes local, folded and previous-provider replies. If the language or mode changes, or the learner asks about a previous message, replay the notes once inside the current prompt. Keep instructions for explicit translation requests separate from ordinary follow-ups. The device and cloud paths share the plan. Topic, word and lesson boundaries remain independent.
 
-`ChatModel.swift` defines the five choices, Auto and the per-model usage ledger. `ModelPicker.swift` manages default and next-reply choices. Changes persist across answers and synchronize with Settings. `ChatSettings.swift` stores each secret under a separate Keychain account. Key activation explicitly covers shared history. Never auto-activate the old OpenRouter credential. `ChatAPI.swift` binds model IDs to provider endpoints and validates typed replies. Cloud requests require Send or confirmed archive organization. A failed cloud request falls back to local AI, never to another cloud endpoint.
+`ChatModel.swift` defines the five choices, Auto and the per-model usage ledger. `ModelPicker.swift` manages default and next-reply choices. Window overrides persist across replies without changing the Settings defaults. `ChatSettings.swift` stores each secret under a separate Keychain account. Key activation explicitly covers shared history. Never auto-activate the old OpenRouter credential. `ChatAPI.swift` binds model IDs to provider endpoints and validates typed replies. Chat requests require Send or confirmed archive organization. Separately, Auto card completion can send an eligible uncached word and offline senses automatically when a provider is enabled. Review `Dictionary/CardBatch.swift` before changing that path. A failed cloud request falls back to local AI, never to another cloud endpoint.
 
 Use `usage.total_tokens` or the sum of input and completion tokens. Groq's remaining-token header refers to one minute. Keep its day-request snapshot separate. Estimates use device-local days and published free-plan limits. Recheck the values and model IDs against [Groq](https://console.groq.com/docs/rate-limits) and [OpenRouter](https://openrouter.ai/pricing) before release. Missing usage must disable token estimates. Removing or replacing a key clears the corresponding provider's ledger. The simulator isolates credentials and never calls a live cloud endpoint during tests. Run `bash Scripts/test-ui.sh Models25 APISettings24 Quota24 Chat24` for the model picker, key management, fallback and chat flow.
 
@@ -64,13 +66,13 @@ At launch, foregrounding, significant time changes and new lookups, `Library.ref
 
 ### Daily reading and privacy
 
-`DailyPlan` chooses one of nine enabled interests per local day. The app requests only feeds for that interest while the feature is enabled. The RSS reader filters publication dates, domains and invalid summaries. It uses a same-day candidate or falls back to local exercises. News requests reveal normal connection information to publishers. Search text, bookmarks and chat messages are not parameters in those requests. Following an article link opens the publisher’s site.
+`DailyPlan` chooses one of nine enabled interests per local day. With news enabled, it tries that interest first and can check other selected interests for a same-day story. The RSS reader filters publication dates, domains and invalid summaries. It uses a same-day candidate or falls back to local exercises. News requests reveal normal connection information to publishers. Search text, bookmarks and chat messages are not parameters in those requests. Following an article link opens the publisher’s site.
 
 Translate the original independently into study and help languages using downloaded system resources. Keep whole paragraphs together when sentence counts cannot align. On a translation toggle, apply the new selection and layout without animating two copies of the selectable text. Keep UIKit text selection reset separate from navigation.
 
 ### Typical changes
 
-- **Add a UI label.** Add a Chinese key in [Interface.json](../Quattro/Interface.json) with exactly three values in English, Italian and Spanish order. Use `ui.t` for controls and the selected explanation language for learning content. Check all four interface languages.
+- **Add a UI label.** Add a Chinese key in [Interface.json](../Quattro/Interface.json) with English, Italian and Spanish values, then an optional German translation. Use `ui.t` for controls and the selected explanation language for learning content. Check all four interface languages.
 - **Improve a word or topic.** Inspect the selected sense ID first. For reviewed examples, see `UsageNotes.txt` and `Tableware.txt`. For broader classification, inspect `Lexicon.topics` and `Tools/topics.py`. Test homonyms and legacy bookmarks. Changes to stored automatic labels need a versioned migration in `Library`.
 - **Add a daily topic or exercise.** Update `Interests.swift` and the relevant feed list, `DailyTopics.txt`, `DailyFocus.txt`, `ShortReads.txt` and `ReadingExtras.txt`. Each translation must align across all four languages. Exercise IDs and file order matter. Update coverage expectations in `InterestChecks.swift`.
 - **Change model prompts.** Review `PracticePlan` and `Tutor` together. Keep the availability and cancellation paths. Check a device with and without a ready model. Simulator demo answers do not measure model output.

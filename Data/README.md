@@ -1,6 +1,6 @@
 # Offline data
 
-The four databases use ordinary Git files. Atlas is split into three consecutive segments. The build joins them in order before decompression. The app can be built from a clone or GitHub’s source ZIP. There is no separate download service or Git LFS step. [The build script](../Scripts/restore-data.sh) unpacks them into the app bundle, then checks the uncompressed bytes against [SHA256SUMS](SHA256SUMS).
+Four compressed databases live here. A fifth database, `Quattro/Frequency.db`, ships uncompressed in the app target. All five use ordinary Git files. Atlas is split into three consecutive segments. The build joins them in order before decompression. The app can be built from a clone or GitHub’s source ZIP. There is no separate download service or Git LFS step. [The build script](../Scripts/restore-data.sh) unpacks the four compressed databases into the app bundle, then checks the uncompressed bytes against [SHA256SUMS](SHA256SUMS).
 
 | File | Role | Attribution |
 | --- | --- | --- |
@@ -8,6 +8,7 @@ The four databases use ordinary Git files. Atlas is split into three consecutive
 | `Atlas.sqlite.gz.a` through `.c` | Additional multilingual lookup keys and meanings | English Wiktionary contributors, extracted via Wiktextract and Kaikki |
 | `Labels.sqlite.gz` | English IPA and Italian/Spanish gender and inflected forms | English Wiktionary contributors via Kaikki, CC BY-SA 4.0, same attribution as Atlas |
 | `Verbs.sqlite.gz` | Verb tables, reverse lookup, marked changes and multilingual examples | English Wiktionary contributors via Kaikki, WordNet equivalents and original examples |
+| `../Quattro/Frequency.db` | Subtitle word counts for ranking alternatives within a sense | FrequencyWords, OpenSubtitles 2018 via OPUS, CC BY-SA 4.0 |
 
 ## Distribution
 
@@ -58,10 +59,8 @@ The script checks database integrity and stages compressed files in a temporary 
 
 Rebuild Labels with `python3 Tools/build_labels.py /path/to/exports` using English.jsonl.gz, Spanish.jsonl.gz and Italian.jsonl.gz from the Kaikki exports. Use a scratch directory. The script replaces Labels.sqlite there, then updates the compressed file and checksum.
 
+## Frequency index
 
-Frequency.db · FrequencyWords (Hermit Dave) · OpenSubtitles 2018 via OPUS
-https://github.com/hermitdave/FrequencyWords/tree/master/content/2018
-https://opus.nlpl.eu/OpenSubtitles-v2018.php
-CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0/
-Adapted by Lingora. Normalized and indexed the five 50k lists (zh_cn, en, it, es, de).
-The Spanish counts cover multiple regions. Region preferences are separate editorial rules.
+[FrequencyWords by Hermit Dave](https://github.com/hermitdave/FrequencyWords/tree/master/content/2018) uses [OpenSubtitles 2018 via OPUS](https://opus.nlpl.eu/OpenSubtitles-v2018.php). Lingora normalizes and indexes five 50k lists (zh_cn, en, it, es, de) under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The Spanish counts cover multiple regions. Region preferences are separate editorial rules.
+
+From the repository root, run `python3 Tools/build_frequency.py` to download the five inputs and verify their checksums before indexing. To use local inputs, pass a directory containing en.txt, es.txt, de.txt, it.txt and zh_cn.txt.

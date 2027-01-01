@@ -4,8 +4,6 @@
 Español · Italiano · English · 简体中文 · Deutsch (starter)</p>
 <p align="center"><a href="https://github.com/mrliu1212/Quattro-iOS/archive/refs/heads/main.zip">Download source (ZIP)</a> · <a href="Docs/Install.md">Install on iPhone</a> · <a href="Docs/Guide.zh-Hans.md">中文使用指南</a> · <a href="Docs/Development.md">Develop</a> · <a href="CHANGELOG.md">2.10.0 · Build 27</a></p>
 
-## What happens after AI answers?
-
 I often ask AI how to say something because I can describe the situation in my own words. Then I spot a verb I want to understand. I want to see a few examples without writing three more prompts, and I want to find that verb again next week.
 
 I built Lingora around that moment. **Chat is the starting point.** The dictionary opens from the conversation, and the Journal keeps the words you choose to revisit.
@@ -23,25 +21,51 @@ I built Lingora around that moment. **Chat is the starting point.** The dictiona
   <a href="Docs/Images/Conjugation.png"><img src="Docs/Images/Conjugation.png" width="31%" alt="The present tense of querer with yo quiero highlighted"></a>
 </p>
 
-## Learn across languages
+## Compare languages in one lookup
 
-One lookup lets you compare Spanish *quiero*, English *I want*, Italian *voglio* and Chinese *我想要*. Choose the languages you want and put their tabs in your preferred order. You can ask in Chinese, practise Spanish and check an Italian equivalent without retyping the query. German has a smaller starter vocabulary.
+What does *quiero* mean here? Switch tabs to compare **我想要**, **voglio** and **I want**. Each tab pairs Spanish examples with translations in the selected language. Choose which languages to show and set their order in Settings. German has a smaller starter vocabulary.
+
+<p align="center">
+  <a href="Docs/Images/Chinese.png"><img src="Docs/Images/Chinese.png" width="31%" alt="Spanish quiero with a Chinese translation and bilingual examples"></a>
+  <a href="Docs/Images/Italian.png"><img src="Docs/Images/Italian.png" width="31%" alt="The same Spanish entry with Italian voglio selected"></a>
+  <a href="Docs/Images/English.png"><img src="Docs/Images/English.png" width="31%" alt="English I want selected on the same word card"></a>
+</p>
 
 ## Choose where AI runs
 
-The bundled dictionary works offline, even without an AI model. On compatible iPhones with Apple Intelligence ready, you can also ask questions locally. Add your own API key in Settings to use open-weight models such as GPT-OSS via Groq, or choose OpenRouter’s free route. You can switch models within a conversation and keep the relevant context. See [connectivity and privacy](#connectivity-and-privacy) for what gets sent, including automatic card completion.
+**On your iPhone.** Choose **On-device AI** in the chat model picker to generate replies locally. Set the context budget and output limit for this chat, or keep the defaults. This requires a compatible iPhone with Apple Intelligence ready. The bundled dictionary and verb tables work offline even without a model.
 
-## Learn from what you read
-
-Open a short Spanish news brief, select a phrase to look it up, then save it to your Journal. Follow **Source** to read the publisher’s original article when a link is available. Revisit saved words by date, language or topic. A word can belong to several folders.
+**In the cloud.** Add your own API key to use open-weight models such as GPT-OSS via Groq, or choose OpenRouter’s free route. Switch models in the same conversation and the next reply can use relevant earlier turns. Dictionary card completion has its own setting. See [connectivity and privacy](#connectivity-and-privacy).
 
 <p align="center">
-  <a href="Docs/Images/News.png"><img src="Docs/Images/News.png" width="31%" alt="Daily Phrase with a link to the original story"></a>
-  <a href="Docs/Images/Article.png"><img src="Docs/Images/Article.png" width="31%" alt="A Spanish sports brief with the publisher link and original excerpt"></a>
+  <a href="Docs/Images/LocalChat.png"><img src="Docs/Images/LocalChat.png" width="31%" alt="Chat with the on-device model selected"></a>
+  <a href="Docs/Images/Options.png"><img src="Docs/Images/Options.png" width="31%" alt="On-device AI selected with separate context and output budgets for local and cloud models"></a>
+  <a href="Docs/Images/Groq.png"><img src="Docs/Images/Groq.png" width="31%" alt="Groq models and OpenRouter in the model picker with sample usage"></a>
+</p>
+
+## Find the word again
+
+Pick a day on the calendar to see what you saved and how often you looked it up. Switch to **Topics** to browse all five food words in this sample Journal. Filter by Spanish to narrow the list to *pan* and *agua*. A word can belong to several topics, including folders you create.
+
+<p align="center">
+  <a href="Docs/Images/Calendar.png"><img src="Docs/Images/Calendar.png" width="31%" alt="Journal calendar with saved words and lookup counts"></a>
+  <a href="Docs/Images/Folders.png"><img src="Docs/Images/Folders.png" width="31%" alt="Journal topic folders across all languages"></a>
   <a href="Docs/Images/Topics.png"><img src="Docs/Images/Topics.png" width="31%" alt="Journal topic counts filtered by Spanish"></a>
 </p>
 
-*Captured in the iPhone simulator with sample data. Chat replies, usage and news in these previews are demonstrations. Select any screenshot to view it full size.*
+## Turn today’s news into a short lesson
+
+Choose interests such as sports or music. Lingora looks for a story published today and uses the publisher’s headline and available summary to build a short reading. Reveal a translation sentence by sentence or tap **Source** to read the original.
+
+In this basketball story, *último cuarto* means “final quarter.” The sample dialogue puts *tres partidos seguidos* to work in *Hemos ganado tres partidos seguidos* (“We’ve won three games in a row”). On supported devices, local AI can pick out expressions from the text, explain their use and suggest a short practice exchange. Lingora also uses built-in lessons and matched bilingual examples when available.
+
+<p align="center">
+  <a href="Docs/Images/Brief.png"><img src="Docs/Images/Brief.png" width="31%" alt="Spanish basketball brief with sentence-by-sentence English translation and source link"></a>
+  <a href="Docs/Images/Vocabulary.png"><img src="Docs/Images/Vocabulary.png" width="31%" alt="Key vocabulary from the basketball story with English meanings"></a>
+  <a href="Docs/Images/Pattern.png"><img src="Docs/Images/Pattern.png" width="31%" alt="Spanish usage tip and bilingual sample conversation about three wins in a row"></a>
+</p>
+
+*Tap a screenshot to enlarge it. These iPhone simulator previews use sample data. Model and quota screens illustrate configuration with simulated data. Journal controls vary slightly by version.*
 
 ## Run it locally
 

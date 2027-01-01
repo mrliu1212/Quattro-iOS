@@ -1,18 +1,35 @@
 <p align="center"><img src="Docs/Images/LingoraIcon.png" width="82" alt="Lingora app icon"></p>
 <h1 align="center">Lingora</h1>
-<p align="center"><strong>An offline dictionary and language practice app for iPhone</strong><br>
+<p align="center"><strong>Turn AI conversations into a personal language journal on iPhone</strong><br>
 Español · Italiano · English · 简体中文 · Deutsch (starter)</p>
-<p align="center"><a href="Docs/Install.md">Install on iPhone</a> · <a href="Docs/Guide.zh-Hans.md">中文使用指南</a> · <a href="Docs/Development.md">Develop</a> · <a href="CHANGELOG.md">2.10.0 · Build 27</a></p>
+<p align="center"><a href="https://github.com/mrliu1212/Quattro-iOS/archive/refs/heads/main.zip">Download source (ZIP)</a> · <a href="Docs/Install.md">Install on iPhone</a> · <a href="Docs/Guide.zh-Hans.md">中文使用指南</a> · <a href="Docs/Development.md">Develop</a> · <a href="CHANGELOG.md">2.10.0 · Build 27</a></p>
 
-## From *quiero* to *querer*
+## What happens after AI answers?
 
-Look up **quiero** and Lingora finds **querer**. Open the conjugation table and it takes you to the first-person singular of the present tense. Read *Quiero aprender italiano.* in context, switch the translation, or ask why the stem changes.
+I often ask AI how to say something because I can describe the situation in my own words. Then I spot a verb I want to understand. I want to see a few examples without writing three more prompts, and I want to find that verb again next week.
+
+I built Lingora around that moment. **Chat is the starting point.** The dictionary opens from the conversation, and the Journal keeps the words you choose to revisit.
+
+## Try one conversation
+
+1. **Ask naturally.** “How do I say ‘I want to learn Italian’ in Spanish?” A possible answer is *Quiero aprender italiano.*
+2. **Select anything in the reply.** Tap *quiero*, or select a longer phrase, then choose **Search**. The word card shows meanings and available bilingual examples. Open the conjugation table to see *querer → yo quiero* in the present tense.
+3. **Go deeper when you want to.** Ask “Why does the e change to ie here?” from the card. The word and its study material are already in context. Your original chat stays separate.
+4. **Save what matters.** Bookmark the word, review the suggested topics or add your own folder. Find it again by language, date or topic in **Journal**. You can also search past chats by the words in a question or answer.
 
 <p align="center">
+  <a href="Docs/Images/Chat.png"><img src="Docs/Images/Chat.png" width="31%" alt="Language tutor with a Spanish study setting and suggested questions"></a>
   <a href="Docs/Images/VerbCard.png"><img src="Docs/Images/VerbCard.png" width="31%" alt="The original form quiero and English translation I want"></a>
   <a href="Docs/Images/Conjugation.png"><img src="Docs/Images/Conjugation.png" width="31%" alt="The present tense of querer with yo quiero highlighted"></a>
-  <a href="Docs/Images/Chat.png"><img src="Docs/Images/Chat.png" width="31%" alt="Language tutor with a Spanish study setting and suggested questions"></a>
 </p>
+
+## Learn across languages
+
+One lookup lets you compare Spanish *quiero*, English *I want*, Italian *voglio* and Chinese *我想要*. Choose the languages you want and put their tabs in your preferred order. You can ask in Chinese, practise Spanish and check an Italian equivalent without retyping the query. German has a smaller starter vocabulary.
+
+## Choose where AI runs
+
+The bundled dictionary works offline, even without an AI model. On compatible iPhones with Apple Intelligence ready, you can also ask questions locally. Add your own API key in Settings to use open-weight models such as GPT-OSS via Groq, or choose OpenRouter’s free route. You can switch models within a conversation and keep the relevant context. See [connectivity and privacy](#connectivity-and-privacy) for what gets sent, including automatic card completion.
 
 ## Learn from what you read
 
@@ -28,7 +45,7 @@ Open a short Spanish news brief, select a phrase to look it up, then save it to 
 
 ## Run it locally
 
-Use Xcode 26 or newer on a Mac. The deployment target is iOS 18. The project and scheme still use the original name **Quattro**.
+Start with the [source ZIP](https://github.com/mrliu1212/Quattro-iOS/archive/refs/heads/main.zip) or clone below. The ZIP contains an Xcode project, so you need a Mac with Xcode 26 or newer to install it. The deployment target is iOS 18. The project and scheme still use the original name **Quattro**.
 
 ```sh
 git clone https://github.com/mrliu1212/Quattro-iOS.git

@@ -915,10 +915,10 @@ extension QuattroUITests {
         XCTAssertTrue(app.textViews["verb-example"].waitForExistence(timeout: 4))
         XCTAssertEqual(app.staticTexts["verb-lemma"].label, "querer")
         XCTAssertEqual(app.textViews["verb-example"].value as? String, "Quiero aprender italiano.")
-        XCTAssertEqual(app.staticTexts["verb-translation"].label, "I want to learn Italian.")
+        XCTAssertEqual(app.textViews["verb-translation"].value as? String, "I want to learn Italian.")
         capture("Verb")
         app.buttons["tense-past"].tap()
-        XCTAssertEqual(app.staticTexts["verb-translation"].label, "Yesterday I wanted to call you.")
+        XCTAssertEqual(app.textViews["verb-translation"].value as? String, "Yesterday I wanted to call you.")
         app.buttons["verb-ask"].tap()
         XCTAssertTrue(app.buttons["send"].waitForExistence(timeout: 5))
         XCTAssertTrue((app.descendants(matching: .any)["prompt"].firstMatch.value as? String ?? "").contains("when to use"))
@@ -927,13 +927,13 @@ extension QuattroUITests {
     func testVerbLanguages() {
         openVerb("capisco")
         XCTAssertEqual(app.staticTexts["verb-lemma"].label, "capire")
-        XCTAssertEqual(app.staticTexts["verb-translation"].label, "我明白你的意思。")
+        XCTAssertEqual(app.textViews["verb-translation"].value as? String, "我明白你的意思。")
         capture("ItalianVerb")
     }
     func testEnglishVerb() {
         openVerb("went")
         XCTAssertEqual(app.staticTexts["verb-lemma"].label, "go")
-        XCTAssertEqual(app.staticTexts["verb-translation"].label, "昨天我去了市场。")
+        XCTAssertEqual(app.textViews["verb-translation"].value as? String, "昨天我去了市场。")
         capture("EnglishVerb")
     }
     func testVerbAmbiguity() {
@@ -941,7 +941,7 @@ extension QuattroUITests {
         XCTAssertEqual(app.staticTexts["verb-lemma"].label, "ir")
         app.buttons["verb-es:ser"].tap()
         XCTAssertEqual(app.staticTexts["verb-lemma"].label, "ser")
-        XCTAssertEqual(app.staticTexts["verb-translation"].label, "我第一个到。")
+        XCTAssertEqual(app.textViews["verb-translation"].value as? String, "我第一个到。")
         capture("AmbiguousVerb")
     }
 }

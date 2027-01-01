@@ -10,7 +10,7 @@ Look up **quiero** and Lingora finds **querer**. Open the conjugation table and 
 
 <p align="center">
   <a href="Docs/Images/VerbCard.png"><img src="Docs/Images/VerbCard.png" width="31%" alt="The original form quiero and English translation I want"></a>
-  <a href="Docs/Images/Verb.png"><img src="Docs/Images/Verb.png" width="31%" alt="The present tense of querer with yo quiero highlighted"></a>
+  <a href="Docs/Images/Conjugation.png"><img src="Docs/Images/Conjugation.png" width="31%" alt="The present tense of querer with yo quiero highlighted"></a>
   <a href="Docs/Images/Chat.png"><img src="Docs/Images/Chat.png" width="31%" alt="Language tutor with a Spanish study setting and suggested questions"></a>
 </p>
 

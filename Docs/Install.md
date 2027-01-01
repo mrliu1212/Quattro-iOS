@@ -1,6 +1,6 @@
 # Run Lingora on an iPhone
 
-The app appears as Lingora on your phone. The repository, Xcode project and scheme keep the original Quattro name.
+The app appears as Lingora on your phone. The repository is Lingora-iOS. The Xcode project and scheme keep the original Quattro name.
 
 [Overview](../README.md) · [中文安装与使用](Guide.zh-Hans.md) · [Making changes](Development.md)
 
@@ -8,11 +8,11 @@ The app appears as Lingora on your phone. The repository, Xcode project and sche
 
 Use a Mac with Xcode 26 or newer and an iPhone running iOS 18 or later. Pick an Xcode release that supports your phone's OS. A simulator can run the dictionary without device signing. The optional Apple Intelligence tutor requires a compatible iPhone with a working on-device model.
 
-[Download the ZIP](https://github.com/mrliu1212/Quattro-iOS/archive/refs/heads/main.zip) and extract it, or clone the project for easier updates.
+[Download the ZIP](https://github.com/mrliu1212/Lingora-iOS/archive/refs/heads/main.zip) and extract it, or clone the project for easier updates.
 
 ```sh
-git clone https://github.com/mrliu1212/Quattro-iOS.git
-cd Quattro-iOS
+git clone https://github.com/mrliu1212/Lingora-iOS.git
+cd Lingora-iOS
 open Quattro.xcodeproj
 ```
 

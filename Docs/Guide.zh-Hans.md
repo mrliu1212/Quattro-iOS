@@ -18,12 +18,12 @@
 
 准备一台能运行 Xcode 26 或更新版本的 Mac。iPhone 需要 iOS 18 或更高版本。下载的是完整 Xcode 工程，需要在 Mac 上构建后安装。
 
-- **只想试用**　[下载 ZIP](https://github.com/mrliu1212/Quattro-iOS/archive/refs/heads/main.zip)，解压后打开 `Quattro.xcodeproj`。保留相邻目录，项目要用里面的词库、配置和图片。
+- **只想试用**　[下载 ZIP](https://github.com/mrliu1212/Lingora-iOS/archive/refs/heads/main.zip)，解压后打开 `Quattro.xcodeproj`。保留相邻目录，项目要用里面的词库、配置和图片。
 - **准备持续修改**　打开终端，依次执行下面三行。以后可直接通过 Git 拉取更新。
 
 ```sh
-git clone https://github.com/mrliu1212/Quattro-iOS.git
-cd Quattro-iOS
+git clone https://github.com/mrliu1212/Lingora-iOS.git
+cd Lingora-iOS
 open Quattro.xcodeproj
 ```
 

@@ -9,8 +9,8 @@ The build unpacks four compressed SQLite databases. The fifth, [Frequency.db](..
 Start with the complete repository. Xcode 26 or newer provides the SDKs for the Apple frameworks. The deployment target is iOS 18. The project has one app target and one UI test target. The build uses no remote Swift packages.
 
 ```sh
-git clone https://github.com/mrliu1212/Quattro-iOS.git
-cd Quattro-iOS
+git clone https://github.com/mrliu1212/Lingora-iOS.git
+cd Lingora-iOS
 git switch -c codex/your-change
 open Quattro.xcodeproj
 ```

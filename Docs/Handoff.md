@@ -1,6 +1,6 @@
 # Lingora 开发交接
 
-Lingora 原名 Quattro，是用 SwiftUI 写的 iPhone 词典和语言练习工具。GitHub 仓库、Xcode 项目名和共享 scheme 仍叫 Quattro。现有安装继续使用原来的 bundle ID，收藏、查词记录、聊天和钥匙串可以继续读取。
+Lingora 原名 Quattro，是用 SwiftUI 写的 iPhone 词典和语言练习工具。GitHub 仓库现为 Lingora-iOS，Xcode 项目名和共享 scheme 仍叫 Quattro。现有安装继续使用原来的 bundle ID，收藏、查词记录、聊天和钥匙串可以继续读取。
 
 - 安装和签名见 [Install.md](Install.md)。日常用法见 [中文指南](Guide.zh-Hans.md)。
 - 文件结构、测试和发布见 [Development.md](Development.md)。每版变更见 [CHANGELOG](../CHANGELOG.md)。

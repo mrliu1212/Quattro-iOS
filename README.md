@@ -2,7 +2,7 @@
 <h1 align="center">Lingora</h1>
 <p align="center"><strong>Turn AI conversations into a personal language journal on iPhone</strong><br>
 Español · Italiano · English · 简体中文 · Deutsch (starter)</p>
-<p align="center"><a href="https://github.com/mrliu1212/Quattro-iOS/archive/refs/heads/main.zip">Download source (ZIP)</a> · <a href="Docs/Install.md">Install on iPhone</a> · <a href="Docs/Guide.zh-Hans.md">中文使用指南</a> · <a href="Docs/Development.md">Develop</a> · <a href="CHANGELOG.md">2.10.0 · Build 27</a></p>
+<p align="center"><a href="https://github.com/mrliu1212/Lingora-iOS/archive/refs/heads/main.zip">Download source (ZIP)</a> · <a href="Docs/Install.md">Install on iPhone</a> · <a href="Docs/Guide.zh-Hans.md">中文使用指南</a> · <a href="Docs/Development.md">Develop</a> · <a href="CHANGELOG.md">2.10.0 · Build 27</a></p>
 
 I often ask AI how to say something because I can describe the situation in my own words. Then I spot a verb I want to understand. I want to see a few examples without writing three more prompts, and I want to find that verb again next week.
 
@@ -69,11 +69,11 @@ In this basketball story, *último cuarto* means “final quarter.” The sample
 
 ## Run it locally
 
-Start with the [source ZIP](https://github.com/mrliu1212/Quattro-iOS/archive/refs/heads/main.zip) or clone below. The ZIP contains an Xcode project, so you need a Mac with Xcode 26 or newer to install it. The deployment target is iOS 18. The project and scheme still use the original name **Quattro**.
+Start with the [source ZIP](https://github.com/mrliu1212/Lingora-iOS/archive/refs/heads/main.zip) or clone below. The ZIP contains an Xcode project, so you need a Mac with Xcode 26 or newer to install it. The deployment target is iOS 18. The project and scheme still use the original name **Quattro**.
 
 ```sh
-git clone https://github.com/mrliu1212/Quattro-iOS.git
-cd Quattro-iOS
+git clone https://github.com/mrliu1212/Lingora-iOS.git
+cd Lingora-iOS
 open Quattro.xcodeproj
 ```
 

@@ -1,14 +1,20 @@
 <p align="center"><img src="Docs/Images/LingoraIcon.png" width="82" alt="Lingora app icon"></p>
 <h1 align="center">Lingora</h1>
-<p align="center"><strong>Turn AI conversations into a personal language journal on iPhone</strong><br>
+<p align="center"><strong>Learn languages with AI. Tap any word to explore it.</strong><br>
 Español · Italiano · English · 简体中文 · Deutsch (starter)</p>
 <p align="center"><a href="https://github.com/mrliu1212/Lingora-iOS/archive/refs/heads/main.zip">Download source (ZIP)</a> · <a href="Docs/Install.md">Install on iPhone</a> · <a href="Docs/Guide.zh-Hans.md">中文使用指南</a> · <a href="Docs/Development.md">Develop</a> · <a href="CHANGELOG.md">2.10.0 · Build 27</a></p>
 
-I often ask AI how to say something because I can describe the situation in my own words. Then I spot a verb I want to understand. I want to see a few examples without writing three more prompts, and I want to find that verb again next week.
+## Why I built Lingora
 
-I built Lingora around that moment. **Chat is the starting point.** The dictionary opens from the conversation, and the Journal keeps the words you choose to revisit.
+When I’m learning a language, I rarely open a dictionary first anymore. I usually ask AI how to say something. I can describe who I’m talking to, what I mean and how formal I want to sound.
 
-## Try one conversation
+What I miss about a dictionary is how easy it is to follow my curiosity. If a verb catches my eye, I want to tap it, check its conjugations and see it in a few more sentences. In a typical chat, each of those small questions takes another prompt. And a week later, I’m scrolling through old conversations trying to find one word.
+
+I built **Lingora** to put a multilingual dictionary inside an AI chat on iPhone. You can look up a word or phrase directly in a reply, compare it across languages and ask a follow-up from the word card. Recent searches are recorded automatically. Save the expressions you want to keep in your **Journal**, organized by language, date and topic.
+
+You can practise offline with Apple’s on-device model on supported iPhones, or bring your own API key to use cloud models with free-tier options. The core dictionary and verb tables work offline on every supported device.
+
+## From a question to a word worth keeping
 
 1. **Ask naturally.** “How do I say ‘I want to learn Italian’ in Spanish?” A possible answer is *Quiero aprender italiano.*
 2. **Select anything in the reply.** Tap *quiero*, or select a longer phrase, then choose **Search**. The word card shows meanings and available bilingual examples. Open the conjugation table to see *querer → yo quiero* in the present tense.

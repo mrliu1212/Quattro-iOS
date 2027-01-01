@@ -2,51 +2,43 @@
 
 [项目首页](../README.md) · [English setup](Install.md) · [开发与迭代](Maintenance.zh-Hans.md) · [版本记录](../CHANGELOG.md)
 
+## 第一次下载
+
+**需要一台 Mac。** 下载的是完整工程，无法在 iPhone 上直接点 ZIP 安装。查词和变位不需要 API Key，也不用装 Git、Python 或另外下载词库。
+
+1. **装 Xcode**　用 Mac 打开 [App Store 下载免费的 Xcode](https://apps.apple.com/app/xcode/id497799835)，需要 26 或更新版本。第一次打开时按提示安装 iOS 组件。
+2. **[下载 Lingora 完整 ZIP](https://github.com/mrliu1212/Lingora-iOS/archive/refs/heads/main.zip)**　如果浏览器没有自动解压，在「下载」中双击 ZIP。打开 `Lingora-iOS-main` 文件夹，双击 **`Quattro.xcodeproj`**。Quattro 是工程原名，请保留整个文件夹。
+3. **选运行设备**　在 Xcode 顶部选择 **Quattro**。只想试用就选一台 iPhone 模拟器，按 **⌘R**。想装到自己的手机上，继续下面的步骤。
+
+试搜 **quiero**，能看到原形 **querer** 就说明离线词典已正常工作。若没有可选的模拟器，在 Xcode 设置中安装 iOS 模拟器运行环境。
+
+## 安装到自己的 iPhone
+
+需要 iOS 18 或以上版本、连接线和自己的 Apple 账号。首次安装时完成下面的签名设置，Xcode 版本需要支持手机的系统版本。
+
+1. 在 **Xcode → Settings → Apple Accounts（或 Accounts）** 登录 Apple 账号。个人测试可选择免费的 Personal Team。[Apple 账号说明](https://developer.apple.com/help/account/basics/about-your-developer-account/)
+2. 连接并解锁手机，按提示信任电脑，等待 Xcode 和手机配对。如系统要求，在 iPhone 的 **设置 → 隐私与安全性 → 开发者模式** 开启后按提示重启并确认。[开发者模式说明](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device)
+3. 在 Xcode 左侧点蓝色工程图标，选择 **TARGETS → Quattro → Signing & Capabilities**。勾选 **Automatically manage signing**，选择自己的 Team。第一次安装时给 Bundle Identifier 填写唯一的值，例如 `com.yourhandle.lingora`，将中间部分替换成自己的英文标识。Debug 和 Release 保持一致。
+4. 将顶部运行设备从模拟器切成自己的 iPhone，按 **⌘R**。第一次构建可能需要一些时间。如果系统提示尚未信任开发者，在 **设置 → 通用 → VPN 与设备管理** 核对并信任你自己的签名。[Xcode 运行说明](https://developer.apple.com/documentation/xcode/running-your-app-in-simulator-or-on-a-device)
+5. 打开 Lingora 的 **设置 → 离线资源**。联网时检查系统翻译、听写与朗读资源，按需要准备语言包。断网后可再试 `quiero`、`capisco` 和 `went`。模型能力以真机为准。
+
+**续签和更新**　免费 Personal Team 的描述文件有效期为七天。到期时用同一账号、团队和 Bundle ID 在 Xcode 重新运行。请保留手机上的 App，卸载可能清掉收藏和聊天记录。朋友在各自的 Mac 上用自己的账号签名。[Apple 免费签名限制](https://developer.apple.com/help/account/basics/about-your-developer-account/)
+
+只需续签时直接打开原来的工程按 **⌘R**，无需重新下载。要更新版本时，把新 ZIP 解压到另一文件夹，沿用之前的团队和 Bundle ID。开发者可查看[源码与本地配置](Development.md)。
+
+## 日常使用
+
 可以用中文、英语、意大利语、西班牙语或德语查词。输入时会显示带语言标签的建议。打开词卡后，可在设置中选择要显示的翻译页签，点启用语言左侧的数字设置排名。重新启用时排在已启用语言末尾。第一次进入查词页时键盘收起。再次点底部「查词」，或在页面顶部下拉，即可输入。通用设置里可以打开 Google 网页入口。德语随包提供基础词表，缺项可用已下载的系统语言包补充。已收录的例句和西、意、英动词变位可离线使用。
 
 新闻版每日一句会标出媒体和发布时间。点「原文」即可打开报道。拆解页保留原始标题与链接，点分享按钮可复制完整网址。首页和拆解页会优先使用订阅源附带的报道配图，缺图或加载失败时显示内置背景。离线练习来自 Lingora，没有新闻链接。向 AI 提问时，词卡附上当前词义、译文与可用例句，每日一句附上短句、当日新闻标题、摘要和可用的阅读材料。参考内容有长度限制。
 
 在「设置 → 通用」里可单独开启 Google 图片。开启后，打开词卡会把查询词发给 Google。网页按钮上方会横排显示最多五张可用缩略图，滑到末尾后再向左滑一次，或点图片标题，即可查看完整结果。遇到同意页或验证页时，点标题进入 Google 处理。关闭图片后，仍可单独使用 Google 网页。
 
-长按释义、近义词或例句可查词或朗读。选区下方的查词按钮和 × 方便继续操作或取消选中。「设置 → 词典补义」默认用本机 AI 对照离线释义，最多补充三个缺失的常见义项，附双语例句并标明来源。短词条才会尝试补义，结果可能有误。选 Auto 或云端模型后，查词和对应离线释义可能发给已启用的服务商。
+长按释义、近义词或例句可查词或朗读。选区下方的查词按钮和 × 方便继续操作或取消选中。「设置 → 词卡补全」可用本机 AI 对照离线释义，最多补充三个缺失的常见义项，附双语例句并标明来源。短词条才会尝试补义，结果可能有误。选 Auto 或云端模型后，查词和对应离线释义可能发给已启用的服务商。
 
 | 查动词 | 双语阅读 | 词迹 |
 |:---:|:---:|:---:|
 | <img src="Images/VerbCard.png" width="240" alt="quiero 对应的原形和人称"> | <img src="Images/Bilingual.png" width="240" alt="双语体育短文示例"> | <img src="Images/Journal.png" width="240" alt="收藏日历"> |
-
-## 第一次下载
-
-准备一台能运行 Xcode 26 或更新版本的 Mac。iPhone 需要 iOS 18 或更高版本。下载的是完整 Xcode 工程，需要在 Mac 上构建后安装。
-
-- **只想试用**　[下载 ZIP](https://github.com/mrliu1212/Lingora-iOS/archive/refs/heads/main.zip)，解压后打开 `Quattro.xcodeproj`。保留相邻目录，项目要用里面的词库、配置和图片。
-- **准备持续修改**　打开终端，依次执行下面三行。以后可直接通过 Git 拉取更新。
-
-```sh
-git clone https://github.com/mrliu1212/Lingora-iOS.git
-cd Lingora-iOS
-open Quattro.xcodeproj
-```
-
-在 Xcode 顶部选择 **Quattro** 和任意已安装的 iPhone 模拟器，按 **⌘R**。第一次运行会自动解压并校验三套词库，不需要注册应用账号、填写 API Key 或运行 Python。用 `quiero` 试一下，能看到 `querer` 和对应人称就可以开始体验。
-
-## 安装到自己的 iPhone
-
-1. 在 **Xcode → Settings → Accounts** 登录 Apple 账号。个人测试可选择免费的 Personal Team。[Apple 账号说明](https://developer.apple.com/help/account/basics/about-your-developer-account/)
-2. 连接并解锁手机，按提示信任电脑，等待 Xcode 和手机配对。如系统要求，在 iPhone 的 **设置 → 隐私与安全性 → 开发者模式** 开启后按提示重启并确认。[开发者模式说明](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device)
-3. 在 Xcode 左侧点蓝色工程图标，选择 **TARGETS → Quattro → Signing & Capabilities**。勾选 **Automatically manage signing**，选择自己的 Team。第一次安装时给 Bundle Identifier 填写唯一的值，例如 `com.yourhandle.quattro`，将中间部分替换成自己的英文标识。Debug 和 Release 保持一致。
-4. 将顶部运行设备从模拟器切成自己的 iPhone，按 **⌘R**。第一次构建可能需要一些时间。如果系统提示尚未信任开发者，在 **设置 → 通用 → VPN 与设备管理** 核对并信任你自己的签名。[Xcode 运行说明](https://developer.apple.com/documentation/xcode/running-your-app-in-simulator-or-on-a-device)
-5. 打开 Lingora 的 **设置 → 离线资源**。联网时检查系统翻译、听写与朗读资源，按需要准备语言包。断网后可再试 `quiero`、`capisco` 和 `went`。模型能力以真机为准。
-
-**续签和更新**　免费 Personal Team 的描述文件有效期为七天。到期时用同一账号、团队和 Bundle ID 在 Xcode 重新运行。请保留手机上的 App，卸载可能清掉收藏和聊天记录。朋友在各自的 Mac 上用自己的账号签名。[Apple 免费签名限制](https://developer.apple.com/help/account/basics/about-your-developer-account/)
-
-**经常更新项目时**　可以用下面的文件代替第 3 步中对工程的修改。在项目根目录执行命令，按文件中的注释填写自己的唯一标识和 Team ID，去掉示例里 Team 设置前的 `//`。此文件不会上传。原先已有安装的用户要复用原来的两个值。
-
-```sh
-cp -n Config/Local.xcconfig.example Config/Local.xcconfig
-open -e Config/Local.xcconfig
-```
-
-以后从 Git 拉取时先用 `git status` 确认没有未保存的修改，再运行 `git pull --ff-only` 并按 **⌘R**。如果一直用 ZIP 更新，把新版本解压到新目录，复用同一份本地配置即可。
 
 ## 从一个词开始
 

@@ -1,45 +1,31 @@
-# Run Lingora on an iPhone
+# Install Lingora on your iPhone
 
-The app appears as Lingora on your phone. The repository is Lingora-iOS. The Xcode project and scheme keep the original Quattro name.
+[Back to Lingora](../README.md) · [中文安装说明](Guide.zh-Hans.md) · [Developer setup](Development.md)
 
-[Overview](../README.md) · [中文安装与使用](Guide.zh-Hans.md) · [Making changes](Development.md)
+## On your Mac
 
-## Before you start
+1. Install [Xcode from the Mac App Store](https://apps.apple.com/app/xcode/id497799835) and open it once. Use version 26 or later with support for your iPhone’s iOS version. Install iOS components if prompted.
+2. [Download the complete project ZIP](https://github.com/mrliu1212/Lingora-iOS/archive/refs/heads/main.zip). Open it in Finder if your browser hasn’t already unpacked it.
+3. In **Lingora-iOS-main**, double-click **`Quattro.xcodeproj`**. Quattro is the original project name. Keep the other files beside it. Xcode automatically prepares the dictionary.
 
-Use a Mac with Xcode 26 or newer and an iPhone running iOS 18 or later. Pick an Xcode release that supports your phone's OS. A simulator can run the dictionary without device signing. The optional Apple Intelligence tutor requires a compatible iPhone with a working on-device model.
+**Just trying it out?** Choose **Quattro** and an iPhone simulator in the top toolbar, then press **⌘R**. If no simulator is available, install an iOS simulator runtime in Xcode Settings. You can skip the rest of this guide.
 
-[Download the ZIP](https://github.com/mrliu1212/Lingora-iOS/archive/refs/heads/main.zip) and extract it, or clone the project for easier updates.
+## On your iPhone
 
-```sh
-git clone https://github.com/mrliu1212/Lingora-iOS.git
-cd Lingora-iOS
-open Quattro.xcodeproj
-```
+You need an iPhone running **iOS 18 or later**, a cable and your Apple Account. The ZIP is source code and needs Xcode on a Mac. No paid developer membership is required to test your own build.
 
-Keep the entire folder together. The project includes the words, verbs, artwork and Swift sources. Xcode runs [a local build step](../Scripts/restore-data.sh) to unpack and verify the data. A ZIP of the source cannot be installed by tapping it on an iPhone.
+1. **Connect and pair.** Unlock your iPhone, connect it to the Mac and tap **Trust** if prompted. If required, turn on **Settings → Privacy & Security → Developer Mode** on the phone and follow the restart prompts. [Apple’s Developer Mode guide](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device)
+2. **Sign in once.** In **Xcode → Settings → Accounts** (or **Apple Accounts**), add your Apple Account. In the top toolbar choose **Quattro** and your iPhone.
+3. **Set up signing.** Click the blue **Quattro** project in the left sidebar, then **TARGETS → Quattro → Signing & Capabilities**. Enable **Automatically manage signing**. Select your **Personal Team**. For a first install, replace the example Bundle Identifier with a unique one such as `com.yourhandle.lingora`, changing `yourhandle` to your own name. For an update, reuse your original identifier and team.
+4. **Press ⌘R** or click ▶. Wait for Lingora to open. If prompted to trust the developer, confirm your own identity under **Settings → General → VPN & Device Management**. [Apple’s run guide](https://developer.apple.com/documentation/xcode/running-your-app-in-simulator-or-on-a-device)
 
-## First install
-
-1. In **Xcode → Settings → Accounts**, add your Apple Account. A free **Personal Team** can sign your own test build. [Apple account guide](https://developer.apple.com/help/account/basics/about-your-developer-account/)
-2. Connect your iPhone to the Mac. Unlock it and approve the trust prompt on the phone if it appears. Let Xcode finish pairing. Enable **Settings → Privacy & Security → Developer Mode** on the phone if requested. Follow the restart and confirmation prompts. [Apple’s Developer Mode guide](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device)
-3. In the navigator select the blue **Quattro** project, then **TARGETS → Quattro → Signing & Capabilities**. Enable automatic signing. Choose your team. Replace the bundle identifier with a unique value you control, for example `com.yourhandle.quattro`. Apply the same identifier to Debug and Release.
-4. Choose **Quattro** and your iPhone in the toolbar. Press **⌘R** and wait for the first build. Xcode will install and open the app. If iOS asks you to trust the developer, use **Settings → General → VPN & Device Management** and confirm only your own identity. [Apple’s run guide](https://developer.apple.com/documentation/xcode/running-your-app-in-simulator-or-on-a-device)
-5. Search for `quiero` and check for `querer`. In **设置 → 离线资源** check your language packs, voices and model availability while connected. Enable the languages you plan to use before going offline.
-
-**For contributors** use the private configuration below in place of editing the project in step 3. This keeps local signing changes out of commits.
-
-```sh
-cp -n Config/Local.xcconfig.example Config/Local.xcconfig
-open -e Config/Local.xcconfig
-```
-
-Set `QUATTRO_APP_ID` to your unique bundle ID. Uncomment `DEVELOPMENT_TEAM[sdk=iphoneos*]` and replace the example with your team ID. The project imports this file when present. Keep the same two values for each update.
+Open **Search** (查词) and try **quiero**. You should see **querer**. To switch to English, open **设置 → 界面语言 → English**. AI and system translation packs are optional. The dictionary needs no API key or additional download.
 
 ## Renew or update
 
 Free Personal Team profiles expire after seven days. Reconnect the phone and run the same project in Xcode to refresh the installation. Keep your original team and bundle identifier, and leave the installed app in place to retain local data. [Apple’s provisioning limits](https://developer.apple.com/help/account/basics/about-your-developer-account/)
 
-If you cloned the repository and used the local signing file, run `git pull --ff-only` from a clean working tree before rebuilding. If you downloaded a ZIP, unpack the new version into a fresh folder and reuse the same signing values. Each friend should sign a personal build with their own account.
+For renewal alone, reopen the same project and press **⌘R**. For a new version, unpack the latest ZIP into a fresh folder and reuse the same signing values. Each friend should sign a personal build with their own account.
 
 ## When something goes wrong
 
@@ -47,6 +33,6 @@ If you cloned the repository and used the local signing file, run `git pull --ff
 | --- | --- |
 | The phone is missing | Unlock it, pair in Xcode, check Developer Mode and confirm Xcode supports its iOS version. |
 | Identifier unavailable | Choose a unique ID on the first install. For an update, first verify the original team and signing settings. |
-| A database fails verification | Check that both complete archives and all three Atlas segments in `Data/` were downloaded intact. Download a fresh copy if a checksum fails. |
+| A database fails verification | Check that the three complete archives and all three Atlas segments in `Data/` were downloaded intact. Download a fresh copy if a checksum fails. |
 | AI is unavailable | Check the device, iOS version, Apple Intelligence availability, language and model download. Bundled lookups still work. |
 | News displays an offline exercise | Check the news switch, connection and selected interests. Some feeds have no qualifying item for the current local day. |

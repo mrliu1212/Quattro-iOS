@@ -15,7 +15,18 @@ git switch -c codex/your-change
 open Quattro.xcodeproj
 ```
 
-Use the shared **Quattro** scheme. Keep signing private in `Config/Local.xcconfig`, following [the device instructions](Install.md). The optional file is imported by `Config/Project.xcconfig`. The sample project ID is enough for the simulator.
+Use the shared **Quattro** scheme. Keep signing private in `Config/Local.xcconfig`, using the sample below. The optional file is imported by `Config/Project.xcconfig`. The sample project ID is enough for the simulator.
+
+### Optional signing for contributors
+
+For repeated builds on your own iPhone, follow the [device setup](Install.md) and keep signing values in a local file instead of changing the tracked Xcode project.
+
+```sh
+cp -n Config/Local.xcconfig.example Config/Local.xcconfig
+open -e Config/Local.xcconfig
+```
+
+Set `QUATTRO_APP_ID` to your unique bundle ID. Uncomment `DEVELOPMENT_TEAM[sdk=iphoneos*]` and replace the example with your team ID. The project imports this file when present. Keep the same two values for each update.
 
 ## Where a change belongs
 

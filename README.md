@@ -2,7 +2,20 @@
 <h1 align="center">Lingora</h1>
 <p align="center"><strong>Learn languages with AI. Tap any word to explore it.</strong><br>
 Español · Italiano · English · 简体中文 · Deutsch (starter)</p>
-<p align="center"><a href="https://github.com/mrliu1212/Lingora-iOS/archive/refs/heads/main.zip">Download source (ZIP)</a> · <a href="Docs/Install.md">Install on iPhone</a> · <a href="Docs/Guide.zh-Hans.md">中文使用指南</a> · <a href="Docs/Development.md">Develop</a> · <a href="CHANGELOG.md">2.10.0 · Build 27</a></p>
+<p align="center"><strong><a href="https://github.com/mrliu1212/Lingora-iOS/archive/refs/heads/main.zip">Download Lingora for Xcode (.zip, ~112 MB)</a></strong> · <a href="Docs/Install.md">iPhone setup</a> · <a href="Docs/Guide.zh-Hans.md">中文安装与使用</a></p>
+
+## Quick start
+
+**You need a Mac with [Xcode 26 or newer](https://apps.apple.com/app/xcode/id497799835).** This download is the full source project. You can’t install the ZIP directly on an iPhone.
+
+1. **Install Xcode** on your Mac. Open it once and install iOS support if prompted.
+2. **[Download the ZIP](https://github.com/mrliu1212/Lingora-iOS/archive/refs/heads/main.zip)** and unzip it in Finder. Open **`Quattro.xcodeproj`** inside `Lingora-iOS-main`. Keep the whole folder together.
+3. **Choose where to run Lingora** in the Xcode toolbar with the **Quattro** scheme.
+
+   - **Try it on your Mac** — Select an iPhone simulator and press **⌘R**. No signing setup needed.
+   - **Install on your iPhone** — Use iOS 18 or later. [Connect your phone and set up signing](Docs/Install.md), select your iPhone and press **⌘R**. Free Personal Team signing lasts seven days.
+
+The dictionary comes with the app. No Terminal, Git, Python, server or API key is required for basic lookup. For English, choose **设置 → 界面语言 → English**. Try searching for *quiero* to see *querer*.
 
 ## Why I built Lingora
 
@@ -73,18 +86,6 @@ In this basketball story, *último cuarto* means “final quarter.” The sample
 
 *Tap a screenshot to enlarge it. These iPhone simulator previews use sample data. Model and quota screens illustrate configuration with simulated data. Journal controls vary slightly by version.*
 
-## Run it locally
-
-Start with the [source ZIP](https://github.com/mrliu1212/Lingora-iOS/archive/refs/heads/main.zip) or clone below. The ZIP contains an Xcode project, so you need a Mac with Xcode 26 or newer to install it. The deployment target is iOS 18. The project and scheme still use the original name **Quattro**.
-
-```sh
-git clone https://github.com/mrliu1212/Lingora-iOS.git
-cd Lingora-iOS
-open Quattro.xcodeproj
-```
-
-Choose **Quattro** and an iPhone simulator, then press **⌘R**. The build unpacks and checks the bundled data. No API key or separate server is needed for dictionary lookup. To switch the interface to English, open **设置 → 界面语言 → English**. For a real device, follow the [signing and update instructions](Docs/Install.md).
-
 ## Inside the app
 
 - **Offline lookup.** Five read-only SQLite databases provide meanings, supplementary entries, grammatical labels, conjugations and word frequencies. The verb index links 1,142,236 form–lemma pairs to 49,164 tables across Spanish, Italian and English. Try *fui* to see why a form can point to both *ir* and *ser*.
@@ -107,6 +108,8 @@ Add your own [Groq](https://console.groq.com/keys) or [OpenRouter](https://openr
 Auto chat prefers Groq GPT-OSS 120B when enabled and uses 20B for Instant. Auto card completion uses Groq GPT-OSS 20B. If only OpenRouter is enabled, Auto uses its free route. Without a cloud provider, or when cloud generation fails, the app can try local processing where available.
 
 ## Contribute
+
+[Version history](CHANGELOG.md) · [Clone and build](Docs/Development.md)
 
 Start with the [development guide](Docs/Development.md) and [chat architecture](Docs/ChatAgent.md). Run `bash Scripts/check.sh` for the data and logic checks. See the [工程交接](Docs/Handoff.md) and [维护指南](Docs/Maintenance.zh-Hans.md) for implementation notes and open design questions.
 

@@ -1,0 +1,33 @@
+Lingora for iPhone  ·  中文说明见下方
+
+1. On a Mac, install Xcode 26 or newer from the Mac App Store.
+   https://apps.apple.com/app/xcode/id497799835
+   Open Xcode once and install iOS support if prompted.
+
+2. Double-click Quattro.xcodeproj in this folder.
+   Quattro is Lingora’s original project name. Keep the whole folder together.
+
+3. In Xcode, choose Quattro and an iPhone simulator. Press Command + R.
+   To switch to English in Lingora, choose 设置 → 界面语言 → English.
+
+For your own iPhone (iOS 18+), set up signing first.
+https://github.com/mrliu1212/Lingora-iOS/blob/main/Docs/Install.md
+
+The ZIP cannot be installed directly on iPhone. The dictionary is included.
+Free Personal Team signing lasts seven days. To renew, run the same project
+again with the original team and bundle identifier. Leave the app installed.
+
+
+Lingora 安装说明
+
+1. 在 Mac 的 App Store 安装 Xcode 26 或更新版本，首次打开时按提示安装 iOS 组件。
+2. 双击这个文件夹里的 Quattro.xcodeproj。Quattro 是工程原名，请保留整个文件夹。
+3. 在 Xcode 顶部选择 Quattro 和一台 iPhone 模拟器，按 Command + R。
+   打开「查词」，试搜 quiero，能看到原形 querer 就可以开始使用。
+
+要装到自己的 iPhone（iOS 18 或以上），请先按以下指南设置签名。
+https://github.com/mrliu1212/Lingora-iOS/blob/main/Docs/Guide.zh-Hans.md
+
+ZIP 不能在 iPhone 上直接安装。词库已包含，查词无需 API Key。
+免费个人签名有效期为七天。续签时保留手机上的 App，使用原来的团队和
+Bundle ID 重新运行工程即可，不需要重新下载。
